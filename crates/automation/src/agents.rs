@@ -1,16 +1,16 @@
-//! Agents in the open window: MaterialCraft's side of the ArtCraft Launcher's switch.
+//! Agents in the open window: MaterialWaraq's side of the Waraq Hub's switch.
 //!
-//! While agents may use MaterialCraft ([`allowed_now`]: with the suite's `AI-MCP` flag the
+//! While agents may use MaterialWaraq ([`allowed_now`]: with the suite's `AI-MCP` flag the
 //! launcher's *Settings › AI agents* switch, without it Edit › Preferences › AI Agents › Let AI agents use this window),
 //! the desktop app serves agents on loopback and publishes where in its settings folder
 //! (`craft_automation::agents::AgentLink`, in `materialcraft-ui-egui`). Plain
 //! `materialcraft-cli mcp` reads that file before every tool call ([`crate::live`], over the shared
 //! `craft_control::agents::Live`), so an MCP client's configuration holds no port and no token, and
 //! the app may start, quit or move to another port while the client stays connected. Adding
-//! MaterialCraft to MCP clients is the launcher's job (one entry for every Craft app); MaterialCraft
+//! MaterialWaraq to MCP clients is the launcher's job (one entry for every Craft app); MaterialWaraq
 //! writes no client configuration.
 //!
-//! What is MaterialCraft's here: its launcher id, its settings folder as the CLI finds it
+//! What is MaterialWaraq's here: its launcher id, its settings folder as the CLI finds it
 //! ([`settings_dir`]), its agent settings file ([`SETTINGS_FILE`], which Edit › Preferences › AI
 //! Agents writes and the CLI reads), the folders an agent session is held to ([`workspace`]) and the
 //! `agent_folders` answer ([`folders_answer`]).
@@ -25,10 +25,10 @@ use serde_json::{Value, json};
 
 use crate::{AuthorizedWorkspace, AutomationError};
 
-/// The id the ArtCraft Launcher's app list names MaterialCraft by (its catalog id).
+/// The id the Waraq Hub's app list names MaterialWaraq by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "materialcraft";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/MaterialCraft`).
-pub const APP_NAME: &str = "MaterialCraft";
+/// The app's name in messages and its default agent folder (`Documents/Waraq/Agents/MaterialWaraq`).
+pub const APP_NAME: &str = "MaterialWaraq";
 /// The desktop app's file name beside the CLI (without `.exe`).
 pub const APP_EXE: &str = "materialcraft";
 /// The agent settings in the settings folder: `{"controlPort", "readRoot", "writeRoot",
@@ -47,7 +47,7 @@ const MAX_SETTINGS_FILE: u64 = 64 * 1024;
 
 /// The desktop app's settings folder, where it publishes its agent connection: `None` for a
 /// scripted run ([`NO_PREFS_ENV`]), else a non-empty [`DATA_DIR_ENV`], else the folder eframe keeps
-/// MaterialCraft's settings in ([`stable_settings_dir`]). A Nightly profile takes no agents, so its
+/// MaterialWaraq's settings in ([`stable_settings_dir`]). A Nightly profile takes no agents, so its
 /// folder is never looked for.
 pub fn settings_dir() -> Option<PathBuf> {
     if std::env::var_os(NO_PREFS_ENV).is_some() {
@@ -56,8 +56,8 @@ pub fn settings_dir() -> Option<PathBuf> {
     std::env::var_os(DATA_DIR_ENV).filter(|v| !v.is_empty()).map(PathBuf::from).or_else(stable_settings_dir)
 }
 
-/// The folder eframe's `storage_dir("MaterialCraft")` names, found without eframe: the roaming
-/// application data folder's `MaterialCraft\data` on Windows, `Library/Application Support/MaterialCraft`
+/// The folder eframe's `storage_dir("MaterialWaraq")` names, found without eframe: the roaming
+/// application data folder's `MaterialWaraq\data` on Windows, `Library/Application Support/MaterialWaraq`
 /// on macOS and the XDG data folder's `materialcraft` elsewhere.
 pub fn stable_settings_dir() -> Option<PathBuf> {
     let data = dirs::data_dir()?;
@@ -70,7 +70,7 @@ pub fn stable_settings_dir() -> Option<PathBuf> {
     })
 }
 
-/// MaterialCraft's agent settings: the framework's ([`AgentSettings`], saved flat) and its own
+/// MaterialWaraq's agent settings: the framework's ([`AgentSettings`], saved flat) and its own
 /// consent for when the suite's `AI-MCP` flag is off.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -80,7 +80,7 @@ pub struct AgentPrefs {
     /// Without the suite's `AI-MCP` flag, agents may use the open window: it serves the agent link
     /// for plain `materialcraft-cli mcp`, and starts or stops it at once when this changes. Off by
     /// default; Edit › Preferences › AI Agents shows it as Let AI agents use this window. With the flag the
-    /// ArtCraft Launcher's switch decides instead.
+    /// Waraq Hub's switch decides instead.
     pub connect_agents: bool,
 }
 
@@ -117,10 +117,11 @@ pub fn write_settings(dir: &Path, settings: &AgentPrefs) -> Result<(), String> {
     materialcraft_engine::formats::write_atomic(&dir.join(SETTINGS_FILE), &text).map_err(|e| format!("{}: {e}", dir.join(SETTINGS_FILE).display()))
 }
 
-/// Whether the person lets agents use MaterialCraft now, given its saved `prefs`: with the suite's
+/// Whether the person lets agents use MaterialWaraq now, given its saved `prefs`: with the suite's
 /// `AI-MCP` flag the launcher's switch, without it Let AI agents use this window ([`AgentPrefs::connect_agents`]).
 pub fn allowed_now(prefs: &AgentPrefs) -> bool {
-    shared::agents_allowed(shared::mcp_flag(), shared::launcher_allows(LAUNCHER_APP_ID), prefs.connect_agents)
+    // Waraq: no external launcher switch.
+    shared::agents_allowed(false, false, prefs.connect_agents)
 }
 
 /// The folders an agent session works in: the read folder (the write folder when there is none,
@@ -143,7 +144,7 @@ pub fn workspace(folders: &AgentFolders, settings: Option<&Path>) -> Result<Auth
 }
 
 /// The `agent_folders` answer for a session held to `folders`: `read_folder` and `write_folder`
-/// (each a path or `null`), and that MaterialCraft holds agents to them.
+/// (each a path or `null`), and that MaterialWaraq holds agents to them.
 pub fn folders_answer(folders: &AgentFolders) -> Value {
     let (read, write) = effective(folders);
     let mut shown = AgentFolders::default();
@@ -215,4 +216,12 @@ mod tests {
         assert_eq!(answer["read_folder"], answer["write_folder"]);
         assert_eq!(answer["confined"], true);
     }
+}
+
+/// The default agent folder, `Documents/Waraq/Agents/MaterialWaraq`.
+pub fn waraq_default_folder() -> Option<std::path::PathBuf> {
+    let upstream = shared::default_folder(APP_NAME)?;
+    // upstream is <Documents>/<suite>/Agents/<app>
+    let documents = upstream.ancestors().nth(3)?;
+    Some(documents.join("Waraq").join("Agents").join(APP_NAME))
 }

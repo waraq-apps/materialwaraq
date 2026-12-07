@@ -9,7 +9,7 @@ use craft_ui::contract::{Pad, Scroll, ShowContainer as _};
 use craft_ui::display::Text;
 use craft_ui::layout_components::Stack;
 use craft_ui::list::EventLevel;
-use craft_ui::patterns::form_dialogs::{AboutDialog, AboutInfo, AboutLink, Credits};
+use craft_ui::patterns::form_dialogs::{AboutDialog, AboutImage, AboutInfo, AboutLink, Credits};
 use craft_ui::patterns::panels::{HistoryEvent, HistoryKey, HistoryPanel, HistoryRow};
 use craft_ui::style::TypeRole;
 use egui::Ui;
@@ -66,16 +66,16 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
         app.build_version.clone()
     };
     let mut links = vec![
-        AboutLink::new("getartcraft.com/apps/materialcraft", "https://getartcraft.com/apps/materialcraft"),
-        AboutLink::new("discord.gg/artcraft", "https://discord.gg/artcraft"),
+        AboutLink::new("waraqapps.com", "https://waraqapps.com"),
+        AboutLink::new("github.com/waraq-apps/materialwaraq", "https://github.com/waraq-apps/materialwaraq"),
     ];
     if nightly {
         // Opens only after a click. No diagnostics, paths or documents are sent automatically.
-        links.push(AboutLink::new(tr("Report a problem"), "https://github.com/storytold/materialcraft/issues/new"));
+        links.push(AboutLink::new(tr("Report a problem"), "https://github.com/waraq-apps/materialwaraq/issues/new"));
     }
     let blurb =
-        format!("{} {}", tr("Node-based procedural materials, built in pure Rust."), tr("An open-source Crafting App by the ArtCraft team and community."));
-    let info = AboutInfo::new(crate::os_window::name_for(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0");
+        format!("{} {}", tr("Node-based procedural materials, built in pure Rust."), tr("A modified version of MaterialCraft by storytold, Apache-2.0."));
+    let info = AboutInfo::new(crate::os_window::name_for(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg("MaterialWaraq", include_bytes!("../../../assets/app-icon/materialcraft.svg")));
 
     let mut open = true;
     let shown = AboutDialog::new(&info, &Credits::default()).opened(Bind::bound(&mut open)).show(ui);
@@ -98,7 +98,7 @@ pub fn console(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let (failed, placeholders) = app.session.cook_failures();
     lines.extend(failed.into_iter().map(|(id, error)| (EventLevel::Error, format!("node {}: {error}", id.0))));
     if placeholders > 0 {
-        let text = format!("{placeholders} {}", tr("placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)"));
+        let text = format!("{placeholders} {}", tr("placeholder node(s) stand in for nodes MaterialWaraq doesn't have yet (see the warnings above)"));
         lines.push((EventLevel::Warning, text));
     }
 
@@ -144,18 +144,18 @@ pub fn history(app: &mut MaterialCraftApp, ui: &mut Ui) {
 pub const OPEN_EXTS: &[&str] = &["sbs", "mcraft", "mcmat"];
 
 pub(crate) fn package_filters(open: bool, archive: bool) -> Vec<(&'static str, &'static [&'static str])> {
-    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialCraft Project (*.mcraft)", &["mcraft"])];
+    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialWaraq Project (*.mcraft)", &["mcraft"])];
     if archive {
         filters.reverse();
     }
     if open {
-        filters.push(("MaterialCraft Material (*.mcmat)", &["mcmat"]));
+        filters.push(("MaterialWaraq Material (*.mcmat)", &["mcmat"]));
         filters.insert(0, ("All formats (*.sbs *.mcraft *.mcmat)", OPEN_EXTS));
     }
     filters
 }
 
-/// The pick for opening a package, or for saving one as `archive` (a MaterialCraft Project) or SBS, whose typed name
+/// The pick for opening a package, or for saving one as `archive` (a MaterialWaraq Project) or SBS, whose typed name
 /// gets that format's extension
 pub(crate) fn package_dialog(open: bool, archive: bool) -> PickRequest {
     let request = if open { PickRequest::open("document") } else { PickRequest::save("document").suggested_extension(if archive { "mcraft" } else { "sbs" }) };
@@ -196,7 +196,7 @@ pub(crate) fn import_resource_into(app: &mut MaterialCraftApp, vector: bool, fol
     crate::native_dialogs::ask(app, resource_dialog(vector), then);
 }
 
-/// After a package opened with warnings (an SBS file using nodes MaterialCraft lacks, say), bring the Console forward
+/// After a package opened with warnings (an SBS file using nodes MaterialWaraq lacks, say), bring the Console forward
 pub fn after_open(app: &mut MaterialCraftApp) {
     let warning_count = app.session.load_warnings.len();
     if warning_count > 0 {
@@ -235,7 +235,7 @@ pub fn file_action(app: &mut MaterialCraftApp, id: &str) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         "file.sendToTextureCraft" => {
             if app.run("file.sendToTextureCraft", json!({})).is_some() {
-                app.toast(tr("Sent to TextureCraft: find it on the shelf under My smart materials"), false);
+                app.toast(tr("Sent to TextureWaraq: find it on the shelf under My smart materials"), false);
             }
         }
         #[cfg(target_arch = "wasm32")]

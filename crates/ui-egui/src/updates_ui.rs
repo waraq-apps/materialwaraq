@@ -9,7 +9,7 @@ use std::sync::Arc;
 use crate::MaterialCraftApp;
 
 pub(crate) struct Runtime {
-    /// `None` in a Nightly build, whose updates belong to ArtCraft Launcher.
+    /// `None` in a Nightly build, whose updates belong to Waraq Hub.
     updater: Option<Updater>,
     /// The desktop app turns the check at start on; tests and scripted runs leave it off
     startup_check: bool,
@@ -38,7 +38,7 @@ impl MaterialCraftApp {
         self.updates_rt.startup_check = on;
     }
 
-    /// Whether this build installs its own updates (a Nightly is managed by ArtCraft Launcher).
+    /// Whether this build installs its own updates (a Nightly is managed by Waraq Hub).
     pub fn updates_enabled(&self) -> bool {
         self.updates_rt.updater.is_some()
     }
@@ -47,7 +47,7 @@ impl MaterialCraftApp {
 /// Help > Check for updates: the next frame starts a check whose outcome the result dialog shows
 pub(crate) fn check(app: &mut MaterialCraftApp) {
     if app.updates_rt.updater.is_none() {
-        app.toast(crate::i18n::tr("Updates are managed by ArtCraft Launcher"), false);
+        app.toast(crate::i18n::tr("Updates are managed by Waraq Hub"), false);
         return;
     }
     app.updates_rt.check_requested = true;
@@ -150,8 +150,8 @@ pub(crate) fn scripted_status(app: &mut MaterialCraftApp, status: &str, version:
         let release = craft_update::Release {
             tag: format!("v{version}"),
             version: craft_update::parse_version(version),
-            name: format!("MaterialCraft {version}"),
-            html_url: format!("https://github.com/storytold/materialcraft/releases/tag/v{version}"),
+            name: format!("MaterialWaraq {version}"),
+            html_url: format!("https://github.com/waraq-apps/materialwaraq/releases/tag/v{version}"),
             ..Default::default()
         };
         let source: CheckSource = match status {

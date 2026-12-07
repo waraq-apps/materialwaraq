@@ -43,8 +43,8 @@ fn release() -> craft_update::Release {
     craft_update::Release {
         tag: "v99.0.0".into(),
         version: craft_update::parse_version("99.0.0"),
-        name: "MaterialCraft 99.0.0".into(),
-        html_url: "https://github.com/storytold/materialcraft/releases/tag/v99.0.0".into(),
+        name: "MaterialWaraq 99.0.0".into(),
+        html_url: "https://github.com/waraq-apps/materialwaraq/releases/tag/v99.0.0".into(),
         ..Default::default()
     }
 }
@@ -74,8 +74,8 @@ pub(super) fn open_prompt(app: &mut MaterialCraftApp) {
 #[test]
 fn the_update_app_names_this_repository() {
     assert_eq!(crate::UPDATE_APP.id, "materialcraft");
-    assert_eq!(crate::UPDATE_APP.name, "MaterialCraft");
-    assert_eq!(crate::UPDATE_APP.repo, "storytold/materialcraft");
+    assert_eq!(crate::UPDATE_APP.name, "MaterialWaraq");
+    assert_eq!(crate::UPDATE_APP.repo, "waraq-apps/materialwaraq");
     assert_eq!(crate::UPDATE_APP.bundle_id(), "ai.storyteller.materialcraft");
     assert!(crate::UPDATE_APP.icon_png.is_some());
 }
@@ -254,14 +254,14 @@ fn shortcuts_wait_while_the_prompt_is_open() {
 
 #[test]
 fn a_nightly_build_has_no_updater_and_points_at_the_launcher() {
-    // The Nightly channel never constructs the updater: its installs belong to ArtCraft Launcher.
+    // The Nightly channel never constructs the updater: its installs belong to Waraq Hub.
     let mut app = app();
     app.updates_rt.updater = None;
     assert!(!app.updates_enabled());
     let ctx = egui::Context::default();
     menus::invoke(&mut app, &ctx, COMMAND);
     assert!(!app.updates_rt.check_requested, "no check may start without an updater");
-    assert_eq!(app.status, crate::i18n::tr("Updates are managed by ArtCraft Launcher"));
+    assert_eq!(app.status, crate::i18n::tr("Updates are managed by Waraq Hub"));
     // A frame without an updater must not panic or touch the pins file.
     tick(&mut app, &ctx);
 }

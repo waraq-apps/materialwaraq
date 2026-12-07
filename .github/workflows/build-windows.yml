@@ -1,0 +1,200 @@
+# MaterialWaraq: the only workflow of this fork. Every upstream workflow (CI, nightly, release,
+# signing, notify) was removed. Builds the Windows x64 portable zip like upstream's
+# packaging/windows/package.ps1 (no MSI, no signing), uploads it as an artifact and, only when the
+# tests pass too, attaches it to a GitHub release tagged v<version>-waraq.<n>.
+name: Build Windows (MaterialWaraq)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a GitHub release when build and tests pass"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # storytold/craft-i18n (Apache-2.0): Arabic words of the shared interface components.
+  CRAFT_I18N_REF: 979cdb18f4833cf0a59459042df9f210878167b9
+
+jobs:
+  tests:
+    name: Tests and Arabic render
+    runs-on: windows-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-i18n
+          ref: ${{ env.CRAFT_I18N_REF }}
+          path: craft-i18n
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests
+      - name: Arabic and English renders
+        shell: pwsh
+        run: |
+          $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
+          $env:WARAQ_RENDER_DIR = "$PWD\waraq-render"
+          cargo test --locked -p materialcraft-ui-egui --lib waraq_arabic -- --ignored --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw "Arabic render failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arabic-render
+          path: waraq-render
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Workspace tests
+        shell: pwsh
+        run: |
+          $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
+          cargo test --locked --workspace --exclude materialcraft-web --no-fail-fast
+          if ($LASTEXITCODE -ne 0) { throw "tests failed" }
+
+  build:
+    name: Windows x64 portable
+    runs-on: windows-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.pack.outputs.name }}
+      version: ${{ steps.pack.outputs.version }}
+      sha: ${{ steps.pack.outputs.sha }}
+      size: ${{ steps.pack.outputs.size }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-i18n
+          ref: ${{ env.CRAFT_I18N_REF }}
+          path: craft-i18n
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release
+      - name: Build (release, static CRT)
+        shell: pwsh
+        env:
+          MATERIALCRAFT_BUILD_CHANNEL: stable
+          MATERIALCRAFT_REQUIRE_WINRES: "1"
+          MATERIALCRAFT_BUILD_SHA: ${{ github.sha }}
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
+          $env:MATERIALCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          cargo build --release --locked -p materialcraft -p materialcraft-cli --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+      - name: Package portable zip
+        id: pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $inPkg = $false; $Version = $null
+          foreach ($line in Get-Content Cargo.toml) {
+            if ($line -match '^\s*\[') { $inPkg = ($line.Trim() -eq '[workspace.package]'); continue }
+            if ($inPkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $Version = $Matches[1]; break }
+          }
+          if (-not $Version) { throw 'no workspace version' }
+          $Bin = "target\x86_64-pc-windows-msvc\release"
+          # PE checks as upstream: x64, GUI subsystem for the app, console for the CLI.
+          function Get-PeHeader([string] $Path) {
+            $bytes = [System.IO.File]::ReadAllBytes($Path)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
+          }
+          foreach ($check in @(@('materialcraft.exe', 2), @('materialcraft-cli.exe', 3))) {
+            $h = Get-PeHeader (Join-Path $Bin $check[0])
+            if ($h.Machine -ne 0x8664) { throw "$($check[0]) is not x64" }
+            if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
+          }
+          $info = (Get-Item (Join-Path $Bin 'materialcraft.exe')).VersionInfo
+          Write-Output "ProductName: $($info.ProductName)  FileDescription: $($info.FileDescription)"
+          if ($info.ProductName -ne 'MaterialWaraq') { throw "unexpected ProductName $($info.ProductName)" }
+          $Name = "MaterialWaraq-$Version-windows-x64-portable"
+          $Dir = Join-Path 'dist' $Name
+          New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+          Copy-Item (Join-Path $Bin 'materialcraft.exe') (Join-Path $Dir 'MaterialWaraq.exe')
+          Copy-Item (Join-Path $Bin 'materialcraft-cli.exe') $Dir
+          foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
+          Copy-Item assets/fonts/OFL-*.txt $Dir
+          & (Join-Path $Dir 'materialcraft-cli.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'materialcraft-cli --version failed' }
+          $Zip = "dist\$Name.zip"
+          Compress-Archive -Path $Dir -DestinationPath $Zip
+          $Sha = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
+          $Size = (Get-Item $Zip).Length
+          Get-ChildItem $Dir | Format-Table Name, Length
+          Write-Output "$Name.zip  $Size bytes  sha256 $Sha"
+          "zip=$Zip" >> $env:GITHUB_OUTPUT
+          "name=$Name" >> $env:GITHUB_OUTPUT
+          "version=$Version" >> $env:GITHUB_OUTPUT
+          "sha=$Sha" >> $env:GITHUB_OUTPUT
+          "size=$Size" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.zip }}
+          if-no-files-found: error
+          retention-days: 30
+
+  # Publishes only when the build AND the tests passed, and only when started by hand with
+  # "publish", so that the release comes after the review.
+  release:
+    name: GitHub release
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: [build, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.name }}
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA256: ${{ needs.build.outputs.sha }}
+          SIZE: ${{ needs.build.outputs.size }}
+        run: |
+          set -euo pipefail
+          zip="dist/$NAME.zip"
+          echo "$SHA256  $zip" | sha256sum -c -
+          n=1
+          while gh release view "v$VERSION-waraq.$n" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; do n=$((n+1)); done
+          tag="v$VERSION-waraq.$n"
+          {
+            echo "MaterialWaraq portable build for Windows x64 (MaterialCraft $VERSION, rebranded)."
+            echo
+            echo "- File: \`$NAME.zip\` ($SIZE bytes)"
+            echo "- SHA-256: \`$SHA256\`"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Not code-signed."
+            echo
+            echo "MaterialWaraq is a modified version of MaterialCraft by storytold (https://github.com/storytold/materialcraft), Apache-2.0/MIT. Changes: name, icons, interface fonts, removed ArtCraft links and launcher hook."
+          } > notes.md
+          gh release create "$tag" "$zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MaterialWaraq $tag" --notes-file notes.md

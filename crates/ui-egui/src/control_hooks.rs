@@ -698,7 +698,7 @@ mod tests {
         h.run_steps(3);
         assert!(inspected(&mut h)["hookErrors"].as_array().is_some_and(Vec::is_empty));
         let missing = h.state().ui.library_show_missing;
-        h.get_by_label("Show nodes not in MaterialCraft yet").click();
+        h.get_by_label("Show nodes not in MaterialWaraq yet").click();
         h.run_steps(3);
         assert_ne!(h.state().ui.library_show_missing, missing);
         call(&mut h, "ui.library.filter", json!({"open": false}));

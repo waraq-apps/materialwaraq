@@ -105,18 +105,18 @@ fn windows_resources(nightly: bool, built_version: &str) {
     let name = std::env::var("CARGO_PKG_NAME").unwrap_or_else(|_| "materialcraft".into());
     let cli = name.ends_with("-cli");
     let description = if cli {
-        "MaterialCraft command-line tool"
+        "MaterialWaraq command-line tool"
     } else if nightly {
-        "MaterialCraft Nightly procedural material designer"
+        "MaterialWaraq Nightly procedural material designer"
     } else {
-        "MaterialCraft procedural material designer"
+        "MaterialWaraq procedural material designer"
     };
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly && !cli { "MaterialCraft Nightly" } else { "MaterialCraft" })
+        .set("ProductName", if nightly && !cli { "MaterialWaraq Nightly" } else { "MaterialWaraq" })
         .set("FileDescription", description)
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the MaterialCraft contributors. MIT OR Apache-2.0.")
+        .set("CompanyName", "Waraq")
+        .set("LegalCopyright", "Copyright (c) the MaterialCraft contributors; modified by Waraq. MIT OR Apache-2.0.")
         .set("OriginalFilename", &format!("{name}.exe"))
         .set("InternalName", &name);
     if nightly && !cli {

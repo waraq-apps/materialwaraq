@@ -1,4 +1,4 @@
-/// `Documents/MaterialCraft/<sub>` in the user's home folder, `$MATERIALCRAFT_DATA_DIR/<sub>` when
+/// `Documents/MaterialWaraq/<sub>` in the user's home folder, `$MATERIALCRAFT_DATA_DIR/<sub>` when
 /// overridden, or the Nightly profile's private folder instead of either.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn user_dir(sub: &str) -> std::path::PathBuf {
@@ -14,5 +14,5 @@ pub fn user_dir(sub: &str) -> std::path::PathBuf {
         return std::path::PathBuf::from(root).join(sub);
     }
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
-    std::path::Path::new(&home).join("Documents").join("MaterialCraft").join(sub)
+    std::path::Path::new(&home).join("Documents").join("MaterialWaraq").join(sub)
 }

@@ -59,7 +59,7 @@ fn listed(target: &ExplorerTarget) -> Vec<Row> {
     rows
 }
 
-/// The command a row of `target`'s menu fires: its id with the target. A row MaterialCraft does not offer yet keeps
+/// The command a row of `target`'s menu fires: its id with the target. A row MaterialWaraq does not offer yet keeps
 /// its label as well, which tells such rows apart.
 fn command(target: &ExplorerTarget, row: &Row, path: Option<&str>) -> CommandRef {
     let mut params = json!({});

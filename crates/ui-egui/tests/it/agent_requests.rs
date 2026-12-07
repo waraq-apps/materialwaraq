@@ -1,4 +1,4 @@
-//! Agent requests in the open window (the ArtCraft Launcher's switch): files are opened and saved
+//! Agent requests in the open window (the Waraq Hub's switch): files are opened and saved
 //! only in the agent folders, also by the clicks and shortcuts an agent's input makes, and the
 //! person's own control channel stays as it was.
 

@@ -52,7 +52,7 @@ impl AuthorizedWorkspace {
             root.canonicalize(existing).ok().map(|found| base.join(found).join(rest))
         });
         if inside(&resolved.unwrap_or_else(|| base.join(rel)), denied) {
-            return Err(bad(format!("`{path}` is in MaterialCraft's settings folder, which agents can't write to")));
+            return Err(bad(format!("`{path}` is in MaterialWaraq's settings folder, which agents can't write to")));
         }
         Ok(())
     }
@@ -99,7 +99,7 @@ impl AuthorizedWorkspace {
         let destination = write_path.join(relative);
         let workspace = Self { write: Some(Arc::new(dir)), write_path: Some(write_path), denied_write: self.denied_write.clone(), ..Self::default() };
         if workspace.denied_write.as_deref().is_some_and(|denied| inside(&destination, denied)) {
-            return Err(bad(format!("`{path}` is in MaterialCraft's settings folder, which agents can't write to")));
+            return Err(bad(format!("`{path}` is in MaterialWaraq's settings folder, which agents can't write to")));
         }
         Ok((destination, workspace, save_path))
     }

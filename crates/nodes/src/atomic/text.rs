@@ -205,7 +205,7 @@ mod tests {
     #[test]
     fn renders_material_craft() {
         let def = find("text").unwrap();
-        let p = resolve_params(def, &BTreeMap::from([("text".into(), materialcraft_core::Value::Text("MaterialCraft".into()))]));
+        let p = resolve_params(def, &BTreeMap::from([("text".into(), materialcraft_core::Value::Text("MaterialWaraq".into()))]));
         let no_res = |_: &str| None;
         let vars = BTreeMap::new();
         let context = CookContext {

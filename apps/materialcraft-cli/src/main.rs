@@ -1,4 +1,4 @@
-//! Headless MaterialCraft command line: inspect, script, cook, export and render packages, and serve agents over MCP or JSON lines. Never opens a window
+//! Headless MaterialWaraq command line: inspect, script, cook, export and render packages, and serve agents over MCP or JSON lines. Never opens a window
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -10,7 +10,7 @@ use materialcraft_automation::{AuthorizedWorkspace, BridgeClient, Filesystem, He
 use serde_json::{Value, json};
 
 const USAGE: &str = "\
-materialcraft-cli: headless MaterialCraft
+materialcraft-cli: headless MaterialWaraq
 
 USAGE:
   materialcraft-cli --version
@@ -45,11 +45,11 @@ USAGE:
       material_ball), or one node's output (--view 2d), to PNG. No GPU needed. The height output
       raises the surface; --hq is a beauty render with a finer mesh, ambient occlusion and a key light.
   materialcraft-cli mcp [--headless] [--when-closed launch|headless|error] [--read-root <dir>] [--write-root <dir>]
-      MCP server on stdio. While agents may use MaterialCraft (Edit > Preferences > AI Agents > Let AI agents use this window;
-      with the suite's AI-MCP flag, ArtCraft Launcher > Settings > AI agents instead),
+      MCP server on stdio. While agents may use MaterialWaraq (Edit > Preferences > AI Agents > Let AI agents use this window;
+      with the suite's AI-MCP flag, Waraq Hub > Settings > AI agents instead),
       each tool call goes to the open window, found by itself: no port or token to configure. Its files are opened and saved only in the agent folders of Edit > Preferences
-      > AI Agents (Documents/ArtCraft/Agents/MaterialCraft by default; the roots do not change them,
-      they replace them only in a session without a window). While MaterialCraft is closed, that page's choice (or --when-closed) decides: open it, work
+      > AI Agents (Documents/Waraq/Agents/MaterialWaraq by default; the roots do not change them,
+      they replace them only in a session without a window). While MaterialWaraq is closed, that page's choice (or --when-closed) decides: open it, work
       without a window, or report an error. Otherwise, and with --headless, a session without a window,
       with file access only below the roots. --automation-read-root / --automation-write-root are the
       same as --read-root / --write-root (mcp and serve). `--bridge <port> [--token <token>]` (drive
@@ -233,7 +233,7 @@ fn nightly_protocol_argument(args: &[String]) -> Option<&str> {
 fn main() {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if let Some(argument) = nightly_protocol_argument(&raw) {
-        eprintln!("materialcraft-cli: {argument} is the MaterialCraft Nightly GUI's protocol; this tool has no such channel");
+        eprintln!("materialcraft-cli: {argument} is the MaterialWaraq Nightly GUI's protocol; this tool has no such channel");
         std::process::exit(2);
     }
     let code = match raw.first().map(String::as_str) {
@@ -415,7 +415,7 @@ fn run(cmd: &str, a: &Args) -> Result<(), String> {
 }
 
 /// What `--bridge` says on stderr while it still works.
-const BRIDGE_DEPRECATED: &str = "materialcraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Edit > Preferences > AI Agents > Let AI agents use this window in MaterialCraft (with the suite's AI-MCP flag, ArtCraft Launcher > Settings > AI agents instead) and run plain `materialcraft-cli mcp`, which finds the open window by itself";
+const BRIDGE_DEPRECATED: &str = "materialcraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Edit > Preferences > AI Agents > Let AI agents use this window in MaterialWaraq (with the suite's AI-MCP flag, Waraq Hub > Settings > AI agents instead) and run plain `materialcraft-cli mcp`, which finds the open window by itself";
 
 /// How `mcp` serves.
 #[derive(Debug, PartialEq)]
@@ -445,7 +445,7 @@ fn mcp_mode(a: &Args, window: bool) -> Result<McpMode, String> {
     }
     if when_closed.is_some() {
         return Err(
-            "--when-closed decides what happens while MaterialCraft is closed, and this session works without a window (--headless, or no settings folder)"
+            "--when-closed decides what happens while MaterialWaraq is closed, and this session works without a window (--headless, or no settings folder)"
                 .into(),
         );
     }
@@ -464,7 +464,7 @@ fn window_reachable() -> bool {
 /// closed-app override, the app beside this CLI to start, and the command's roots for a session
 /// without the window.
 fn live_config(a: &Args, when_closed: Option<WhenAppClosed>) -> Result<materialcraft_automation::live::LiveConfig, String> {
-    let dir = agents::settings_dir().ok_or("can't find MaterialCraft's settings folder (no home folder; set MATERIALCRAFT_DATA_DIR)")?;
+    let dir = agents::settings_dir().ok_or("can't find MaterialWaraq's settings folder (no home folder; set MATERIALCRAFT_DATA_DIR)")?;
     // As a headless `mcp` always did: roots that can't be opened stop the start, before the server
     // answers anything, rather than at the first call that would fall back to them.
     workspace(a)?;

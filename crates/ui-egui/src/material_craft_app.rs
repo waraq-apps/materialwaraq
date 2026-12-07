@@ -51,7 +51,7 @@ pub struct MaterialCraftApp {
     /// The control port's listening socket, held while the channel serves.
     #[cfg(not(target_arch = "wasm32"))]
     pub control_listener: Option<craft_automation::server::Listening>,
-    /// Agents in the open window through the ArtCraft Launcher's switch (set by the host)
+    /// Agents in the open window through the Waraq Hub's switch (set by the host)
     #[cfg(not(target_arch = "wasm32"))]
     pub agents: Option<crate::agents::Agents>,
     /// An agent's request is running ([`crate::control`]); what it starts may not reach files
@@ -257,7 +257,7 @@ impl MaterialCraftApp {
     /// The Host's services every app shares: the app's identity and icon (the update dialogs show both) and the
     /// translation catalog in the current language.
     fn host_builder() -> craft_host::HostBuilder {
-        craft_host::Host::builder(craft_host::AppInfo { id: "materialcraft", name: "MaterialCraft", version: materialcraft_engine::VERSION })
+        craft_host::Host::builder(craft_host::AppInfo { id: "materialcraft", name: "MaterialWaraq", version: materialcraft_engine::VERSION })
             .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png"))
             .i18n(i18n::host_i18n())
             .lang(i18n::lang())
@@ -422,7 +422,7 @@ impl MaterialCraftApp {
     /// Run an engine command, reporting errors as toasts. Returns the result on success
     pub fn run(&mut self, id: &str, mut params: Value) -> Option<Value> {
         // What an agent's clicks and shortcuts start may not read or write files outside the agent
-        // folders (File > Save to the package's own file, Open Recent, Send to TextureCraft): the same
+        // folders (File > Save to the package's own file, Open Recent, Send to TextureWaraq): the same
         // rule as for its command_run
         #[cfg(not(target_arch = "wasm32"))]
         if self.agent_driven()

@@ -91,7 +91,7 @@ pub struct Session {
     pub library_cache_clear_epoch: u64,
     pub modified: bool,
     pub log: Vec<String>,
-    /// What the last opened SBS package held that MaterialCraft couldn't read; empty after a clean open.
+    /// What the last opened SBS package held that MaterialWaraq couldn't read; empty after a clean open.
     pub load_warnings: Vec<String>,
     pub clipboard: Option<Clip>,
     pub embedded_clipboard: Option<crate::EmbeddedClipboard>,

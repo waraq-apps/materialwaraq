@@ -241,7 +241,7 @@ fn agents_page_shown(_: &MaterialCraftApp) -> bool {
 }
 
 /// The AI Agents page: the shared page over the agent settings (with the suite's `AI-MCP` flag the launcher's switch,
-/// the control port, the agent folders and what happens while MaterialCraft is closed; without it Let AI agents use this window,
+/// the control port, the agent folders and what happens while MaterialWaraq is closed; without it Let AI agents use this window,
 /// Allow Agent Control and the control port)
 #[cfg(not(target_arch = "wasm32"))]
 fn agents_page(app: &mut MaterialCraftApp, ui: &mut Ui) {
@@ -280,7 +280,7 @@ fn apply_agent_settings(app: &mut MaterialCraftApp) -> Result<(), String> {
         return Err(format!("{not_saved}: {}", tr("an AI agent is using the window; press the button again once it has finished")));
     }
     if agents.launched_with_control_flag() && next.connect_agents != agents.settings().connect_agents {
-        let why = tr("MaterialCraft was started with --control; start it normally to change Let AI agents use this window");
+        let why = tr("MaterialWaraq was started with --control; start it normally to change Let AI agents use this window");
         return Err(format!("{not_saved}: {why}"));
     }
     agents.set(next).map_err(|error| format!("{not_saved}: {error}"))
@@ -302,7 +302,7 @@ mod tests {
         let save_dir = dir.to_path_buf();
         let save: crate::agents::SaveFn = Box::new(move |settings| write_settings(&save_dir, settings));
         let agents =
-            crate::agents::Agents::new(Some(dir.to_path_buf()), "MaterialCraft test".into(), AgentSwitch::fixed(false, false), AgentPrefs::default(), save);
+            crate::agents::Agents::new(Some(dir.to_path_buf()), "MaterialWaraq test".into(), AgentSwitch::fixed(false, false), AgentPrefs::default(), save);
         app.agents = Some(if control { agents.launched_with_control(7) } else { agents });
         app
     }

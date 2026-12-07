@@ -1,4 +1,4 @@
-//! The app id every MaterialCraft OS window carries, and the channel's name. The desktop app
+//! The app id every MaterialWaraq OS window carries, and the channel's name. The desktop app
 //! selects the identity before any window exists; nothing outside the Launcher protocol can.
 
 /// Matches the stable `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
@@ -41,8 +41,8 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "MaterialCraft",
-        LaunchIdentity::NightlyV1 => "MaterialCraft Nightly",
+        LaunchIdentity::Stable => "MaterialWaraq",
+        LaunchIdentity::NightlyV1 => "MaterialWaraq Nightly",
     }
 }
 

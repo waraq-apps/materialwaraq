@@ -1,4 +1,4 @@
-//! Live mode: the open window through the ArtCraft Launcher's switch, found through the connection
+//! Live mode: the open window through the Waraq Hub's switch, found through the connection
 //! file the app publishes, and the closed-app choice otherwise.
 
 use std::io::{BufRead, BufReader, Write};
@@ -68,7 +68,7 @@ fn publish(dir: &Path, port: u16) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    craft_control::agents::write_connection(dir, &craft_control::agents::Connection::new(port, token_file, "MaterialCraft test")).unwrap();
+    craft_control::agents::write_connection(dir, &craft_control::agents::Connection::new(port, token_file, "MaterialWaraq test")).unwrap();
 }
 
 /// Edit › Preferences › AI Agents saved in `dir`, as the app saves them.
@@ -139,7 +139,7 @@ async fn live_without_the_switch_works_without_a_window() {
     assert_ne!(list.is_error, Some(true), "{list:?}");
     let r = m.ui_inspect().await.unwrap();
     assert_eq!(r.is_error, Some(true));
-    assert!(text(&r).contains("open MaterialCraft window"), "{r:?}");
+    assert!(text(&r).contains("open MaterialWaraq window"), "{r:?}");
 }
 
 /// Switch on but the app closed (a connection file a crashed launch left, nothing listening): the
@@ -153,7 +153,7 @@ async fn live_with_the_app_closed_follows_the_saved_choice() {
     save_agent_settings(dir.path(), json!({"whenAppClosed": "error"}));
     let r = live(dir.path(), |_| true).command_list(Parameters(FilterParams::default())).await.unwrap();
     assert_eq!(r.is_error, Some(true), "{r:?}");
-    assert!(text(&r).contains("MaterialCraft isn't running"), "{r:?}");
+    assert!(text(&r).contains("MaterialWaraq isn't running"), "{r:?}");
 
     save_agent_settings(dir.path(), json!({"whenAppClosed": "headless"}));
     let r = live(dir.path(), |_| true).command_list(Parameters(FilterParams::default())).await.unwrap();

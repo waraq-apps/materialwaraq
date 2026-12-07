@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// The folder inside the root that holds crash-recovery copies (the stable app uses
-/// `Documents/MaterialCraft/autosave` for the same files).
+/// `Documents/MaterialWaraq/autosave` for the same files).
 pub const RECOVERY: &str = "Recovery";
 
 static ROOT: OnceLock<PathBuf> = OnceLock::new();

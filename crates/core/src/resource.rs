@@ -13,7 +13,7 @@ pub struct Resource {
     /// External origin retained for linked library saves and repair when bytes are unavailable
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub source: String,
-    /// Original bytes, saved beside native SBS or inside a MaterialCraft archive.
+    /// Original bytes, saved beside native SBS or inside a MaterialWaraq archive.
     #[serde(skip)]
     pub bytes: ResourceBytes,
 }

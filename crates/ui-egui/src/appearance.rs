@@ -19,14 +19,14 @@ fn theme(id: &str) -> ThemeId {
     ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default())
 }
 
-/// MaterialCraft's own metrics: 0.4.1's library tile pictures (68) in every density; the bars, headers, menu rows
+/// MaterialWaraq's own metrics: 0.4.1's library tile pictures (68) in every density; the bars, headers, menu rows
 /// and dialogs keep the suite's sizes, as in PhotoCraft. Built once, so the root keeps one identity for the token cache.
 fn app_sizes() -> &'static Arc<AppSizes> {
     static SIZES: LazyLock<Arc<AppSizes>> = LazyLock::new(|| Arc::new(AppSizes::parse_or_default(include_bytes!("sizes.json"))));
     &SIZES
 }
 
-/// What MaterialCraft shows where the suite has chosen nothing: the ArtCraft theme in both slots, dark, compact.
+/// What MaterialWaraq shows where the suite has chosen nothing: the ArtCraft theme in both slots, dark, compact.
 pub(crate) fn app_defaults() -> AppDefaults {
     AppDefaults {
         theme: ThemePair::same(theme(ARTCRAFT)),
@@ -87,6 +87,17 @@ pub(crate) fn ui_font_stack() -> Stack {
     let mut stack = ui_fonts().stack();
     let families = [FontRef::proportional(), FontRef::named(craft_ui::fonts::SEMIBOLD), FontRef::named(craft_ui::fonts::TAB_TITLE)];
     let families: Vec<FontRef> = families.into_iter().filter(|family| !stack.chain(family).is_empty()).collect();
+    // Waraq Font Rule: Inter for Latin, IBM Plex Sans Arabic for Arabic, ahead of every other face.
+    for (at, family) in families.iter().enumerate() {
+        let (latin, arabic): (&[u8], &[u8]) = if at == 0 {
+            (include_bytes!("../../../assets/fonts/Inter-Regular.ttf"), include_bytes!("../../../assets/fonts/IBMPlexSansArabic-400.ttf"))
+        } else {
+            (include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf"), include_bytes!("../../../assets/fonts/IBMPlexSansArabic-700.ttf"))
+        };
+        let weight = if at == 0 { "400" } else { "600" };
+        stack.insert(family, 0, &format!("waraq-inter-{weight}"), egui::FontData::from_static(latin));
+        stack.insert(family, 1, &format!("waraq-plex-arabic-{weight}"), egui::FontData::from_static(arabic));
+    }
     for (name, data) in crate::theme::icon_faces() {
         let data = std::sync::Arc::unwrap_or_clone(data);
         for family in &families {
@@ -128,7 +139,7 @@ mod light_tests {
     }
 }
 
-/// Guards the suite look (review on #347): MaterialCraft takes the suite's default theme and bar, header and menu
+/// Guards the suite look (review on #347): MaterialWaraq takes the suite's default theme and bar, header and menu
 /// sizes as PhotoCraft does, and lays its own teal over it, which the suite theme does not carry.
 #[cfg(test)]
 mod suite_look_tests {

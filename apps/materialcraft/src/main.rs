@@ -1,8 +1,8 @@
-//! MaterialCraft desktop app
+//! MaterialWaraq desktop app
 //! Usage: `materialcraft [package.sbs] [--control <port>] [--empty] [--version]`
 //!
 //! A Nightly build self-isolates into `craft_nightly::canonical_profile_root("materialcraft")`
-//! on direct launch, and also accepts ArtCraft Launcher's protocol:
+//! on direct launch, and also accepts Waraq Hub's protocol:
 //! `materialcraft --launch-profile nightly-v1 --profile-root <abs> -- [files…]`, answering
 //! `… --version` before any profile, window or logging work.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -41,12 +41,12 @@ fn version() -> String {
     let short = BUILD_SHA.get(..7).unwrap_or(BUILD_SHA);
     // A Nightly answers with its exact feed identity and channel, as the Launcher expects.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
-        return format!("MaterialCraft {}", build_flavor::version(build_flavor::COMPILED, BUILT_VERSION));
+        return format!("MaterialWaraq {}", build_flavor::version(build_flavor::COMPILED, BUILT_VERSION));
     }
     match (short.is_empty(), date.is_empty()) {
-        (true, true) => format!("MaterialCraft {BUILT_VERSION}"),
-        (true, false) => format!("MaterialCraft {BUILT_VERSION} ({date})"),
-        _ => format!("MaterialCraft {BUILT_VERSION} ({short} {date})"),
+        (true, true) => format!("MaterialWaraq {BUILT_VERSION}"),
+        (true, false) => format!("MaterialWaraq {BUILT_VERSION} ({date})"),
+        _ => format!("MaterialWaraq {BUILT_VERSION} ({short} {date})"),
     }
 }
 
@@ -93,7 +93,7 @@ fn parse_args(argv: &[std::ffi::OsString]) -> Result<Option<Args>, String> {
         }
     }
     if launch_profile::current().is_nightly() && args.control.is_some() {
-        return Err("MaterialCraft Nightly does not open the automation control server".into());
+        return Err("MaterialWaraq Nightly does not open the automation control server".into());
     }
     Ok(Some(args))
 }
@@ -134,18 +134,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("MaterialCraft launch profile: {error}");
+    eprintln!("MaterialWaraq launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("MaterialCraft launch profile: {error}");
+            eprintln!("MaterialWaraq launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("MaterialCraft Nightly")
+            .set_title("MaterialWaraq Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -231,25 +231,26 @@ fn settings_location() -> craft_settings::Location {
         .map_or(Location::Auto, |dir| Location::Dir(std::path::PathBuf::from(dir).join("settings")))
 }
 
-/// Agents in the open window: while agents may use MaterialCraft (with the suite's `AI-MCP` flag the
-/// ArtCraft Launcher's switch, Settings › AI agents; without it Edit › Preferences › AI Agents › Let AI agents use this window),
+/// Agents in the open window: while agents may use MaterialWaraq (with the suite's `AI-MCP` flag the
+/// Waraq Hub's switch, Settings › AI agents; without it Edit › Preferences › AI Agents › Let AI agents use this window),
 /// the agent link serves the control channel for `materialcraft-cli mcp` and publishes
 /// `agent-connection.json` in the settings folder `dir` (`materialcraft_ui_egui::agents`), with the
 /// agent settings Edit › Preferences › AI Agents saves there. `--control` manages its own server for
 /// the whole run instead.
 fn agents(ctx: &egui::Context, dir: Option<std::path::PathBuf>, control: Option<u16>) -> materialcraft_ui_egui::agents::Agents {
-    use materialcraft_automation::agents::{LAUNCHER_APP_ID, read_settings, write_settings};
+    use materialcraft_automation::agents::{read_settings, write_settings};
     // A file a crashed (or, on macOS, quit) launch left behind names a port nothing serves.
     if let Some(dir) = &dir {
         craft_control::agents::remove_stale_connection(dir);
     }
-    let wake = ctx.clone();
-    let switch = craft_control::agents::AgentSwitch::watch(LAUNCHER_APP_ID, move || wake.request_repaint());
+    // Waraq: no external launcher switch; only Preferences > AI Agents decides.
+    let _ = ctx;
+    let switch = craft_control::agents::AgentSwitch::fixed(false, false);
     let settings = dir.as_deref().map(read_settings).unwrap_or_default();
     let save_dir = dir.clone();
     let save: materialcraft_ui_egui::agents::SaveFn = Box::new(move |settings| match &save_dir {
         Some(dir) => write_settings(dir, settings),
-        None => Err("MaterialCraft has no settings folder, so the agent settings can't be saved".into()),
+        None => Err("MaterialWaraq has no settings folder, so the agent settings can't be saved".into()),
     });
     let agents = materialcraft_ui_egui::agents::Agents::new(dir, version(), switch, settings, save);
     match control {
@@ -352,9 +353,9 @@ fn main() {
             }
             if previous_nightly_unclean || session_health_warning {
                 let message = if previous_nightly_unclean {
-                    "The previous MaterialCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
+                    "The previous MaterialWaraq Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
                 } else {
-                    "MaterialCraft Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
+                    "MaterialWaraq Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
                 };
                 app.toast(message, false);
                 exit_notice.store(previous_nightly_unclean, std::sync::atomic::Ordering::Relaxed);

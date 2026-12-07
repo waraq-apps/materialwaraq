@@ -1,7 +1,7 @@
 //! The library: a category tree on the left (Favorites, then the library's categories and
 //! sub-categories), the matching entries as preview tiles (or a list) on the right, with search and
 //! filters. Drag an entry into the graph, or double-click it to add it. Entries the open graph
-//! can't take, and library nodes MaterialCraft doesn't have yet, are dimmed.
+//! can't take, and library nodes MaterialWaraq doesn't have yet, are dimmed.
 
 use std::collections::HashMap;
 
@@ -267,7 +267,7 @@ fn filter_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let menu = if request.is_some() { menu.open(Bind::bound(&mut want)) } else { menu };
     let shown = menu.show(ui, |ui, _| {
         let missing = app.ui.library_show_missing;
-        if MenuItem::new(tr("Show nodes not in MaterialCraft yet")).check(missing).show(ui).ran {
+        if MenuItem::new(tr("Show nodes not in MaterialWaraq yet")).check(missing).show(ui).ran {
             app.ui.library_show_missing = !missing;
         }
         let other = app.ui.library_show_other;
@@ -670,7 +670,7 @@ fn items(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry
                         BadgeSlot::EndTop,
                         BadgeKind::Glyph(IconId::new("clock")),
                         Tone::Neutral,
-                        Some(tr("Not in MaterialCraft yet").into()),
+                        Some(tr("Not in MaterialWaraq yet").into()),
                     ));
                 }
                 match &entry.warning {

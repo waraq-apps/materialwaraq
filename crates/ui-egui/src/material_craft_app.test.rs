@@ -191,17 +191,17 @@ mod title_bar_tests {
     fn the_app_drawn_title_bar_starts_with_the_icon_and_centres_the_name() {
         use egui::accesskit::Role;
         let shown = nodes(decision(TitleBarPref::Integrated));
-        let icon = shown.iter().find(|(role, label, _)| *role == Role::Image && label == "MaterialCraft").map(|(_, _, rect)| *rect);
+        let icon = shown.iter().find(|(role, label, _)| *role == Role::Image && label == "MaterialWaraq").map(|(_, _, rect)| *rect);
         let icon = icon.unwrap_or_else(|| panic!("the bar shows the app icon: {shown:?}"));
         let file = shown.iter().find(|(_, label, _)| label == "File").map(|(_, _, rect)| *rect).expect("the File menu shows");
         assert!(icon.right() <= file.left() && icon.top() < file.bottom(), "the icon {icon:?} sits before the menus {file:?}");
-        let names: Vec<_> = shown.iter().filter(|(role, label, _)| *role == Role::Label && label == "MaterialCraft").map(|(_, _, rect)| *rect).collect();
+        let names: Vec<_> = shown.iter().filter(|(role, label, _)| *role == Role::Label && label == "MaterialWaraq").map(|(_, _, rect)| *rect).collect();
         assert_eq!(names.len(), 1, "the name shows once, in the title bar, not again in the toolbar: {shown:?}");
         assert!((names[0].center().x - 800.0).abs() < 40.0 && names[0].top() < file.bottom(), "the name {:?} is centred in the bar", names[0]);
 
         let native = nodes(decision(TitleBarPref::System));
         assert!(
-            !native.iter().any(|(role, label, _)| matches!(role, Role::Image | Role::Label) && label == "MaterialCraft"),
+            !native.iter().any(|(role, label, _)| matches!(role, Role::Image | Role::Label) && label == "MaterialWaraq"),
             "the OS shows the icon and the name: {native:?}"
         );
     }

@@ -1,13 +1,13 @@
-//! Agents in the open window. While agents may use MaterialCraft (with the suite's `AI-MCP` flag the
-//! ArtCraft Launcher's switch, Settings › AI agents; without it Edit › Preferences › AI Agents › Let
+//! Agents in the open window. While agents may use MaterialWaraq (with the suite's `AI-MCP` flag the
+//! Waraq Hub's switch, Settings › AI agents; without it Edit › Preferences › AI Agents › Let
 //! AI agents use this window), the window serves its control channel on loopback for them, with a token kept
 //! in its settings folder, and publishes where in `agent-connection.json` beside it;
 //! `materialcraft-cli mcp` reads that file on every tool call. When the switch turns off, the server
 //! stops and the file goes, without a restart. The link, the switch and the AI Agents page are the
-//! framework's (`craft_automation::agents`, `craft_automation::ui::agents`); MaterialCraft runs the
+//! framework's (`craft_automation::agents`, `craft_automation::ui::agents`); MaterialWaraq runs the
 //! requests through its own control methods ([`crate::control`]) and holds them to the agent
 //! folders: the folders set in Edit › Preferences › AI Agents, or
-//! `Documents/ArtCraft/Agents/MaterialCraft` for an empty one ([`AgentScope`]).
+//! `Documents/Waraq/Agents/MaterialWaraq` for an empty one ([`AgentScope`]).
 //!
 //! `materialcraft --control` manages its own server for the whole run instead; the AI Agents page
 //! then says the launch options manage the connection.
@@ -29,7 +29,7 @@ pub type SaveFn = Box<dyn Fn(&AgentPrefs) -> Result<(), String>>;
 
 /// The key the AI Agents page keeps the agent settings under in its draft.
 const PAGE: &str = "agents";
-/// MaterialCraft's own consent in the draft and in `agents.json` ([`AgentPrefs::connect_agents`]).
+/// MaterialWaraq's own consent in the draft and in `agents.json` ([`AgentPrefs::connect_agents`]).
 const CONSENT_KEY: &str = "connectAgents";
 
 /// Where the agent link stands, for the AI Agents page without the suite's `AI-MCP` flag: the launch
@@ -117,7 +117,7 @@ impl Agents {
             save,
             channel: None,
             scope: None,
-            default_folder: craft_control::agents::default_folder(APP_NAME),
+            default_folder: materialcraft_automation::agents::waraq_default_folder(),
             draft: None,
         }
     }
@@ -165,7 +165,7 @@ impl Agents {
         self.switch.mcp_flag()
     }
 
-    /// Whether agents may use MaterialCraft now: with the suite's `AI-MCP` flag the launcher's
+    /// Whether agents may use MaterialWaraq now: with the suite's `AI-MCP` flag the launcher's
     /// switch, without it Let AI agents use this window ([`AgentPrefs::connect_agents`]).
     pub fn allowed(&self) -> bool {
         self.switch.allows(self.settings.connect_agents)
@@ -188,7 +188,7 @@ impl Agents {
 
     /// The AI Agents page of Preferences over its working copy (made from the saved settings the
     /// first time the page shows). With the suite's `AI-MCP` flag the shared page's launcher view.
-    /// Without it, first MaterialCraft's own consent, Let AI agents use this window
+    /// Without it, first MaterialWaraq's own consent, Let AI agents use this window
     /// ([`AgentPrefs::connect_agents`]), then the shared page's Allow Agent Control (its own setting,
     /// `allowAgentControl`, which refuses agents when off) and Control Port.
     pub(crate) fn page(&mut self, ui: &mut egui::Ui) {
@@ -291,7 +291,7 @@ mod tests {
     }
 
     fn agents_with(dir: &Path, switch: AgentSwitch, settings: AgentPrefs) -> Agents {
-        Agents::new(Some(dir.to_path_buf()), "MaterialCraft test".into(), switch, settings, Box::new(|_| Ok(()))).with_default_folder(Some(dir.join("Agents")))
+        Agents::new(Some(dir.to_path_buf()), "MaterialWaraq test".into(), switch, settings, Box::new(|_| Ok(()))).with_default_folder(Some(dir.join("Agents")))
     }
 
     type Conn = (std::io::BufReader<std::net::TcpStream>, std::net::TcpStream);
@@ -437,7 +437,7 @@ mod tests {
         assert!(own.is_file(), "the person's own File > Save stopped working");
     }
 
-    /// Without the suite's `AI-MCP` flag and with Let AI agents use this window off (its default) MaterialCraft
+    /// Without the suite's `AI-MCP` flag and with Let AI agents use this window off (its default) MaterialWaraq
     /// takes no agents this way. With `--control` the launch options manage the channel.
     #[test]
     fn without_the_flag_or_with_control_nothing_listens() {

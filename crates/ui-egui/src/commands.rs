@@ -1,4 +1,4 @@
-//! MaterialCraft's commands as the framework runs them: the one place that builds `CommandDef`s, and the one path
+//! MaterialWaraq's commands as the framework runs them: the one place that builds `CommandDef`s, and the one path
 //! that runs a command by reference.
 
 use std::collections::BTreeSet;

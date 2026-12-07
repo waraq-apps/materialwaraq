@@ -19,10 +19,10 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
         ),
         cmd!(
             "file.sendToTextureCraft",
-            "Send to TextureCraft",
+            "Send to TextureWaraq",
             ["File"],
             None,
-            "{graph?} exports the graph as a portable material into TextureCraft's library folder (Documents/TextureCraft/library), where its shelf lists it",
+            "{graph?} exports the graph as a portable material into TextureWaraq's library folder (Documents/TextureWaraq/library), where its shelf lists it",
             has_graph,
             send_to_texturecraft
         ),
@@ -88,11 +88,11 @@ fn export_material(_: &mut Session, _: &J) -> Result<J> {
     Err(bad("file.exportMaterial", "the browser exports with a download"))
 }
 
-/// TextureCraft's library folder: `Documents/TextureCraft/library` in the home folder
+/// TextureWaraq's library folder: `Documents/TextureWaraq/library` in the home folder
 #[cfg(not(target_arch = "wasm32"))]
 pub fn texturecraft_library() -> std::path::PathBuf {
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
-    std::path::Path::new(&home).join("Documents").join("TextureCraft").join("library")
+    std::path::Path::new(&home).join("Documents").join("TextureWaraq").join("library")
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -105,7 +105,7 @@ fn send_to_texturecraft(s: &mut Session, p: &J) -> Result<J> {
     let path = dir.join(format!("{}.{MATERIAL_EXT}", materialcraft_formats::safe_file_name(&s.pkg.graph(gi)?.name)));
     materialcraft_formats::write_atomic(&path, &bytes)?;
     let path = path.display().to_string();
-    s.log(format!("Sent to TextureCraft: {path}"));
+    s.log(format!("Sent to TextureWaraq: {path}"));
     Ok(json!({"path": path}))
 }
 

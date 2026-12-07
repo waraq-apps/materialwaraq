@@ -167,13 +167,13 @@ impl MaterialCraftMcp {
     fn no_window(&self, method: &str) -> String {
         match &*self.backend {
             Backend::Live(_) => format!(
-                "`{method}` needs the open MaterialCraft window, and this MCP session works without one: the ArtCraft Launcher's AI agents \
-                 switch doesn't let agents use MaterialCraft, or MaterialCraft was closed and Edit › Preferences › AI Agents › When \
-                 MaterialCraft Is Closed is set to work without a window (or `--when-closed headless`). The session stays without a window; \
-                 start a new MCP session once MaterialCraft is open (headless renders: view_render)"
+                "`{method}` needs the open MaterialWaraq window, and this MCP session works without one: the Waraq Hub's AI agents \
+                 switch doesn't let agents use MaterialWaraq, or MaterialWaraq was closed and Edit › Preferences › AI Agents › When \
+                 MaterialWaraq Is Closed is set to work without a window (or `--when-closed headless`). The session stays without a window; \
+                 start a new MCP session once MaterialWaraq is open (headless renders: view_render)"
             ),
             _ => format!(
-                "`{method}` needs the open MaterialCraft window: turn on ArtCraft Launcher › Settings › AI agents for MaterialCraft and run \
+                "`{method}` needs the open MaterialWaraq window: turn on Waraq Hub › Settings › AI agents for MaterialWaraq and run \
                  plain `materialcraft-cli mcp` (without --headless; headless renders: view_render)"
             ),
         }
@@ -340,10 +340,10 @@ impl MaterialCraftMcp {
         to_result(self.bridge_only("ui.input", params(&p)).await)
     }
 
-    #[tool(description = "Where MaterialCraft opens and saves files for agents. Put files MaterialCraft should open in read_folder \
+    #[tool(description = "Where MaterialWaraq opens and saves files for agents. Put files MaterialWaraq should open in read_folder \
         (or a folder below it) and find what it saves in write_folder; the file tools take forward-slash paths relative to them. \
-        Both are usually MaterialCraft's agent folder in Documents/ArtCraft/Agents; the person may have set others in Edit > \
-        Preferences > AI Agents. null means there is no such folder now. `confined` says that MaterialCraft refuses paths outside them.")]
+        Both are usually MaterialWaraq's agent folder in Documents/Waraq/Agents; the person may have set others in Edit > \
+        Preferences > AI Agents. null means there is no such folder now. `confined` says that MaterialWaraq refuses paths outside them.")]
     async fn agent_folders(&self) -> Result<CallToolResult, McpError> {
         to_result(self.folders().await)
     }
@@ -352,12 +352,12 @@ impl MaterialCraftMcp {
 #[tool_handler(
     router = self.tool_router,
     name = "materialcraft",
-    instructions = "MaterialCraft procedural material designer. A package holds graphs of nodes; each graph's output nodes \
+    instructions = "MaterialWaraq procedural material designer. A package holds graphs of nodes; each graph's output nodes \
         (usages baseColor, normal, roughness, metallic, height, ambientOcclusion) make a PBR material. Start with graph_new \
         (templates: empty, pbr, atomics) or package_open, browse nodes with library_list, build with node_add / node_connect \
         / node_param (or command_run/command_batch for anything else: command_list), check your work with session_inspect and \
         view_render (3d, or 2d for one node), then package_save, outputs_export or material_export. Undo: command_run edit.undo. \
-        `agent_folders` tells where to put files for MaterialCraft and where it saves; with the open app the `ui_*` and \
+        `agent_folders` tells where to put files for MaterialWaraq and where it saves; with the open app the `ui_*` and \
         `view_screenshot` tools show its window."
 )]
 impl ServerHandler for MaterialCraftMcp {}

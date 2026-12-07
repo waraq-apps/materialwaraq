@@ -63,7 +63,7 @@ fn search_open(harness: &Harness<'static, MaterialCraftApp>) -> bool {
     harness.query_all(By::new().predicate(|_| true)).any(|node| node.accesskit_node().label().is_some_and(|label| label.starts_with("Search nodes")))
 }
 
-/// Main's canvas_focus trials (MaterialCraft main, before the port): Tab moves on from the canvas and Shift+Tab comes
+/// Main's canvas_focus trials (MaterialWaraq main, before the port): Tab moves on from the canvas and Shift+Tab comes
 /// back to it, without opening the node search.
 #[test]
 fn tab_walks_over_the_canvas_to_the_stops_after_it_and_back() {

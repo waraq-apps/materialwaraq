@@ -9,7 +9,7 @@ pub(super) const UPDATER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub(super) const MAX_WARNINGS: usize = 600;
 
-/// Most wires one SBS may carry, across all graphs (audit: MaterialCraft #2).
+/// Most wires one SBS may carry, across all graphs (audit: MaterialWaraq #2).
 pub(super) const MAX_WIRES: usize = 1_000_000;
 pub(super) const SELF_DEPENDENCY_UID: u64 = craft_sbs::FIRST_UID + 1;
 pub(super) const NODE_HALF_SIZE: [f32; 2] = [50.0, 40.0];

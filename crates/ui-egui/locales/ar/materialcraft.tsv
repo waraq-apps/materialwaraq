@@ -1,6 +1,6 @@
-# العربية (ar) interface catalog for MaterialCraft, kept in this repository until craft-i18n has a MaterialCraft catalog.
+# العربية (ar) interface catalog for MaterialWaraq, kept in this repository until craft-i18n has a MaterialWaraq catalog.
 # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
-# Clean room: original translations of MaterialCraft's own interface text.
+# Clean room: original translations of MaterialWaraq's own interface text.
 	$pos	$pos
 	$size	$size
 	(checker)	(رقعة شطرنج)
@@ -26,8 +26,8 @@
 	A saved default is in use	إعداد افتراضي محفوظ قيد الاستخدام
 	A small graph of atomic nodes working together	مخطط صغير لعقد ذرية تعمل معاً
 	Abbe number	عدد آبي
-	About MaterialCraft	حول MaterialCraft
-	About MaterialCraft...	حول MaterialCraft...
+	About MaterialWaraq	حول MaterialWaraq
+	About MaterialWaraq...	حول MaterialWaraq...
 	Absolute	مطلق
 	Accent color	لون التمييز
 	ACES sRGB (default)	ACES sRGB (افتراضي)
@@ -48,8 +48,8 @@
 	Align left	محاذاة لليسار
 	Align top	محاذاة للأعلى
 	All	الكل
-	All Craft apps	جميع تطبيقات Craft
-	All Craft apps...	جميع تطبيقات Craft...
+	All Waraq apps	جميع تطبيقات ورق
+	All Waraq apps...	جميع تطبيقات ورق...
 	All nodes	كل العقد
 	All templates	جميع القوالب
 	Alpha	ألفا
@@ -60,7 +60,7 @@
 	Ambient occlusion rays	أشعة الإطباق المحيط
 	An empty function graph: a value computed from function nodes	مخطط دالة فارغ: قيمة تُحسب من عقد الدوال
 	An empty material graph	مخطط مادة فارغ
-	An open-source Crafting App by the ArtCraft team and community.	تطبيق تصميم مفتوح المصدر من قِبل فريق ومجتمع ArtCraft.
+	A modified version of MaterialCraft by storytold, Apache-2.0.	نسخة معدّلة من MaterialCraft من إنتاج storytold، برخصة Apache-2.0.
 	And	و (And)
 	Angle above the horizon	الزاوية فوق الأفق
 	Angle around the scene	الزاوية حول المشهد
@@ -68,7 +68,7 @@
 	Appearance	المظهر
 	Apply	تطبيق
 	Arc tangent 2	ظل زاوية قوسي 2
-	ArtCraft website...	موقع ArtCraft الإلكتروني...
+	Waraq website...	موقع ورق...
 	As JSON	بصيغة JSON
 	Atomic nodes	عقد أولية
 	Attributes	السمات
@@ -140,8 +140,6 @@
 	color space	فضاء الألوان
 	Common	عام
 	Community	المجتمع
-	Community (Discord)	المجتمع (Discord)
-	Community (Discord)...	المجتمع (Discord)...
 	Comparison	مقارنة
 	Compute graph	حساب المخطط
 	Compute nodes thumbnails	حساب صور العقد المصغرة
@@ -328,7 +326,6 @@
 	Interface scale	حجم واجهة المستخدم
 	Invert zoom in views	عكس التكبير في العروض
 	is already the shortcut of	هو بالفعل اختصار
-	Join the community (Discord)...	انضم إلى المجتمع (Discord)...
 	Keep supported controls	إبقاء عناصر التحكم المدعومة
 	Keep the width and height the same	إبقاء العرض والارتفاع متساويين
 	Keep the zoom when the image size changes; off keeps the image's size on screen	الحفاظ على نسبة التكبير عند تغيّر حجم الصورة؛ عند الإيقاف يبقى حجم الصورة على الشاشة ثابتًا
@@ -400,7 +397,7 @@
 	No graph is open	لا يوجد مخطط مفتوح
 	No graph with outputs	لا يوجد مخطط له مخرجات
 	No matching node	لا توجد عقدة مطابقة
-	No plugins are installed. MaterialCraft does not load plugins yet.	لا توجد إضافات مثبتة. لا يحمّل MaterialCraft الإضافات بعد.
+	No plugins are installed. MaterialWaraq does not load plugins yet.	لا توجد إضافات مثبتة. لا يحمّل MaterialWaraq الإضافات بعد.
 	No presets yet	لا توجد إعدادات مسبقة بعد
 	No recent packages	لا توجد حزم حديثة
 	Node creation shortcuts	اختصارات إنشاء العقد
@@ -455,10 +452,10 @@
 	Perspective	منظوري
 	Phong tessellation	تقسيم فونغ
 	Phong tessellation factor	معامل تقسيم فونغ
-	Pick an image file (a mesh map baked in TextureCraft)	اختر ملف صورة (خريطة مجسم مخبوزة في TextureCraft)
+	Pick an image file (a mesh map baked in TextureWaraq)	اختر ملف صورة (خريطة مجسم مخبوزة في TextureWaraq)
 	Pink	وردي
 	Pixels	البكسلات
-	placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)	عقدة (عقد) بديلة تحل محل عقد لا يملكها MaterialCraft بعد (انظر التحذيرات أعلاه)
+	placeholder node(s) stand in for nodes MaterialWaraq doesn't have yet (see the warnings above)	عقدة (عقد) بديلة تحل محل عقد لا يملكها MaterialWaraq بعد (انظر التحذيرات أعلاه)
 	Plane	مستوى
 	Plane (hi-res)	مستوٍ (عالي الدقة)
 	Plot the square root of the counts, so small counts stay visible	رسم الجذر التربيعي للأعداد لتبقى الأعداد الصغيرة ظاهرة
@@ -580,8 +577,8 @@
 	Selected max	الحد الأقصى المحدد
 	Selected pixels	البكسلات المحددة
 	Selected range	النطاق المحدد
-	Send to TextureCraft	إرسال إلى TextureCraft
-	Sent to TextureCraft: find it on the shelf under My smart materials	أُرسل إلى TextureCraft: ستجده على الرف ضمن موادي الذكية
+	Send to TextureWaraq	إرسال إلى TextureWaraq
+	Sent to TextureWaraq: find it on the shelf under My smart materials	أُرسل إلى TextureWaraq: ستجده على الرف ضمن موادي الذكية
 	Set function...	تعيين دالة...
 	Shader	المظلِّل
 	Shadows	الظلال
@@ -700,9 +697,9 @@
 	warnings: see the Console	تحذيرات: انظر وحدة التحكم
 	Weathering	التجوية والتقادم
 	Weight	الوزن
-	Welcome to MaterialCraft	مرحباً بك في MaterialCraft
-	What's new	ما الجديد
-	What's new...	ما الجديد...
+	Welcome to MaterialWaraq	مرحباً بك في MaterialWaraq
+	What's new	الجديد
+	What's new...	الجديد...
 	Wicker weave	نسيج قش
 	Windows	نوافذ
 	Wireframe	إطار سلكي
