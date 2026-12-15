@@ -380,7 +380,7 @@ fn main() {
 }
 
 /// PLACEHOLDER: the approved Arabic product name is not decided yet. This is the only place to change.
-const ARABIC_NAME: &str = "MaterialWaraq";
+const ARABIC_NAME: &str = "مواد ورق";
 
 /// The app behind the Waraq licence gate: every eframe hook goes to the app, and the gate draws first.
 struct Gated {
