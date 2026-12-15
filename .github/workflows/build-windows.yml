@@ -75,7 +75,7 @@ jobs:
         shell: pwsh
         run: |
           $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
-# The ui-egui crate's kittest/wgpu tests need a real GPU: on the runner's software GPU each
+          # The ui-egui crate's kittest/wgpu tests need a real GPU: on the runner's software GPU each
           # takes minutes and the step hit the 150-minute timeout. Its Arabic/English render test
           # (above) runs on the same software GPU and is the screen check; every other crate is tested.
           cargo test --workspace --exclude materialcraft-web --exclude materialcraft-ui-egui --no-fail-fast
