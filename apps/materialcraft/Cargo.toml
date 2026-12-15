@@ -38,6 +38,8 @@ craft-automation = { workspace = true }
 # The control server answers for the main window's host. The system fonts draw the scripts the built-in faces
 # lack (Arabic), so the language list can offer them.
 craft-ui = { workspace = true, features = ["system_fonts"] }
+# The Waraq licence lock: private repository, fetched over SSH on CI. The owner is never locked out.
+waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.0.0", features = ["ui"] }
 
 # The Windows update helper is a copy of this program started with `--finish-update`.
 [target.'cfg(windows)'.dependencies]
@@ -48,9 +50,6 @@ winsafe = { version = "=0.0.29", default-features = false, features = ["user", "
 # The macOS app menu whose Quit asks before unsaved work is lost.
 [target.'cfg(target_os = "macos")'.dependencies]
 craft-menu = { workspace = true }
-
-# The Waraq licence lock: private repository, fetched over SSH on CI. The owner is never locked out.
-waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.0.0", features = ["ui"] }
 
 [dev-dependencies]
 # The licence test signs its own tokens with a throw-away key.
