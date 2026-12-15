@@ -21,6 +21,8 @@ mod start_failure;
 
 use materialcraft_engine::Session;
 use materialcraft_ui_egui::MaterialCraftApp;
+use waraq_licence::ui::{Access, AppName, Gate, Lang};
+use waraq_licence::{Config, LockPolicy};
 use materialcraft_ui_egui::os_window;
 
 /// The window's size when it opens, in points.
@@ -360,7 +362,10 @@ fn main() {
                 app.toast(message, false);
                 exit_notice.store(previous_nightly_unclean, std::sync::atomic::Ordering::Relaxed);
             }
-            Ok(Box::new(app))
+            // Waraq licence lock: sign-in / code screens fill the window until the plan allows use.
+            // The owner plan never locks.
+            let gate = Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::Refuse), AppName::new("MaterialWaraq", "مواد ورق"));
+            Ok(Box::new(Gated { app, gate }))
         }),
     );
     // This is a controlled return: a handled startup error is not an abnormal exit. The exit hook
@@ -371,6 +376,37 @@ fn main() {
         // Say why instead of exiting silently (`start_failure`).
         start_failure::report(&e);
         std::process::exit(1);
+    }
+}
+
+/// The app behind the Waraq licence gate: every eframe hook goes to the app, and the gate draws first.
+struct Gated {
+    app: MaterialCraftApp,
+    gate: Gate,
+}
+
+impl eframe::App for Gated {
+    fn auto_save_interval(&self) -> std::time::Duration {
+        eframe::App::auto_save_interval(&self.app)
+    }
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        eframe::App::save(&mut self.app, storage);
+    }
+    fn on_exit(&mut self) {
+        eframe::App::on_exit(&mut self.app);
+    }
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        eframe::App::raw_input_hook(&mut self.app, ctx, raw);
+    }
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        eframe::App::logic(&mut self.app, ctx, frame);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let lang = if materialcraft_ui_egui::i18n::current().code == "ar" { Lang::Ar } else { Lang::En };
+        if self.gate.show(ui, lang) == Access::Blocked {
+            return; // the gate drew its own screen
+        }
+        eframe::App::ui(&mut self.app, ui, frame);
     }
 }
 

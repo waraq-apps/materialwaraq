@@ -59,7 +59,8 @@ impl Prefs {
 impl Default for Prefs {
     fn default() -> Self {
         Prefs {
-            language: crate::i18n::os_language().into(),
+            // Waraq: Arabic first; the language picker in Preferences switches to English.
+            language: "ar".into(),
             ui_scale: 1.0,
             preview_size: 512,
             autosave_minutes: 5,
