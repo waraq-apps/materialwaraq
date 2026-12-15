@@ -364,7 +364,7 @@ fn main() {
             }
             // Waraq licence lock: sign-in / code screens fill the window until the plan allows use.
             // The owner plan never locks.
-            let gate = Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::Refuse), AppName::new("MaterialWaraq", "مواد ورق"));
+            let gate = Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::Refuse), AppName::new("MaterialWaraq", ARABIC_NAME));
             Ok(Box::new(Gated { app, gate }))
         }),
     );
@@ -378,6 +378,9 @@ fn main() {
         std::process::exit(1);
     }
 }
+
+/// PLACEHOLDER: the approved Arabic product name is not decided yet. This is the only place to change.
+const ARABIC_NAME: &str = "MaterialWaraq";
 
 /// The app behind the Waraq licence gate: every eframe hook goes to the app, and the gate draws first.
 struct Gated {
