@@ -3,14 +3,14 @@
 
 use std::collections::BTreeSet;
 
-use craft_keymap::{Binding, CommandDef, CommandKind, CommandRef, CommandScope, Platform, Scope};
-use craft_menu::{Item, MenuBar, Node};
-use craft_tracked::Tracked;
-use craft_ui::runtime::commands::{AppCatalog, CommandDefError, CommandSet as _, CommandState, CommandStates, FirePhase, FireSource, Fired};
-use materialcraft_engine::LibraryEntry;
+use waraq_keymap::{Binding, CommandDef, CommandKind, CommandRef, CommandScope, Platform, Scope};
+use waraq_menu::{Item, MenuBar, Node};
+use waraq_tracked::Tracked;
+use waraq_ui::runtime::commands::{AppCatalog, CommandDefError, CommandSet as _, CommandState, CommandStates, FirePhase, FireSource, Fired};
+use materialwaraq_engine::LibraryEntry;
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::graph::editor_target::EditorTarget;
 use crate::i18n::tr;
 use crate::menus::{self, CATALOG, TOP};
@@ -18,13 +18,13 @@ use crate::node_shortcuts::NODE_ADD;
 use crate::shell::modality::Modality;
 
 /// The scope of the graph editor's keys: node creation, shown while the graph canvas has the keys.
-pub(crate) const GRAPH_SCOPE: CommandScope = CommandScope::new("materialcraft.graph");
+pub(crate) const GRAPH_SCOPE: CommandScope = CommandScope::new("materialwaraq.graph");
 
 /// The scope of the 2D view's keys.
-pub(crate) const VIEW2D_SCOPE: CommandScope = CommandScope::new("materialcraft.view2d");
+pub(crate) const VIEW2D_SCOPE: CommandScope = CommandScope::new("materialwaraq.view2d");
 
 /// The scope of the 3D view's keys.
-pub(crate) const VIEW3D_SCOPE: CommandScope = CommandScope::new("materialcraft.view3d");
+pub(crate) const VIEW3D_SCOPE: CommandScope = CommandScope::new("materialwaraq.view3d");
 
 /// A key of the graph canvases, in [`GRAPH_SCOPE`]: the defaults `catalog` gives and `node_shortcuts::migrate`
 /// keeps a saved node key off.
@@ -160,11 +160,11 @@ fn kind(id: &str) -> CommandKind {
 fn quick_nodes() -> Vec<(&'static str, &'static str, Option<&'static str>)> {
     // The catalog and the graph toolbar read one list.
     let atomic = crate::graph::toolbar::ATOMIC_QUICK.iter().flat_map(|group| group.iter().copied()).map(|(def, icon): (&'static str, &'static str)| {
-        let label: &'static str = materialcraft_engine::nodes::find(def).map_or(def, |definition| definition.label);
+        let label: &'static str = materialwaraq_engine::nodes::find(def).map_or(def, |definition| definition.label);
         (def, label, Some(icon))
     });
     let function = crate::function::library::QUICK.iter().flat_map(|group| group.iter().copied()).map(|(operation, face)| {
-        let label: &'static str = materialcraft_engine::nodes::function::definition(operation).map_or(operation, |definition| definition.label);
+        let label: &'static str = materialwaraq_engine::nodes::function::definition(operation).map_or(operation, |definition| definition.label);
         let icon = match face {
             crate::function::library::QuickFace::Icon(icon) => Some(icon),
             crate::function::library::QuickFace::Text(_) => None,
@@ -172,7 +172,7 @@ fn quick_nodes() -> Vec<(&'static str, &'static str, Option<&'static str>)> {
         (operation, label, icon)
     });
     let pattern =
-        materialcraft_engine::core::PatternNodeKind::ALL.into_iter().map(|kind| (kind.native_id(), kind.label(), Some(crate::pattern::kind::icon_name(kind))));
+        materialwaraq_engine::core::PatternNodeKind::ALL.into_iter().map(|kind| (kind.native_id(), kind.label(), Some(crate::pattern::kind::icon_name(kind))));
     let mut seen = BTreeSet::new();
     atomic.chain(function).chain(pattern).filter(|(def, _, _)| seen.insert(*def)).collect()
 }
@@ -226,7 +226,7 @@ pub(crate) fn catalog(platform: Platform, entries: &[LibraryEntry], generation: 
     for (home, id, label, chord) in VIEW_KEYS {
         defs.push(def(CommandRef::new(*id), label, &scope(*home), Some(chord)));
     }
-    for spec in materialcraft_engine::command_specs() {
+    for spec in materialwaraq_engine::command_specs() {
         defs.push(def(CommandRef::new(spec.id), spec.label, &app, spec.shortcut));
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -244,7 +244,7 @@ pub(crate) fn catalog(platform: Platform, entries: &[LibraryEntry], generation: 
 
     // The canvases' Hand takes a focused canvas's Space first; production binds Space to the node search and the 2D
     // tiling and has no Space pan
-    built(defs, generation).replace_defaults(craft_ui::canvas::MomentaryCommands::Hand.id(), Vec::new())
+    built(defs, generation).replace_defaults(waraq_ui::canvas::MomentaryCommands::Hand.id(), Vec::new())
 }
 
 /// The catalog of `defs`, leaving out a def the board refuses (reported to the log), so the rest still run.
@@ -279,7 +279,7 @@ struct Now {
 }
 
 impl Now {
-    fn of(app: &MaterialCraftApp, ctx: &egui::Context) -> Now {
+    fn of(app: &MaterialWaraqApp, ctx: &egui::Context) -> Now {
         let selected = if let Some(editor) = &app.function_editor {
             editor.selection.len()
         } else if crate::pattern::active(app) {
@@ -299,7 +299,7 @@ impl Now {
 }
 
 /// Whether `command` can run now, before the modality.
-fn enabled(app: &MaterialCraftApp, now: &Now, command: &CommandRef) -> bool {
+fn enabled(app: &MaterialWaraqApp, now: &Now, command: &CommandRef) -> bool {
     let id = command.id.as_str();
     if id.starts_with(NODE_ADD) {
         return now.editor == EditorTarget::Material && now.graph;
@@ -329,7 +329,7 @@ fn enabled(app: &MaterialCraftApp, now: &Now, command: &CommandRef) -> bool {
             match now.editor {
                 EditorTarget::Function => now.available.contains(&node),
                 EditorTarget::Material => now.graph && crate::graph::toolbar::ATOMIC_QUICK.iter().any(|group| group.iter().any(|(def, _)| *def == node)),
-                EditorTarget::Pattern => materialcraft_engine::core::PatternNodeKind::ALL.iter().any(|kind| kind.native_id() == node),
+                EditorTarget::Pattern => materialwaraq_engine::core::PatternNodeKind::ALL.iter().any(|kind| kind.native_id() == node),
             }
         }
         _ => menus::enabled_with(app, id, &command.params),
@@ -339,7 +339,7 @@ fn enabled(app: &MaterialCraftApp, now: &Now, command: &CommandRef) -> bool {
 /// Whether the row `id` of `target`'s Explorer menu can run now: paste needs the Explorer clipboard, reload and
 /// show-in-folder a package file on disk, open-dependencies a linked package file, and the output rows a material
 /// graph (for a package, one of its graphs).
-fn explorer_enabled(app: &MaterialCraftApp, target: &crate::explorer::ExplorerTarget, id: &str) -> bool {
+fn explorer_enabled(app: &MaterialWaraqApp, target: &crate::explorer::ExplorerTarget, id: &str) -> bool {
     let session = &app.session;
     let package = session.package(target.document()).ok();
     match id {
@@ -360,7 +360,7 @@ fn explorer_enabled(app: &MaterialCraftApp, target: &crate::explorer::ExplorerTa
 }
 
 /// The checked state of a toggle or radio command of the menu bar.
-fn checked(app: &MaterialCraftApp, id: &str) -> Option<bool> {
+fn checked(app: &MaterialWaraqApp, id: &str) -> Option<bool> {
     match id {
         "ui.view.graph" => Some(true),
         "ui.graph.snapToGrid" => Some(app.ui.prefs.snap_to_grid),
@@ -376,7 +376,7 @@ fn checked(app: &MaterialCraftApp, id: &str) -> Option<bool> {
 /// Which commands are enabled, checked and shown, for this frame: the catalog's, and the rows of the Explorer menu of
 /// the selected row (a right-click selects the row its menu opens on). `into` is rebuilt only when a state differs, so
 /// its revision moves only on a change and the rows of a row no longer selected go then.
-pub(crate) fn states(app: &MaterialCraftApp, ctx: &egui::Context, into: &mut Tracked<CommandStates>) {
+pub(crate) fn states(app: &MaterialWaraqApp, ctx: &egui::Context, into: &mut Tracked<CommandStates>) {
     let modality = Modality::capture(app, ctx);
     let now = Now::of(app, ctx);
     let explorer = app.ui.explorer.selected.as_ref().map_or_else(Vec::new, |target| crate::explorer::row_commands(app, target));
@@ -414,7 +414,7 @@ fn press_only(id: &str) -> bool {
 /// input fired it, so a second pass of that frame runs none again. A key's release runs nothing; a held key repeats
 /// every command but those that add or open something at the pointer. Ctrl+E does nothing by key where the menu row
 /// still edits (a Function or FX-Map editor, a linked graph instance).
-pub(crate) fn run_fired(app: &mut MaterialCraftApp, ctx: &egui::Context, fired: &[Fired]) {
+pub(crate) fn run_fired(app: &mut MaterialWaraqApp, ctx: &egui::Context, fired: &[Fired]) {
     for fire in fired {
         let id = fire.command.id.as_str();
         let runs = match fire.phase {
@@ -431,7 +431,7 @@ pub(crate) fn run_fired(app: &mut MaterialCraftApp, ctx: &egui::Context, fired: 
 
 /// Runs one command by reference, unless a dialog or prompt blocks it: a node key adds its entry at the pointer, a
 /// view command goes to its view, and every other id to the app's UI actions or the engine command of that id.
-pub(crate) fn run(app: &mut MaterialCraftApp, ctx: &egui::Context, command: &CommandRef) {
+pub(crate) fn run(app: &mut MaterialWaraqApp, ctx: &egui::Context, command: &CommandRef) {
     // The framework's own Select All (its edit library's Cmd+A, fired where a focused canvas lists no edits) is the
     // app's edit.selectAll; its other edit ids are the app's already.
     let id = match command.id.as_str() {
@@ -461,7 +461,7 @@ pub(crate) fn run(app: &mut MaterialCraftApp, ctx: &egui::Context, command: &Com
 /// Adds the library entry `entry` under the pointer in the material graph. The pointer is its latest position at the
 /// fire; with none (it left the window, or a touch ended in the browser) or outside the graph canvas, nothing is
 /// added.
-fn add_at_pointer(app: &mut MaterialCraftApp, ctx: &egui::Context, entry: &str) {
+fn add_at_pointer(app: &mut MaterialWaraqApp, ctx: &egui::Context, entry: &str) {
     let Some(pointer) = ctx.input(|input| input.pointer.latest_pos()) else { return };
     if EditorTarget::resolve(app) != EditorTarget::Material || !app.graph.view.contains(pointer) {
         return;
@@ -475,10 +475,10 @@ fn add_at_pointer(app: &mut MaterialCraftApp, ctx: &egui::Context, entry: &str) 
 
 /// The menu bar the shell draws, from the menu tables: every row is a command row, whose shortcut, enabled and checked
 /// state come from the command board. `bar` is edited only when the model differs.
-pub(crate) fn menu_bar(app: &MaterialCraftApp, modality: Modality, bar: &mut Tracked<MenuBar>) {
-    let rows: Vec<craft_menu::Row> = CATALOG.iter().map(crate::menu_item::Row::to_craft).collect();
+pub(crate) fn menu_bar(app: &MaterialWaraqApp, modality: Modality, bar: &mut Tracked<MenuBar>) {
+    let rows: Vec<waraq_menu::Row> = CATALOG.iter().map(crate::menu_item::Row::to_waraq).collect();
     let tops: Vec<&str> = TOP.iter().map(|top| tr(top)).collect();
-    let mut wanted = craft_menu::from_items(&tops, &rows);
+    let mut wanted = waraq_menu::from_items(&tops, &rows);
     // File > Exit runs the framework's Quit, which holds Ctrl+Q, so the row shows the chord as 0.4.1's did; the
     // control channel's `ui.quit` closes the window the same way.
     for menu in &mut wanted.menus {
@@ -498,7 +498,7 @@ pub(crate) fn menu_bar(app: &MaterialCraftApp, modality: Modality, bar: &mut Tra
 fn quit_row(nodes: &mut [Node]) {
     for node in nodes {
         match node {
-            Node::Item(item) if item.command.id == "ui.quit" => item.command = craft_ui::runtime::commands::QuitCommand::Quit.into(),
+            Node::Item(item) if item.command.id == "ui.quit" => item.command = waraq_ui::runtime::commands::QuitCommand::Quit.into(),
             Node::Submenu { children, .. } => quit_row(children),
             _ => {}
         }
@@ -507,7 +507,7 @@ fn quit_row(nodes: &mut [Node]) {
 
 /// The Recent packages submenu after File > Open: a row per recent path, then Clear recent packages.
 #[cfg(not(target_arch = "wasm32"))]
-fn recent(app: &MaterialCraftApp, modality: Modality, bar: &mut MenuBar) {
+fn recent(app: &MaterialWaraqApp, modality: Modality, bar: &mut MenuBar) {
     let Some(file) = bar.menus.iter_mut().find(|menu| menu.title == tr("File")) else { return };
     let Some(open) = file.children.iter().position(|node| matches!(node, Node::Item(item) if item.command.id == "file.open")) else { return };
 
@@ -522,7 +522,7 @@ fn recent(app: &MaterialCraftApp, modality: Modality, bar: &mut MenuBar) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::NodeLibrary;
+    use materialwaraq_engine::NodeLibrary;
 
     fn node_adds(catalog: &AppCatalog) -> BTreeSet<String> {
         catalog.defs().iter().filter_map(|def| def.command.id.strip_prefix(NODE_ADD).map(str::to_owned)).collect()
@@ -533,7 +533,7 @@ mod tests {
         let plain = NodeLibrary::default();
 
         // A package graph the Library files under the atomic nodes adds a node entry
-        let mut package = materialcraft_engine::sample_session().pkg.clone();
+        let mut package = materialwaraq_engine::sample_session().pkg.clone();
         for graph in &mut package.graphs {
             graph.attributes.category = "Atomic nodes".into();
         }
@@ -556,11 +556,11 @@ mod tests {
     /// app's catalog has its `node.add` command too.
     #[test]
     fn node_add_commands_cover_the_open_packages_dependencies() {
-        let mut package = materialcraft_engine::sample_session().pkg.clone();
+        let mut package = materialwaraq_engine::sample_session().pkg.clone();
         for graph in &mut package.graphs {
             graph.attributes.category = "Atomic nodes".into();
         }
-        let mut session = materialcraft_engine::new_session();
+        let mut session = materialwaraq_engine::new_session();
         let plain: BTreeSet<String> = session.library_entries().iter().map(|entry| entry.id.clone()).collect();
         session.pkg.dependencies.insert("sbs://extra.sbs".into(), std::sync::Arc::new(package));
         let added: BTreeSet<String> = session
@@ -571,7 +571,7 @@ mod tests {
             .collect();
         assert!(!added.is_empty(), "the dependency adds a bindable entry");
 
-        let app = MaterialCraftApp::headless(session, crate::UiState::default());
+        let app = MaterialWaraqApp::headless(session, crate::UiState::default());
         assert!(added.is_subset(&node_adds(&app.catalog)), "each entry Preferences can bind has its node.add command");
     }
 }

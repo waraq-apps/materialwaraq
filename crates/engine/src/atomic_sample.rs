@@ -1,5 +1,5 @@
 use crate::{EngineError, Result};
-use materialcraft_core::{FunctionGraph, Graph, Package, PatternGraph, PatternNodeKind, Value, ValueType};
+use materialwaraq_core::{FunctionGraph, Graph, Package, PatternGraph, PatternNodeKind, Value, ValueType};
 
 pub fn atomic_sample() -> Result<Package> {
     let mut package = Package::new("Atomic sample");

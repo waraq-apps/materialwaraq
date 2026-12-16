@@ -1,14 +1,14 @@
-use crate::{MaterialCraftApp, i18n::tr};
-use craft_ui::buttons::Button;
-use craft_ui::choice::Checkbox;
-use craft_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _};
-use craft_ui::dialog::HeldAnswer;
-use craft_ui::display::{Shade, Text};
-use craft_ui::form::{Field, FieldGroup, Help};
-use craft_ui::patterns::form_dialogs::FormDialog;
-use craft_ui::pickers::{ComboBox, Select};
-use craft_ui::text::{NumberField, TextField};
-use materialcraft_engine::{
+use crate::{MaterialWaraqApp, i18n::tr};
+use waraq_ui::buttons::Button;
+use waraq_ui::choice::Checkbox;
+use waraq_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _};
+use waraq_ui::dialog::HeldAnswer;
+use waraq_ui::display::{Shade, Text};
+use waraq_ui::form::{Field, FieldGroup, Help};
+use waraq_ui::patterns::form_dialogs::FormDialog;
+use waraq_ui::pickers::{ComboBox, Select};
+use waraq_ui::text::{NumberField, TextField};
+use materialwaraq_engine::{
     GraphTarget,
     core::{ExposedParameter, NodeId, ParameterEditor, Value, ValueType},
 };
@@ -46,7 +46,7 @@ pub(crate) struct ExposeParameterDialog {
 }
 
 impl ExposeParameterDialog {
-    pub(super) fn open(app: &mut MaterialCraftApp, node: NodeId, parameter: &str, label: &str, value: Option<&Value>) {
+    pub(super) fn open(app: &mut MaterialWaraqApp, node: NodeId, parameter: &str, label: &str, value: Option<&Value>) {
         let Some(draft) = app.run("graph.exposed.prepare", json!({"label": label, "default": value, "bind": {"node": node, "param": parameter}})) else {
             return;
         };
@@ -70,7 +70,7 @@ impl ExposeParameterDialog {
         }
     }
 
-    pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+    pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
         let Some(dialog) = app.expose_parameter_dialog.take() else {
             return;
         };
@@ -117,12 +117,12 @@ impl ExposeParameterDialog {
 fn row(label: &'static str, issue: Option<(&'static str, &'static str)>) -> Field<'static> {
     let field = Field::new(tr(label));
     match issue {
-        Some((name, message)) if name == label => field.help(Help::Status(craft_theme::variant::Tone::Bad, tr(message).into())),
+        Some((name, message)) if name == label => field.help(Help::Status(waraq_theme::variant::Tone::Bad, tr(message).into())),
         _ => field,
     }
 }
 
-fn fields(app: &mut MaterialCraftApp, ui: &mut egui::Ui, input: &mut ExposedParameter) {
+fn fields(app: &mut MaterialWaraqApp, ui: &mut egui::Ui, input: &mut ExposedParameter) {
     let issue = validation(input, app);
     let groups: std::collections::BTreeSet<String> =
         app.session.graph().into_iter().flat_map(|graph| &graph.exposed).map(|exposed| exposed.group.clone()).filter(|group| !group.is_empty()).collect();
@@ -191,7 +191,7 @@ fn fields(app: &mut MaterialCraftApp, ui: &mut egui::Ui, input: &mut ExposedPara
 }
 
 /// The first rule `input` breaks: the field it belongs to and the message.
-fn validation(input: &ExposedParameter, app: &MaterialCraftApp) -> Option<(&'static str, &'static str)> {
+fn validation(input: &ExposedParameter, app: &MaterialWaraqApp) -> Option<(&'static str, &'static str)> {
     let identifier = input.id.trim();
     if identifier.is_empty() || !identifier.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_') {
         return Some(("Identifier", "Use letters, digits and underscores for the identifier."));

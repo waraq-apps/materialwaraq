@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
-use materialcraft_core::Package;
-use materialcraft_eval::{Cache, Cooked, Options, PreviewSampling};
+use materialwaraq_core::Package;
+use materialwaraq_eval::{Cache, Cooked, Options, PreviewSampling};
 
 /// One background result for the editor and the assigned material sources
 #[derive(Default)]
@@ -29,7 +29,7 @@ impl PreviewCook {
         let cook = |index| {
             let mut options = options.clone();
             options.previous_sampling = Some(previous.get(&index).map_or(&empty, Arc::as_ref));
-            let mut cooked = materialcraft_eval::cook(package, index, &options, cache);
+            let mut cooked = materialwaraq_eval::cook(package, index, &options, cache);
             if cooked.nodes.values().any(|node| node.error.is_some()) {
                 cooked.preview_sampling = previous.get(&index).cloned();
             }

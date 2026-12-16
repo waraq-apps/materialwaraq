@@ -1,6 +1,6 @@
 use super::*;
-use craft_texture::{Image, Kind};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::OutputFormat;
 
 // Three disjoint portions of a procedural input address the active quadrant levels.
 pub(super) fn field_property(depth: u32, offset: [f32; 2], frame: bool, repeated: bool) -> Value {

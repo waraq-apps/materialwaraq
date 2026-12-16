@@ -1,5 +1,5 @@
 use crate::function::{EvaluationContext, EvaluationState, FunctionScope, compile};
-use materialcraft_core::{FunctionGraph, Value};
+use materialwaraq_core::{FunctionGraph, Value};
 use std::collections::BTreeMap;
 
 fn random_color(graph: &mut FunctionGraph, one: u32) -> u32 {
@@ -138,11 +138,11 @@ fn weighted_pattern_argument(width: usize, order: Option<[i32; 3]>, repeat_swizz
     }
     let sample = graph.add("instance", &[packed], None);
     let node = graph.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         graph: "weighted_components".into(),
         label: String::new(),
         package: String::new(),
-        inputs: vec![materialcraft_core::GraphPort { identifier: "point".into(), type_code: crate::function::value_type::type_code(&default) }],
+        inputs: vec![materialwaraq_core::GraphPort { identifier: "point".into(), type_code: crate::function::value_type::type_code(&default) }],
         outputs: vec![],
         defaults: BTreeMap::from([("point".into(), default)]),
     });

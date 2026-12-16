@@ -1,8 +1,8 @@
 use super::ATOMIC;
 use super::input_resize::sampled_input;
 use crate::{CookContext, CookResult, NodeDefinition, node, texture_sampler};
-use craft_texture::Image;
-use materialcraft_core::Value;
+use waraq_texture::Image;
+use materialwaraq_core::Value;
 
 pub(super) fn definition() -> NodeDefinition {
     node("warp", "Warp", ATOMIC)
@@ -17,7 +17,7 @@ pub(super) fn definition() -> NodeDefinition {
 }
 
 fn warp(context: &CookContext) -> CookResult {
-    let (width, height) = craft_texture::clamp_size(context.w, context.h);
+    let (width, height) = waraq_texture::clamp_size(context.w, context.h);
     let (image, format) = sampled_input(context, 0);
     let (map, map_format) = sampled_input(context, 1);
     let map = map.to_gray();

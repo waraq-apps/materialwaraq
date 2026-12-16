@@ -15,11 +15,11 @@ use super::sbs_value::{SbsValue, exposed_default, sbs_constant, to_natural_value
 use super::type_code;
 use super::warnings::Warnings;
 use super::xml::{child_element, child_value, children_named, parse_floats, string_parameter};
-use materialcraft_core::{
+use materialwaraq_core::{
     BaseParameter, ComponentUsage, Connection, ExposedParameter, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, MISSING_NODE, Node, NodeId, OutputFormat, Package,
     ParameterInheritance, Resource, ResourceBytes, Value,
 };
-use materialcraft_nodes::find;
+use materialwaraq_nodes::find;
 use roxmltree::Node as XmlNode;
 use std::collections::{HashMap, HashSet};
 
@@ -208,7 +208,7 @@ impl<'text> SbsReader<'text, '_> {
     pub(super) fn read_graph(&mut self, element: XmlNode<'_, 'text>, name: String) -> Graph {
         let mut graph = Graph::new(&name);
         let mut base = read_base_params(child_element(element, "baseParameters"), self.warnings);
-        use materialcraft_core::{GraphSizeOffset, SizeMode};
+        use materialwaraq_core::{GraphSizeOffset, SizeMode};
         graph.output_size_function = base.functions.remove(&BaseParameter::OutputSize);
         match base.size_mode {
             SizeMode::Absolute => graph.absolute_output_size = Some(base.size),
@@ -262,7 +262,7 @@ impl<'text> SbsReader<'text, '_> {
                 }
                 Err(error) => {
                     self.warnings.add(format!("function graph `{name}`: {error}"));
-                    materialcraft_core::FunctionGraph::default()
+                    materialwaraq_core::FunctionGraph::default()
                 }
             });
             if let Some(dynamic) = dynamic {
@@ -293,11 +293,11 @@ impl<'text> SbsReader<'text, '_> {
             self.node_count += 1;
             let mut node = self.read_node(&mut graph, *comp_node, &image_inputs, &outputs);
             if let Some(document_node) = graph.nodes.get_mut(node.index) {
-                document_node.disabled = child_value(*comp_node, "materialcraftDisabled") == Some("1");
+                document_node.disabled = child_value(*comp_node, "materialwaraqDisabled") == Some("1");
             }
             for input in child_element(*comp_node, "inputValues").into_iter().flat_map(|inputs| children_named(inputs, "compInputValue")).take(64) {
                 let identifier = child_value(input, "identifier").unwrap_or("");
-                let value_type = child_value(input, "type").and_then(|code| code.parse().ok()).and_then(materialcraft_core::ValueType::from_code);
+                let value_type = child_value(input, "type").and_then(|code| code.parse().ok()).and_then(materialwaraq_core::ValueType::from_code);
                 if let Some(value_type) = value_type {
                     if let Some(document_node) = graph.nodes.get_mut(node.index) {
                         document_node.input_values.insert(identifier.to_string(), value_type);
@@ -337,7 +337,7 @@ impl<'text> SbsReader<'text, '_> {
 
             let default = exposed_default(
                 code,
-                child_element(input, "materialcraftDefault").or_else(|| child_element(input, "defaultValue")).and_then(sbs_constant).as_ref(),
+                child_element(input, "materialwaraqDefault").or_else(|| child_element(input, "defaultValue")).and_then(sbs_constant).as_ref(),
             );
             let connectable = child_value(input, "isConnectable") == Some("1");
             if connectable && !element.has_tag_name("function") {
@@ -378,7 +378,7 @@ impl<'text> SbsReader<'text, '_> {
             };
             super::parameter_widget::read(input, &mut exposed);
             if let Some(current) =
-                child_element(input, "materialcraftValue").and_then(sbs_constant).and_then(|raw| to_param_value(&exposed.default, &raw, exposed.options.len()))
+                child_element(input, "materialwaraqValue").and_then(sbs_constant).and_then(|raw| to_param_value(&exposed.default, &raw, exposed.options.len()))
             {
                 graph.inputs.insert(exposed.id.clone(), current);
             }
@@ -425,7 +425,7 @@ impl<'text> SbsReader<'text, '_> {
                                         continue;
                                     }
 
-                                    instance.inputs.push(materialcraft_core::GraphPort { identifier: sbs_input.into(), type_code: 1 });
+                                    instance.inputs.push(materialwaraq_core::GraphPort { identifier: sbs_input.into(), type_code: 1 });
                                 }
                             } else {
                                 add_placeholder_input(node, sbs_input);
@@ -635,7 +635,7 @@ impl<'text> SbsReader<'text, '_> {
                             (child_value(output, "uid").unwrap_or(""), child_value(output, "comptype").and_then(|code| code.parse().ok()).unwrap_or(1))
                         })
                         .collect();
-                    node.instance = Some(materialcraft_core::GraphInstance {
+                    node.instance = Some(materialwaraq_core::GraphInstance {
                         label: String::new(),
                         defaults: Default::default(),
                         package: external.unwrap_or("").into(),
@@ -643,7 +643,7 @@ impl<'text> SbsReader<'text, '_> {
                         inputs,
                         outputs: bridgings
                             .iter()
-                            .map(|(uid, identifier)| materialcraft_core::GraphPort {
+                            .map(|(uid, identifier)| materialwaraq_core::GraphPort {
                                 identifier: identifier.clone(),
                                 type_code: types.get(uid.as_str()).copied().unwrap_or(1),
                             })

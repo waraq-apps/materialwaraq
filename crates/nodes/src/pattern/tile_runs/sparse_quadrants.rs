@@ -6,7 +6,7 @@ use crate::pattern::{
     pattern_stamp::{DrawRun, PatternStamp},
     raster::MIN_STAMP_SIZE,
 };
-use materialcraft_core::{PatternNode, PatternNodeKind};
+use materialwaraq_core::{PatternNode, PatternNodeKind};
 
 pub(in crate::pattern) struct SparseQuadrantRuns {
     copies: TileCopies,

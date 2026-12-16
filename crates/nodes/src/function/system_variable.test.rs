@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use materialcraft_core::{FunctionGraph, Value};
+use materialwaraq_core::{FunctionGraph, Value};
 
 use super::{EvaluationContext, EvaluationState, FunctionScope, compile};
 

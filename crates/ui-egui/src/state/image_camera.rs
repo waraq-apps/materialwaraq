@@ -1,5 +1,5 @@
-use craft_behavior::canvas::CanvasView;
-use craft_behavior::kurbo::{Point, Size};
+use waraq_behavior::canvas::CanvasView;
+use waraq_behavior::kurbo::{Point, Size};
 use serde::{Deserialize, Serialize};
 
 /// The 2D view's camera: the image pixel at the view's centre, the zoom in points per image pixel, and whether the

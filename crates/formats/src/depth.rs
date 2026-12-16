@@ -1,4 +1,4 @@
-use materialcraft_core::OutputFormat;
+use materialwaraq_core::OutputFormat;
 
 /// Bit depth for export
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

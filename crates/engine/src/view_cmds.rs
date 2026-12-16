@@ -2,8 +2,8 @@
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::NodeId;
-use materialcraft_geom::view::View3d;
+use materialwaraq_core::NodeId;
+use materialwaraq_geom::view::View3d;
 
 use crate::commands::{CommandSpec, always, bad, has_graph, strp, u64p};
 use crate::{Result, Session, cmd};
@@ -134,7 +134,7 @@ fn library(_: &mut Session, p: &J) -> Result<J> {
     let f = strp(p, "filter").map(str::to_ascii_lowercase);
     let cat = strp(p, "category").map(str::to_ascii_lowercase);
     Ok(J::Array(
-        materialcraft_nodes::catalog()
+        materialwaraq_nodes::catalog()
             .iter()
             .filter(|d| f.as_ref().is_none_or(|f| d.id.contains(f.as_str()) || d.label.to_ascii_lowercase().contains(f.as_str())))
             .filter(|d| cat.as_ref().is_none_or(|c| d.category.to_ascii_lowercase().contains(c.as_str())))

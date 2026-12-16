@@ -1,5 +1,5 @@
-use materialcraft_automation::{AuthorizedWorkspace, Filesystem, Headless};
-use materialcraft_engine::{Session, core::Package};
+use materialwaraq_automation::{AuthorizedWorkspace, Filesystem, Headless};
+use materialwaraq_engine::{Session, core::Package};
 use serde_json::json;
 
 #[test]
@@ -8,7 +8,7 @@ fn reopening_relative_paths_activates_the_existing_document_and_preserves_edits(
     let root = temporary.path().to_path_buf();
     std::fs::create_dir_all(&root).unwrap();
 
-    for extension in ["sbs", "mcraft"] {
+    for extension in ["sbs", "mwaraq"] {
         let workspace = AuthorizedWorkspace::new(Some(&root), Some(&root)).unwrap();
         let mut app = Headless::new(Session::new(Package::new("Source")), Filesystem::Workspace(workspace.clone()));
         let filename = format!("package.{extension}");
@@ -58,14 +58,14 @@ fn both_formats_save_and_reopen_using_separate_workspace_capabilities() {
     let workspace = AuthorizedWorkspace::new(Some(&input), Some(&output)).unwrap();
     let mut app = Headless::new(Session::new(Package::new("Package")), Filesystem::Workspace(workspace));
     app.import_bitmap("shape.svg", None).unwrap();
-    for extension in ["mcraft", "sbs"] {
+    for extension in ["mwaraq", "sbs"] {
         let filename = format!("package.{extension}");
         app.save(Some(&filename)).unwrap();
         app.save(None).unwrap();
 
         assert!(output.join(&filename).is_file());
 
-        if extension == "mcraft" {
+        if extension == "mwaraq" {
             assert_eq!(std::fs::read_dir(&output).unwrap().count(), 1);
         }
         let workspace = AuthorizedWorkspace::new(Some(&output), Some(&output)).unwrap();
@@ -87,8 +87,8 @@ fn both_formats_save_and_reopen_using_separate_workspace_capabilities() {
 
 #[test]
 fn scoped_publication_resolves_linked_graphs_and_images_using_the_granted_read_root() {
-    use materialcraft_engine::core::{Graph, GraphInstance, GraphPort, Resource, ResourceBytes, Value};
-    use materialcraft_engine::{formats, image};
+    use materialwaraq_engine::core::{Graph, GraphInstance, GraphPort, Resource, ResourceBytes, Value};
+    use materialwaraq_engine::{formats, image};
 
     let directory = tempfile::tempdir().unwrap();
     let dir = directory.path();

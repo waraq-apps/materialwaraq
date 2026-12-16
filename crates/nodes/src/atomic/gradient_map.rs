@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node, texture_sampler};
-use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::{Gradient, OutputFormat};
+use waraq_texture::{Image, Kind, Limits};
+use materialwaraq_core::{Gradient, OutputFormat};
 
 pub(super) fn definition() -> NodeDefinition {
     node("gradient_map", "Gradient map", ATOMIC)

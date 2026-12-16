@@ -26,12 +26,12 @@
 //!   `view3d`, `view2dImage`, `view3dPicture`, `preferencesPage`, `cookHold`, `librarySelected`, `drag` and
 //!   `hookErrors`.
 
-use craft_automation::{access, control::Reply, synthetic};
-use craft_ui::runtime::windows::WindowHost;
+use waraq_automation::{access, control::Reply, synthetic};
+use waraq_ui::runtime::windows::WindowHost;
 use egui::{Rect, ViewportId};
 use serde_json::{Map, Value, json};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::explorer::ExplorerTarget;
 use crate::i18n::tr;
 use crate::view3d::{Subject, Tool};
@@ -40,7 +40,7 @@ use crate::view3d::{Subject, Tool};
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ParameterMenu {
     /// The node whose parameter it is.
-    pub node: materialcraft_engine::core::NodeId,
+    pub node: materialwaraq_engine::core::NodeId,
     /// The parameter's id.
     pub param: String,
     /// The menu of the base value.
@@ -164,7 +164,7 @@ impl SetKeys {
     }
 
     /// Applies the keys to `app`.
-    pub(crate) fn apply(self, app: &mut MaterialCraftApp) {
+    pub(crate) fn apply(self, app: &mut MaterialWaraqApp) {
         if let Some(page) = self.page {
             app.ui.preferences_page = page;
         }
@@ -220,7 +220,7 @@ fn canvas(ctx: &egui::Context, name: &str, inner: impl FnOnce(Rect) -> Value) ->
 
 /// A target without `document` names the active document, so a states file need not know document ids, which keep
 /// counting up as packages close and open.
-fn explorer_target(app: &MaterialCraftApp, p: &Value) -> Result<ExplorerTarget, String> {
+fn explorer_target(app: &MaterialWaraqApp, p: &Value) -> Result<ExplorerTarget, String> {
     let mut target = p.get("target").cloned().unwrap_or(Value::Null);
     if let Some(fields) = target.as_object_mut() {
         fields.entry("document").or_insert_with(|| json!(app.session.document_id));
@@ -230,7 +230,7 @@ fn explorer_target(app: &MaterialCraftApp, p: &Value) -> Result<ExplorerTarget, 
 }
 
 /// The `control` target of the Explorer row of `target`: its name inside the Explorer panel.
-fn explorer_row(app: &MaterialCraftApp, target: &ExplorerTarget) -> Result<Value, String> {
+fn explorer_row(app: &MaterialWaraqApp, target: &ExplorerTarget) -> Result<Value, String> {
     if !crate::explorer::exists(app, target) {
         return Err(NO_ITEM.into());
     }
@@ -249,14 +249,14 @@ fn explorer_row(app: &MaterialCraftApp, target: &ExplorerTarget) -> Result<Value
 }
 
 /// Leaves `pending` for `step`, reporting one it replaces that never drew.
-fn wait_for(app: &mut MaterialCraftApp, pending: Pending) {
+fn wait_for(app: &mut MaterialWaraqApp, pending: Pending) {
     if let Some(old) = app.hooks.pending.replace(pending) {
         app.hooks.errors.push(format!("`{}` never drew before the next request", old.label()));
     }
 }
 
 /// The fields the hooks add to `ui.inspect`; it drains the errors they collected.
-pub(crate) fn inspect(app: &mut MaterialCraftApp, ctx: &egui::Context, into: &mut Map<String, Value>) {
+pub(crate) fn inspect(app: &mut MaterialWaraqApp, ctx: &egui::Context, into: &mut Map<String, Value>) {
     let host = WindowHost::of(ctx);
     let widgets = access::inspect(&host, ViewportId::ROOT, &json!({})).ok().and_then(|mut listing| listing.get_mut("widgets").map(Value::take));
     into.insert("widgets".into(), json!(widgets));
@@ -298,7 +298,7 @@ pub(crate) fn inspect(app: &mut MaterialCraftApp, ctx: &egui::Context, into: &mu
 
 /// Answers a hook method, or `None` when `method` is not one of them. A hook that queued input answers
 /// [`Reply::AfterInput`], so its reply goes out once that input has run.
-pub(crate) fn handle(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Option<Reply> {
+pub(crate) fn handle(app: &mut MaterialWaraqApp, ctx: &egui::Context, method: &str, p: &Value) -> Option<Reply> {
     let answer = match method {
         "ui.toast" => toast(app, p),
         "ui.update.status" => update_status(app, p),
@@ -331,14 +331,14 @@ pub(crate) fn handle(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &s
 /// What a hook answers: a value now, `None` once its queued input has run, or why it was refused.
 type Answer = Result<Option<Value>, String>;
 
-fn toast(app: &mut MaterialCraftApp, p: &Value) -> Answer {
+fn toast(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let text = p.get("text").and_then(Value::as_str).ok_or("`text` is required")?;
     app.toast(text, p.get("error").and_then(Value::as_bool).unwrap_or(false));
     Ok(Some(Value::Null))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn update_status(app: &mut MaterialCraftApp, p: &Value) -> Answer {
+fn update_status(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let status = p.get("status").and_then(Value::as_str).ok_or("`status` is required")?;
     let text = |key: &str| p.get(key).and_then(Value::as_str);
     crate::updates_ui::scripted_status(app, status, text("version"), text("message"))?;
@@ -346,11 +346,11 @@ fn update_status(app: &mut MaterialCraftApp, p: &Value) -> Answer {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn update_status(_: &mut MaterialCraftApp, _: &Value) -> Answer {
+fn update_status(_: &mut MaterialWaraqApp, _: &Value) -> Answer {
     Err("the browser build has no updater".into())
 }
 
-fn explorer_select(app: &mut MaterialCraftApp, p: &Value) -> Answer {
+fn explorer_select(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let target = explorer_target(app, p)?;
     if !crate::explorer::exists(app, &target) {
         return Err(NO_ITEM.into());
@@ -359,7 +359,7 @@ fn explorer_select(app: &mut MaterialCraftApp, p: &Value) -> Answer {
     Ok(Some(Value::Null))
 }
 
-fn explorer_menu(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> Answer {
+fn explorer_menu(app: &mut MaterialWaraqApp, ctx: &egui::Context, p: &Value) -> Answer {
     let target = explorer_target(app, p)?;
     if let Some(command) = p.get("pick").and_then(Value::as_str) {
         if !crate::explorer::exists(app, &target) {
@@ -377,7 +377,7 @@ fn explorer_menu(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> 
     Ok(None)
 }
 
-fn explorer_rename(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> Answer {
+fn explorer_rename(app: &mut MaterialWaraqApp, ctx: &egui::Context, p: &Value) -> Answer {
     let target = explorer_target(app, p)?;
     if !matches!(target, ExplorerTarget::Graph { .. } | ExplorerTarget::Folder { .. }) {
         return Err("only graphs and folders are renamed".into());
@@ -395,14 +395,14 @@ fn explorer_rename(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -
 }
 
 /// The `id` (a node) and `param` fields the Properties hooks share.
-fn node_param(p: &Value) -> Result<(materialcraft_engine::core::NodeId, &str), String> {
+fn node_param(p: &Value) -> Result<(materialwaraq_engine::core::NodeId, &str), String> {
     match (p.get("id").and_then(Value::as_u64), p.get("param").and_then(Value::as_str)) {
-        (Some(node), Some(param)) => Ok((materialcraft_engine::core::NodeId(node), param)),
+        (Some(node), Some(param)) => Ok((materialwaraq_engine::core::NodeId(node), param)),
         _ => Err("`id` (a node) and `param` are required".into()),
     }
 }
 
-fn parameter_menu(app: &mut MaterialCraftApp, p: &Value) -> Answer {
+fn parameter_menu(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let (node, param) = node_param(p)?;
     let inheritance = match p.get("menu").and_then(Value::as_str) {
         None | Some("actions") => false,
@@ -414,7 +414,7 @@ fn parameter_menu(app: &mut MaterialCraftApp, p: &Value) -> Answer {
     Ok(Some(json!({"opens": "next frame; a menu the Properties panel does not draw is listed in ui.inspect hookErrors"})))
 }
 
-fn expose(app: &mut MaterialCraftApp, p: &Value) -> Answer {
+fn expose(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let (node, param) = node_param(p)?;
     let open_groups = match p.get("open").and_then(Value::as_str) {
         None => false,
@@ -433,7 +433,7 @@ fn expose(app: &mut MaterialCraftApp, p: &Value) -> Answer {
     Ok(Some(json!({"opens": "once the dialog has drawn; a list that does not open is listed in ui.inspect hookErrors"})))
 }
 
-fn library_select(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> Answer {
+fn library_select(app: &mut MaterialWaraqApp, ctx: &egui::Context, p: &Value) -> Answer {
     let id = p.get("entry").and_then(Value::as_str).ok_or("`entry` (a library entry id) is required")?;
     let entries = crate::library::entries(app);
     let label = entries.iter().find(|entry| entry.id == id).map(|entry| entry.label.clone()).ok_or(format!("the library has no entry `{id}`"))?;
@@ -463,7 +463,7 @@ fn library_tile_name(ctx: &egui::Context, label: &str) -> Result<String, String>
     }
 }
 
-fn open_function(app: &mut MaterialCraftApp, p: &Value) -> Answer {
+fn open_function(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let (Some(node), Some(parameter)) = (p.get("node").and_then(Value::as_u64), p.get("parameter").and_then(Value::as_str)) else {
         return Err("`node` and `parameter` are required".into());
     };
@@ -483,7 +483,7 @@ fn open_function(app: &mut MaterialCraftApp, p: &Value) -> Answer {
     }
 }
 
-fn drag_hold(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> Answer {
+fn drag_hold(app: &mut MaterialWaraqApp, ctx: &egui::Context, p: &Value) -> Answer {
     let Some([x, y]) = p.get("pos").and_then(Value::as_array).and_then(|a| Some([a.first()?.as_f64()?, a.get(1)?.as_f64()?])) else {
         return Err("`pos` [x, y] is required".into());
     };
@@ -503,7 +503,7 @@ fn drag_hold(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> Answ
     Ok(None)
 }
 
-fn drag_release(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> Answer {
+fn drag_release(app: &mut MaterialWaraqApp, ctx: &egui::Context, p: &Value) -> Answer {
     if app.hooks.drag.is_none() {
         return Err("no drag is held".into());
     }
@@ -518,7 +518,7 @@ fn drag_release(app: &mut MaterialCraftApp, ctx: &egui::Context, p: &Value) -> A
 /// Once per frame in the logic phase: serves the pending input that waits for its control. It reads the access tree
 /// the window host kept from the last settled pass, never the frame's input, so a frame's second pass changes
 /// nothing; it waits while queued input has not all run, since the tree before that is the one without the menu.
-pub(crate) fn step(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn step(app: &mut MaterialWaraqApp, ctx: &egui::Context) {
     let Some((label, control)) = app.hooks.pending.as_ref().map(|pending| (pending.label().to_owned(), pending.control())) else { return };
     if !WindowHost::of(ctx).injected_idle() {
         return;
@@ -546,7 +546,7 @@ pub(crate) fn step(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 }
 
 /// Once after the frame is drawn: a request no panel bound this frame is reported to the hooks' errors and cleared.
-pub(crate) fn after_draw(app: &mut MaterialCraftApp) {
+pub(crate) fn after_draw(app: &mut MaterialWaraqApp) {
     let hooks = &mut app.hooks;
     if !std::mem::take(&mut hooks.parameter_menu_shown)
         && let Some(menu) = hooks.parameter_menu.take()
@@ -569,9 +569,9 @@ mod tests {
     /// The Explorer hooks name a package row as the Explorer draws it: an edited package's row carries the unsaved mark.
     #[test]
     fn a_package_row_is_named_as_the_explorer_draws_it() {
-        let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+        let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
         let mut harness = Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
-            MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
             app
         });
         harness.state_mut().run("folder.create", json!({"name": "Folder"}));
@@ -583,10 +583,10 @@ mod tests {
         harness.get(By::new().role(egui::accesskit::Role::TreeItem).label(name));
     }
 
-    fn harness() -> Harness<'static, MaterialCraftApp> {
-        let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    fn harness() -> Harness<'static, MaterialWaraqApp> {
+        let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
         let mut harness = Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
-            MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
             app
         });
         WindowHost::of(&harness.ctx).keep_access_tree();
@@ -595,7 +595,7 @@ mod tests {
     }
 
     /// The reply a hook gives: its JSON, or `"afterInput"` when it queued input.
-    fn call(harness: &mut Harness<'static, MaterialCraftApp>, method: &str, p: Value) -> Value {
+    fn call(harness: &mut Harness<'static, MaterialWaraqApp>, method: &str, p: Value) -> Value {
         let ctx = harness.ctx.clone();
         match handle(harness.state_mut(), &ctx, method, &p) {
             Some(Reply::Done(value)) => value,
@@ -610,7 +610,7 @@ mod tests {
         assert!(reply["error"].as_str().is_some_and(|error| error.contains(says)), "expected `{says}`: {reply}");
     }
 
-    fn inspected(harness: &mut Harness<'static, MaterialCraftApp>) -> Map<String, Value> {
+    fn inspected(harness: &mut Harness<'static, MaterialWaraqApp>) -> Map<String, Value> {
         let ctx = harness.ctx.clone();
         let mut into = Map::new();
         inspect(harness.state_mut(), &ctx, &mut into);
@@ -670,7 +670,7 @@ mod tests {
         let reply = call(&mut h, "ui.properties.parameterMenu", json!({"id": 7, "param": "intensity", "menu": "inheritance"}));
         assert_eq!(reply["ok"], json!(true), "{reply}");
         let menu = h.state().hooks.parameter_menu.clone().expect("a request");
-        assert_eq!(menu, ParameterMenu { node: materialcraft_engine::core::NodeId(7), param: "intensity".into(), base: true, inheritance: true });
+        assert_eq!(menu, ParameterMenu { node: materialwaraq_engine::core::NodeId(7), param: "intensity".into(), base: true, inheritance: true });
         call(&mut h, "ui.properties.parameterMenu", json!({"id": 7, "param": "intensity", "base": true}));
         assert!(h.state().hooks.parameter_menu.as_ref().is_some_and(|menu| menu.base && !menu.inheritance));
         // No Properties panel draws a menu for node 7, so the frame reports the request and clears it.
@@ -709,9 +709,9 @@ mod tests {
     /// `ui.set` hook keys are validated before anything merges and apply after.
     #[test]
     fn set_keys_validate_then_apply() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
         let ctx = egui::Context::default();
-        let set = |app: &mut MaterialCraftApp, patch: Value| crate::control::handle(app, &ctx, "ui.set", &patch);
+        let set = |app: &mut MaterialWaraqApp, patch: Value| crate::control::handle(app, &ctx, "ui.set", &patch);
         for (patch, says) in [
             (json!({"preferencesPage": "Nowhere"}), "unknown preferencesPage"),
             (json!({"preferencesPage": 3}), "unknown preferencesPage"),
@@ -794,7 +794,7 @@ mod tests {
         assert!(matches!(selected, Some(ExplorerTarget::Graph { index: 0, .. })), "{selected:?}");
     }
 
-    fn button<'h>(h: &'h Harness<'static, MaterialCraftApp>, label: &'h str) -> egui_kittest::Node<'h> {
+    fn button<'h>(h: &'h Harness<'static, MaterialWaraqApp>, label: &'h str) -> egui_kittest::Node<'h> {
         h.get(By::new().role(egui::accesskit::Role::Button).label(label))
     }
 

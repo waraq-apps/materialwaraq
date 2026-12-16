@@ -1,10 +1,10 @@
 //! Inspect and evaluate the published graph through the same CPU cook as an authoring document.
 use std::collections::BTreeSet;
 
-use craft_texture::Kind;
-use materialcraft_core::{Graph, GraphIndex, NodeId};
-use materialcraft_eval::{Cooked, outputs};
-use materialcraft_formats::{Depth, encode};
+use waraq_texture::Kind;
+use materialwaraq_core::{Graph, GraphIndex, NodeId};
+use materialwaraq_eval::{Cooked, outputs};
+use materialwaraq_formats::{Depth, encode};
 use serde_json::{Value as J, json};
 use sha2::{Digest, Sha256};
 
@@ -56,10 +56,10 @@ pub fn info(s: &Session, p: &J) -> Result<J> {
             json
         })
         .collect();
-    Ok(json!({"version": materialcraft_formats::material::VERSION, "graph":graph.sbs_path(), "name":graph.display_name(),
-        "size":graph.size_px(), "supportedSizes":(materialcraft_core::MIN_SIZE_LOG2..=materialcraft_core::MAX_SIZE_LOG2).map(|v| 1u32 << v).collect::<Vec<_>>(),
+    Ok(json!({"version": materialwaraq_formats::material::VERSION, "graph":graph.sbs_path(), "name":graph.display_name(),
+        "size":graph.size_px(), "supportedSizes":(materialwaraq_core::MIN_SIZE_LOG2..=materialwaraq_core::MAX_SIZE_LOG2).map(|v| 1u32 << v).collect::<Vec<_>>(),
         "parameters":parameters,"presets":graph.presets,"inputs":crate::material_cmds::image_inputs(graph),
-        "outputs":graph.nodes.iter().filter(|n|n.def=="output").map(|n|json!({"identifier":materialcraft_eval::identifier(n),"usage":materialcraft_eval::output_usage(n)})).collect::<Vec<_>>()
+        "outputs":graph.nodes.iter().filter(|n|n.def=="output").map(|n|json!({"identifier":materialwaraq_eval::identifier(n),"usage":materialwaraq_eval::output_usage(n)})).collect::<Vec<_>>()
     }))
 }
 
@@ -69,7 +69,7 @@ pub(crate) fn check_publish(s: &Session, index: usize) -> Result<()> {
         return Err(bad("file.exportMaterial", "select a material graph"));
     }
 
-    let cooked = MaterialOptions::default().cook(s, index, None, Some(1 << materialcraft_core::MIN_SIZE_LOG2))?;
+    let cooked = MaterialOptions::default().cook(s, index, None, Some(1 << materialwaraq_core::MIN_SIZE_LOG2))?;
     if !outputs(graph, &cooked).into_iter().any(|(id, _, _, image)| image.is_some() && graph.connections.iter().any(|wire| wire.to == id)) {
         return Err(bad("file.exportMaterial", format!("graph `{}` has no connected, cookable material outputs", graph.sbs_path())));
     }
@@ -172,7 +172,7 @@ fn normal_y_down(index: &GraphIndex<'_>, cooked: &Cooked, output: NodeId) -> boo
     for _ in 0..cooked.nodes.len() {
         let Some(node) = index.input_of(source, "input").and_then(|wire| index.node(wire.from)) else { break };
         if node.def == "normal" && !node.disabled {
-            return cooked.nodes.get(&node.id).and_then(|result| result.parameters.get("opengl")).and_then(materialcraft_core::Value::as_bool) == Some(false);
+            return cooked.nodes.get(&node.id).and_then(|result| result.parameters.get("opengl")).and_then(materialwaraq_core::Value::as_bool) == Some(false);
         }
 
         if node.def != "dot" {
@@ -204,7 +204,7 @@ fn encode_maps(
         let Some(image) = image.filter(|_| request.includes(&identifier) && !index.incoming(id).is_empty()) else { continue };
 
         let shader = shader_input(usage);
-        let color = materialcraft_formats::material::srgb_usage(usage);
+        let color = materialwaraq_formats::material::srgb_usage(usage);
         let space = request.color_space(&identifier, usage);
         if materialx && shader.is_some() && !color && space.encodes_srgb() {
             return Err(bad("file.export", format!("OpenPBR requires linear data for `{identifier}`; select raw or linear")));
@@ -235,7 +235,7 @@ fn encode_maps(
             let depth = request.depth.unwrap_or(if color { Depth::U8 } else { Depth::U16 });
             ("png", depth)
         };
-        let stem = materialcraft_formats::safe_file_name(&identifier);
+        let stem = materialwaraq_formats::safe_file_name(&identifier);
         if !names.insert(format!("{stem}.{ext}").to_lowercase()) {
             return Err(bad("file.export", format!("duplicate output filename `{stem}.{ext}`; give each output a unique identifier")));
         }
@@ -254,7 +254,7 @@ fn encode_maps(
         maps.push(json!({"identifier":identifier,"usage":usage,"file":file,"size":[image.width(),image.height()],"colorSpace":if srgb {"srgb"}else{"linear"}}));
         if materialx {
             if let Some(input) = shader.filter(|i| shader_inputs.insert(*i)) {
-                textures.push(craft_materialx::Texture {
+                textures.push(waraq_materialx::Texture {
                     input: input.into(),
                     file: file.clone(),
                     colorspace: if srgb { "srgb_texture" } else { "lin_rec709" }.into(),
@@ -275,7 +275,7 @@ fn encode_maps(
             return Err(bad("file.export", format!("no selected output maps to OpenPBR: {}", unmapped.join(", "))));
         }
 
-        let doc = craft_materialx::write_open_pbr(&graph.name, &textures, None);
+        let doc = waraq_materialx::write_open_pbr(&graph.name, &textures, None);
         files.push(Exported { file: "material.mtlx".into(), bytes: doc.into_bytes() });
     }
 

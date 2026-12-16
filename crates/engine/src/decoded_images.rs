@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use craft_texture::Image;
-use materialcraft_nodes::BitmapColorSpace;
+use waraq_texture::Image;
+use materialwaraq_nodes::BitmapColorSpace;
 
 const DEFAULT_LIMIT_BYTES: usize = 128 << 20;
 const MAX_ENTRIES: usize = 128;
@@ -75,7 +75,7 @@ fn bytes(image: &Image) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_texture::Kind;
+    use waraq_texture::Kind;
     use std::sync::Arc;
 
     #[test]

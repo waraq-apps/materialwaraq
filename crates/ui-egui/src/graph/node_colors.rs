@@ -1,12 +1,12 @@
 //! Data colours used by the material graph.
 
-use craft_theme::{Rgba, Tokens};
-use craft_ui::style::TokenGroup;
-use materialcraft_engine::{core::PatternNodeKind, nodes::PortKind};
+use waraq_theme::{Rgba, Tokens};
+use waraq_ui::style::TokenGroup;
+use materialwaraq_engine::{core::PatternNodeKind, nodes::PortKind};
 
 /// Data colours used by material, Function and FX-Map nodes.
 #[derive(Clone, Debug, TokenGroup)]
-#[group(path = "materialcraft.node")]
+#[group(path = "materialwaraq.node")]
 pub(crate) struct NodeColors {
     header_output: Rgba,
     header_input: Rgba,
@@ -83,7 +83,7 @@ impl NodeColors {
 
     /// The header colour for a material node definition.
     pub(crate) fn header(&self, def: &str) -> Rgba {
-        let category = materialcraft_engine::nodes::find(def).map_or("", |d| d.category);
+        let category = materialwaraq_engine::nodes::find(def).map_or("", |d| d.category);
         match def {
             "output" => self.header_output,
             "input_color" | "input_grayscale" | "input_value" => self.header_input,

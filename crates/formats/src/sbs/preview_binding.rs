@@ -1,10 +1,10 @@
 use super::xml::{child_value, xml_escape};
-use materialcraft_core::Graph;
+use materialwaraq_core::Graph;
 use roxmltree::Node as XmlNode;
 use std::fmt::Write as _;
 
-const IMAGE_PREFIX: &str = "materialcraft.previewImage.";
-const LINEAR_PREFIX: &str = "materialcraft.previewLinear.";
+const IMAGE_PREFIX: &str = "materialwaraq.previewImage.";
+const LINEAR_PREFIX: &str = "materialwaraq.previewLinear.";
 
 pub(super) fn write(out: &mut String, graph: &Graph) {
     for (identifier, resource) in &graph.input_images {
@@ -49,7 +49,7 @@ pub(super) fn read(option: XmlNode, graph: &mut Graph) {
 #[cfg(test)]
 mod tests {
     use crate::sbs::{read_sbs, write_sbs};
-    use materialcraft_core::{Graph, Package, Resource, ResourceBytes, Value};
+    use materialwaraq_core::{Graph, Package, Resource, ResourceBytes, Value};
 
     #[test]
     fn image_bridges_write_the_bound_package_resource() {
@@ -95,7 +95,7 @@ mod tests {
             <content><group><identifier v="Masks"/><content><resource><identifier v="grain"/><type v="bitmap"/>
             <format v="png"/><filepath v="grain.png"/></resource></content></group>
             <graph><identifier v="Paint"/><paraminputs><paraminput><identifier v="height"/><uid v="12"/><type v="2"/></paraminput></paraminputs>
-            <options><option><name v="materialcraft.previewImage.height"/><value v="old"/></option></options>
+            <options><option><name v="materialwaraq.previewImage.height"/><value v="old"/></option></options>
             <compNodes><compNode><uid v="13"/><compImplementation><compInputBridge><entry v="12"/><parameters>
             <parameter><name v="bitmapresourcepath"/><relativeTo v="0"/><paramValue><constantValueString v="pkg:///Masks/grain?dependency=1"/>
             </paramValue></parameter></parameters></compInputBridge></compImplementation></compNode></compNodes></graph></content></package>"#;

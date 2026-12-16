@@ -4,12 +4,12 @@ use egui_kittest::{
     Harness,
     kittest::{By, NodeT, Queryable},
 };
-use materialcraft_engine::core::NodeId;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_engine::core::NodeId;
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 
-fn harness(preview: u32) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(preview: u32) -> (Harness<'static, MaterialWaraqApp>, NodeId) {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.ui.prefs.preview_size = preview;
     app.ui.graph_camera.zoom = 1.0;
     let id = NodeId(app.run("graph.node.add", json!({"def":"uniform"})).unwrap()["id"].as_u64().unwrap());
@@ -19,10 +19,10 @@ fn harness(preview: u32) -> (Harness<'static, MaterialCraftApp>, NodeId) {
         .with_size(vec2(1600.0, 960.0))
         .with_step_dt(1.0 / 60.0)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -33,7 +33,7 @@ fn harness(preview: u32) -> (Harness<'static, MaterialCraftApp>, NodeId) {
 }
 
 /// The node card's footer caption, which the node publishes as its accessible description.
-fn footer(h: &Harness<'static, MaterialCraftApp>) -> String {
+fn footer(h: &Harness<'static, MaterialWaraqApp>) -> String {
     let node = h.get(By::new().role(egui::accesskit::Role::GraphicsObject).label("Uniform color"));
     node.accesskit_node().description().map(|text| text.to_string()).unwrap_or_default()
 }

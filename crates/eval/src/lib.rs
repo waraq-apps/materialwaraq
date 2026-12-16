@@ -14,7 +14,7 @@ mod node_output;
 mod node_result;
 mod node_size;
 mod options;
-use materialcraft_nodes::output_precision;
+use materialwaraq_nodes::output_precision;
 mod parameter;
 mod parameter_function;
 mod port;

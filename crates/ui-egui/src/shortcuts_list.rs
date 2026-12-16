@@ -1,19 +1,19 @@
 //! The read-only Shortcuts list.
 
-use craft_menu::shortcuts::{DialogState, FixedRow, Options, ShortcutsDialog};
+use waraq_menu::shortcuts::{DialogState, FixedRow, Options, ShortcutsDialog};
 use egui::Ui;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// Shows the app's keymap and its documented gesture shortcuts.
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if !app.ui.windows.shortcuts {
         app.shortcuts = None;
         return;
     }
     let ctx = ui.ctx().clone();
-    let Some(keymap) = craft_ui::runtime::commands::keymap(&ctx) else {
+    let Some(keymap) = waraq_ui::runtime::commands::keymap(&ctx) else {
         app.shortcuts = None;
         app.ui.windows.shortcuts = false;
         return;

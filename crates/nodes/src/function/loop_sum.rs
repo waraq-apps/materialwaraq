@@ -1,5 +1,5 @@
 use super::{EvaluationState, Program, flush_subnormal, instruction::Instruction};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 /// A scalar sum returned by the loop body. Only its final addition may read the accumulated value.
 pub(super) struct LoopSum {

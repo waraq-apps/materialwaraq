@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 use crate::{catalog, clamp_params, find, resolve_params};
 

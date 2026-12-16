@@ -1,6 +1,6 @@
 use crate::Port;
-use materialcraft_core::{Graph, Node, Package, Value};
-use materialcraft_nodes::{PortKind, find};
+use materialwaraq_core::{Graph, Node, Package, Value};
+use materialwaraq_nodes::{PortKind, find};
 
 /// The input and output ports of a node in its package
 pub fn ports(package: &Package, graph: &Graph, node: &Node) -> (Vec<Port>, Vec<Port>) {
@@ -11,10 +11,10 @@ pub fn ports(package: &Package, graph: &Graph, node: &Node) -> (Vec<Port>, Vec<P
 pub fn ports_with_connections<'a>(
     package: &Package,
     node: &Node,
-    incoming: impl IntoIterator<Item = &'a materialcraft_core::Connection>,
+    incoming: impl IntoIterator<Item = &'a materialwaraq_core::Connection>,
 ) -> (Vec<Port>, Vec<Port>) {
     if node.def == "graph_instance" {
-        let ports = |source: &[materialcraft_core::GraphPort]| {
+        let ports = |source: &[materialwaraq_core::GraphPort]| {
             source
                 .iter()
                 .map(|port| Port {
@@ -25,7 +25,7 @@ pub fn ports_with_connections<'a>(
                         2 => PortKind::Gray,
                         _ => PortKind::Value,
                     },
-                    value_type: materialcraft_core::ValueType::from_code(port.type_code),
+                    value_type: materialwaraq_core::ValueType::from_code(port.type_code),
                 })
                 .collect()
         };
@@ -35,12 +35,12 @@ pub fn ports_with_connections<'a>(
         let Some((_, graph)) = instance_graph(package, node) else {
             return (Vec::new(), Vec::new());
         };
-        let (inputs, outputs) = materialcraft_nodes::graph_interface::graph_ports(graph);
+        let (inputs, outputs) = materialwaraq_nodes::graph_interface::graph_ports(graph);
         return (ports(&inputs), ports(&outputs));
     }
 
-    if node.def == materialcraft_core::MISSING_NODE {
-        let (inputs, outputs) = materialcraft_core::missing_ports(node);
+    if node.def == materialwaraq_core::MISSING_NODE {
+        let (inputs, outputs) = materialwaraq_core::missing_ports(node);
         let inputs = inputs.into_iter().map(|id| Port { label: id.clone(), id, kind: PortKind::Any, value_type: None }).collect();
         let outputs = outputs
             .into_iter()
@@ -54,7 +54,7 @@ pub fn ports_with_connections<'a>(
         return (Vec::new(), Vec::new());
     };
 
-    let catalog_port = |port: &materialcraft_nodes::PortDefinition| Port { id: port.id.into(), label: port.label.into(), kind: port.kind, value_type: None };
+    let catalog_port = |port: &materialwaraq_nodes::PortDefinition| Port { id: port.id.into(), label: port.label.into(), kind: port.kind, value_type: None };
     let mut inputs: Vec<Port> = node
         .input_values
         .iter()
@@ -66,15 +66,15 @@ pub fn ports_with_connections<'a>(
         })
         .collect();
     inputs.extend(definition.inputs.iter().map(catalog_port));
-    if let Some(prefix) = materialcraft_nodes::image_input_prefix(&node.def) {
+    if let Some(prefix) = materialwaraq_nodes::image_input_prefix(&node.def) {
         let count = incoming
             .into_iter()
             .filter_map(|connection| connection.to_port.strip_prefix(prefix)?.parse::<usize>().ok())
-            .filter(|index| *index < materialcraft_nodes::MAX_IMAGE_INPUTS)
+            .filter(|index| *index < materialwaraq_nodes::MAX_IMAGE_INPUTS)
             .map(|index| index + 2)
             .max()
             .unwrap_or(1)
-            .min(materialcraft_nodes::MAX_IMAGE_INPUTS);
+            .min(materialwaraq_nodes::MAX_IMAGE_INPUTS);
         inputs.extend((1..count).map(|index| Port {
             id: format!("{prefix}{index}"),
             label: format!("Input image {index}"),

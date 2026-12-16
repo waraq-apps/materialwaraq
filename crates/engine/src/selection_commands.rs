@@ -1,7 +1,7 @@
 //! Targeted selection and clipboard commands for standalone and embedded graphs
 
 use crate::{EmbeddedClipboard, Result, Session, commands::bad, graph_edit, selection_target::SelectionTarget};
-use materialcraft_core::{FunctionGraph, NodeId, PatternGraph, Value};
+use materialwaraq_core::{FunctionGraph, NodeId, PatternGraph, Value};
 use serde_json::{Value as Json, json};
 
 pub fn supports(command: &str) -> bool {

@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-eval"
-description = "MaterialCraft graph cooking: dependency order, sizes, a content-addressed output cache, sub-graphs"
+name = "materialwaraq-eval"
+description = "MaterialWaraq graph cooking: dependency order, sizes, a content-addressed output cache, sub-graphs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,9 +9,9 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-materialcraft-core = { workspace = true }
-craft-texture = { workspace = true }
+materialwaraq-core = { workspace = true }
+waraq-texture = { workspace = true }
 half = { workspace = true }
-materialcraft-nodes = { workspace = true }
+materialwaraq-nodes = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }

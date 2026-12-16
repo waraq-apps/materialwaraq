@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{FunctionGraph, Graph, Package},
     execute,
@@ -7,11 +7,11 @@ use serde_json::{Value, json};
 
 #[test]
 fn bundled_cloud_and_white_noise_parameter_scopes_cook() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = materialwaraq_engine::new_session();
     session.preview_size = Some(64);
     for file in ["clouds_3.sbs", "noise_clouds_3_v2.sbs", "white_noise_v2.sbs"] {
-        materialcraft_engine::file_cmds::open_file(&mut session, &format!("sbs://{file}")).unwrap();
-        let warnings = materialcraft_engine::function_inspection::warnings(session.graph().unwrap());
+        materialwaraq_engine::file_cmds::open_file(&mut session, &format!("sbs://{file}")).unwrap();
+        let warnings = materialwaraq_engine::function_inspection::warnings(session.graph().unwrap());
 
         assert!(warnings.is_empty(), "{file}: {warnings:?}");
 
@@ -36,9 +36,9 @@ pub(super) mod fixture;
 
 #[test]
 fn bundled_brick_material_cooks_without_missing_functions_or_budget_errors() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = materialwaraq_engine::new_session();
     session.preview_size = Some(64);
-    materialcraft_engine::file_cmds::open_file(&mut session, "sbs://materials/pbr/bricks_001.sbs").unwrap();
+    materialwaraq_engine::file_cmds::open_file(&mut session, "sbs://materials/pbr/bricks_001.sbs").unwrap();
     let outputs: Vec<_> = session.graph().unwrap().nodes.iter().filter(|node| node.def == "output").map(|node| node.id).collect();
 
     assert!(!outputs.is_empty());
@@ -56,7 +56,7 @@ fn bundled_brick_material_cooks_without_missing_functions_or_budget_errors() {
 
     // Finite output alone missed flat noise, identical tile values and a half-turn hue error
     for id in [24, 34, 48, 91] {
-        let image = cooked.image(materialcraft_engine::core::NodeId(id), 0).unwrap();
+        let image = cooked.image(materialwaraq_engine::core::NodeId(id), 0).unwrap();
         let low = image.data().iter().copied().fold(f32::INFINITY, f32::min);
         let high = image.data().iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
@@ -67,7 +67,7 @@ fn bundled_brick_material_cooks_without_missing_functions_or_budget_errors() {
         }
     }
 
-    let color = cooked.image(materialcraft_engine::core::NodeId(99), 0).unwrap().mean();
+    let color = cooked.image(materialwaraq_engine::core::NodeId(99), 0).unwrap().mean();
 
     assert!(color[0] > color[2], "the default brick color shifted to blue: {color:?}");
 }

@@ -4,19 +4,19 @@ use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 
-fn harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn harness(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .with_step_dt(0.05)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -30,7 +30,7 @@ fn harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
 /// fields of its own, and every card is the same square, a constant's and an operator's alike.
 #[test]
 fn a_constant_node_has_no_fields_and_shares_the_square_card() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("file.new", json!({"kind": "function", "name": "Faces"})).unwrap();
     app.run("graph.function.edit", json!({"edit": {"action": "add", "operation": "const_float4", "at": [0, 0]}})).unwrap();
     app.run("graph.function.edit", json!({"edit": {"action": "add", "operation": "add", "at": [200, 0]}})).unwrap();

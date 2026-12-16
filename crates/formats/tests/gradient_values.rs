@@ -1,5 +1,5 @@
-use materialcraft_core::Value;
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_core::Value;
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 
 #[test]
 fn an_omitted_native_uniform_color_is_black() {

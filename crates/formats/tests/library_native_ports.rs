@@ -1,8 +1,8 @@
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 
 #[test]
 fn grayscale_channel_weights_round_trip_as_one_function() {
-    use materialcraft_core::Value;
+    use materialwaraq_core::Value;
     let xml = br#"<package><content><graph><identifier v="Weights"/><compNodes><compNode><uid v="1"/>
         <compImplementation><compFilter><filter v="grayscaleconversion"/><parameters>
         <parameter><name v="channelsweights"/><paramValue><dynamicValue><rootnode v="17"/><paramNodes>
@@ -39,7 +39,7 @@ fn levels_preserves_the_unclamped_input_range_on_save() {
 
 #[test]
 fn fx_map_render_and_tiling_regions_keep_native_names_and_functions() {
-    use materialcraft_core::Value;
+    use materialwaraq_core::Value;
     let xml = br#"<package><content><graph><identifier v="Regions"/><compNodes><compNode><uid v="1"/>
         <compImplementation><compFilter><filter v="fxmaps"/><parameters>
         <parameter><name v="renderroi"/><paramValue><dynamicValue><rootnode v="2"/><paramNodes>
@@ -83,8 +83,8 @@ fn native_dynamic_gradient_coordinates_and_orientation_survive_saving() {
 
         let node = &read.pkg.graphs[0].nodes[0];
 
-        assert_eq!(node.params["orientation"], materialcraft_core::Value::Enum(1));
-        assert_eq!(node.functions["position"].nodes[0].value, Some(materialcraft_core::Value::Float(0.25)));
+        assert_eq!(node.params["orientation"], materialwaraq_core::Value::Enum(1));
+        assert_eq!(node.functions["position"].nodes[0].value, Some(materialwaraq_core::Value::Float(0.25)));
 
         let bytes = write_sbs(&read.pkg).unwrap();
         let saved = std::str::from_utf8(&bytes).unwrap();
@@ -142,7 +142,7 @@ fn native_pattern_inputs_and_hsl_luminosity_round_trip() {
 
     assert_eq!(graph.connections.len(), 1);
     assert_eq!(graph.connections[0].to_port, "pattern2");
-    assert_eq!(graph.nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], materialcraft_core::Value::Float(0.75));
+    assert_eq!(graph.nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], materialwaraq_core::Value::Float(0.75));
 
     let saved = write_sbs(&read.pkg).unwrap();
 
@@ -160,7 +160,7 @@ fn native_pattern_inputs_and_hsl_luminosity_round_trip() {
 
     assert!(legacy.warnings.is_empty(), "{:?}", legacy.warnings);
     assert_eq!(legacy.pkg.graphs[0].connections.len(), 1);
-    assert_eq!(legacy.pkg.graphs[0].nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], materialcraft_core::Value::Float(0.75));
+    assert_eq!(legacy.pkg.graphs[0].nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], materialwaraq_core::Value::Float(0.75));
 }
 #[test]
 fn warp_filtering_round_trips_as_a_boolean() {
@@ -171,7 +171,7 @@ fn warp_filtering_round_trips_as_a_boolean() {
     let mut read = read_sbs(xml, "warp.sbs", &|_| None).unwrap();
     for _ in 0..2 {
         assert!(read.warnings.is_empty(), "{:?}", read.warnings);
-        assert_eq!(read.pkg.graphs[0].nodes[0].params.get("nearest"), Some(&materialcraft_core::Value::Bool(true)));
+        assert_eq!(read.pkg.graphs[0].nodes[0].params.get("nearest"), Some(&materialwaraq_core::Value::Bool(true)));
         let bytes = write_sbs(&read.pkg).unwrap();
         assert!(std::str::from_utf8(&bytes).unwrap().contains("<name v=\"warpfilter\"/>"));
         read = read_sbs(&bytes, "saved.sbs", &|_| None).unwrap();
@@ -189,8 +189,8 @@ fn transform_mip_settings_survive_sbs_round_trip() {
     for _ in 0..2 {
         assert!(read.warnings.is_empty(), "{:?}", read.warnings);
         let params = &read.pkg.graphs[0].nodes[0].params;
-        assert_eq!(params.get("mip_mode"), Some(&materialcraft_core::Value::Enum(1)));
-        assert_eq!(params.get("mip_level"), Some(&materialcraft_core::Value::Int(3)));
+        assert_eq!(params.get("mip_mode"), Some(&materialwaraq_core::Value::Enum(1)));
+        assert_eq!(params.get("mip_level"), Some(&materialwaraq_core::Value::Int(3)));
         let bytes = write_sbs(&read.pkg).unwrap();
         read = read_sbs(&bytes, "saved.sbs", &|_| None).unwrap();
     }

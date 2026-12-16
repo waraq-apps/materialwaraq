@@ -1,16 +1,16 @@
 //! The annotations of the active editor: backdrops, notes and markers on the framework node graph.
 
-use craft_behavior::EditEvent;
-use craft_ui::graph::{AnnotationEvent, AnnotationKey, AnnotationRect, Backdrop, Marker, Note};
-use craft_ui::style::DataColor;
+use waraq_behavior::EditEvent;
+use waraq_ui::graph::{AnnotationEvent, AnnotationKey, AnnotationRect, Backdrop, Marker, Note};
+use waraq_ui::style::DataColor;
 use egui::{Color32, Rect, Vec2, pos2, vec2};
-use materialcraft_engine::core::{CanvasAnnotations, Comment, Frame, Pin, linear_to_srgb};
-use materialcraft_engine::graph_grid::snap_position;
-use materialcraft_engine::{AnnotationSelection, FrameContents};
+use materialwaraq_engine::core::{CanvasAnnotations, Comment, Frame, Pin, linear_to_srgb};
+use materialwaraq_engine::graph_grid::snap_position;
+use materialwaraq_engine::{AnnotationSelection, FrameContents};
 use serde_json::json;
 
 use super::graph_view::AnnotationRects;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 /// The height a note covers before its text is laid out, in graph units, so a comment with no text still takes a press.
 const NOTE_HEIGHT: f32 = 16.0;
@@ -67,7 +67,7 @@ impl AnnotationLayers {
 ///
 /// A host builds this before it shows the node graph and calls [`apply`] after, in the same pass: a resize reads the
 /// rect this handed the framework (see `resized`).
-pub(crate) fn layers(app: &MaterialCraftApp) -> AnnotationLayers {
+pub(crate) fn layers(app: &MaterialWaraqApp) -> AnnotationLayers {
     let target = &app.graph.annotation_target;
     let CanvasAnnotations { mut frames, mut comments, mut pins } = target.items(&app.session).unwrap_or_default();
     // Sorted on the stored rects, so a resize preview does not restack the frames under the pointer.
@@ -133,7 +133,7 @@ pub(crate) fn layers(app: &MaterialCraftApp) -> AnnotationLayers {
 /// it proposes nothing, so a second pass applies nothing twice. A click with no drag raises no move at all, and a drag
 /// released where it began arrives as a `Cancel` (`Layers::gesture` in the framework's `graph/annotation.rs`), which
 /// only clears the preview: either way nothing is sent.
-pub(crate) fn apply(app: &mut MaterialCraftApp, events: &[AnnotationEvent]) {
+pub(crate) fn apply(app: &mut MaterialWaraqApp, events: &[AnnotationEvent]) {
     let mut committed = false;
     for event in events {
         match event {
@@ -187,7 +187,7 @@ pub(crate) fn screen_rects(shown: &[AnnotationRect]) -> AnnotationRects {
 
 /// Selects `key`, or clears the selection for `None`. Selecting a pin also leaves the explorer's inspected folder and
 /// graph, so the properties show the pin.
-fn select(app: &mut MaterialCraftApp, key: Option<AnnotationKey>) {
+fn select(app: &mut MaterialWaraqApp, key: Option<AnnotationKey>) {
     let params = match key {
         Some(AnnotationKey::Backdrop(id)) => json!({"kind": "frame", "id": id}),
         Some(AnnotationKey::Note(id)) => json!({"kind": "comment", "id": id}),
@@ -204,7 +204,7 @@ fn select(app: &mut MaterialCraftApp, key: Option<AnnotationKey>) {
 
 /// Sends the move of `key` by `by`, in graph units; returns whether a command ran. A frame's offset is snapped by the
 /// engine with the same rule as the preview.
-fn commit_move(app: &mut MaterialCraftApp, key: AnnotationKey, by: Vec2) -> bool {
+fn commit_move(app: &mut MaterialWaraqApp, key: AnnotationKey, by: Vec2) -> bool {
     if by.length() <= SLOP {
         return false;
     }
@@ -227,7 +227,7 @@ fn commit_move(app: &mut MaterialCraftApp, key: AnnotationKey, by: Vec2) -> bool
 }
 
 /// Sends frame `id`'s new rect; returns whether a command ran.
-fn commit_resize(app: &mut MaterialCraftApp, id: u64, rect: Rect) -> bool {
+fn commit_resize(app: &mut MaterialWaraqApp, id: u64, rect: Rect) -> bool {
     let Some(frame) = find_frame(app, id) else { return false };
     if (rect.size() - frame_rect(&frame).size()).length() <= SLOP {
         return false;
@@ -236,7 +236,7 @@ fn commit_resize(app: &mut MaterialCraftApp, id: u64, rect: Rect) -> bool {
     true
 }
 
-fn find_frame(app: &MaterialCraftApp, id: u64) -> Option<Frame> {
+fn find_frame(app: &MaterialWaraqApp, id: u64) -> Option<Frame> {
     app.graph.annotation_target.items(&app.session).ok()?.frames.into_iter().find(|frame| frame.id == id)
 }
 

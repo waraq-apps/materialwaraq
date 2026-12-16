@@ -1,5 +1,5 @@
 use crate::{CookContext, find, resolve_params};
-use materialcraft_core::{FunctionGraph, PatternGraph, PatternNodeKind, Value};
+use materialwaraq_core::{FunctionGraph, PatternGraph, PatternNodeKind, Value};
 use std::collections::BTreeMap;
 
 mod paired_batches;
@@ -209,7 +209,7 @@ fn solid_stamps_round_the_alpha_blend_at_accumulator_precision() {
     }
 }
 
-fn stamp_on_background(graph: PatternGraph, color: bool, gain: f32, background: [f32; 4], seed: u32) -> craft_texture::Image {
+fn stamp_on_background(graph: PatternGraph, color: bool, gain: f32, background: [f32; 4], seed: u32) -> waraq_texture::Image {
     let definition = find("fx_map").unwrap();
     let params = resolve_params(
         definition,
@@ -223,7 +223,7 @@ fn stamp_on_background(graph: PatternGraph, color: bool, gain: f32, background: 
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 32,
         h: 32,
         seed,
@@ -354,7 +354,7 @@ fn cook_at_size(graph: PatternGraph, variables: &BTreeMap<String, Value>, seed: 
 }
 
 fn stamp_turn_input() -> Value {
-    Value::Function(Box::new(FunctionGraph::input("turn", materialcraft_core::ValueType::Float)))
+    Value::Function(Box::new(FunctionGraph::input("turn", materialwaraq_core::ValueType::Float)))
 }
 
 fn cook_at_dimensions(graph: PatternGraph, variables: &BTreeMap<String, Value>, seed: u32, width: u32, height: u32) -> crate::CookResult {
@@ -411,8 +411,8 @@ fn three_bitmap_stamps(slots: [i32; 3], filters: [i32; 3], modes: [i32; 3], colo
 
 #[test]
 fn grayscale_bitmap_stamps_group_repeated_slots_in_first_draw_order() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::OutputFormat;
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("fx_map").unwrap();
     let level = 128.0 / 255.0;
@@ -455,8 +455,8 @@ fn grayscale_bitmap_stamps_group_repeated_slots_in_first_draw_order() {
 
 #[test]
 fn bitmap_draw_order_uses_the_wired_slots_for_a_runtime_selector() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::{OutputFormat, ValueType};
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::{OutputFormat, ValueType};
 
     let definition = find("fx_map").unwrap();
     let variables = BTreeMap::from([("$tiling".into(), Value::Int(0)), ("chosen".into(), Value::Int(0))]);
@@ -760,8 +760,8 @@ fn a_larger_tiled_window_keeps_the_draw_order_when_each_stamp_has_one_copy() {
     assert_eq!(samples, [0.0, tiny, tiny, 0.0]);
 }
 
-fn draw_white_image(mut graph: PatternGraph, filter: i32, axes: i32) -> craft_texture::Image {
-    use craft_texture::Image;
+fn draw_white_image(mut graph: PatternGraph, filter: i32, axes: i32) -> waraq_texture::Image {
+    use waraq_texture::Image;
 
     for node in &mut graph.nodes {
         if node.parameters.get("patterntype").and_then(Value::as_i32) == Some(2) {
@@ -772,8 +772,8 @@ fn draw_white_image(mut graph: PatternGraph, filter: i32, axes: i32) -> craft_te
     cook_probe_on_white(graph, axes, &[None, Some(Image::gray(8, 8, |_, _| 1.0))])
 }
 
-fn cook_probe_on_white(graph: PatternGraph, axes: i32, inputs: &[Option<craft_texture::Image>]) -> craft_texture::Image {
-    use materialcraft_core::OutputFormat;
+fn cook_probe_on_white(graph: PatternGraph, axes: i32, inputs: &[Option<waraq_texture::Image>]) -> waraq_texture::Image {
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("fx_map").unwrap();
     let params = resolve_params(
@@ -894,7 +894,7 @@ fn extra_copies_of_leaves_can_move_a_parent_past_another_subtree() {
 }
 
 fn two_tree_copy_field_readout(negative: [i32; 2], small: [i32; 2], copies_in_group: impl Fn(u32) -> u32 + Sync) -> f32 {
-    use craft_texture::Image;
+    use waraq_texture::Image;
 
     // The two banks hold one texel per terminal quadrant. Move the selected
     // leaves to the tile boundary. All remaining leaves stay in the interior.
@@ -1199,7 +1199,7 @@ fn wrapped_copies_of_one_stamp_can_draw_on_opposite_sides_of_another_stamp() {
                 let original = graph.nodes[(parent - 1) as usize].children[slot].unwrap();
                 let node = graph.nodes[(original - 1) as usize].clone();
                 let child = graph.add(PatternNodeKind::Quadrant).unwrap();
-                graph.nodes[(child - 1) as usize] = materialcraft_core::PatternNode { id: child, ..node };
+                graph.nodes[(child - 1) as usize] = materialwaraq_core::PatternNode { id: child, ..node };
                 graph.nodes[(parent - 1) as usize].children[slot] = Some(child);
                 parent = child;
             }
@@ -1295,7 +1295,7 @@ fn cook_in_regions(
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: width,
         h: height,
         seed,
@@ -1715,8 +1715,8 @@ fn oblique_stamp_bounds_depend_on_whether_size_and_rotation_are_literal() {
     for (size, rotation, expected) in [
         (size.clone(), turn.clone(), 0x3f59_911e),
         (size.clone(), Value::Function(Box::new(FunctionGraph::constant(turn.clone()))), 0x3f59_911e),
-        (link("size", materialcraft_core::ValueType::Float2), turn, 0x3f59_9122),
-        (size, link("turn", materialcraft_core::ValueType::Float), 0x3f59_9122),
+        (link("size", materialwaraq_core::ValueType::Float2), turn, 0x3f59_9122),
+        (size, link("turn", materialwaraq_core::ValueType::Float), 0x3f59_9122),
     ] {
         let mut graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
         graph.nodes[0].parameters = BTreeMap::from([
@@ -1913,7 +1913,7 @@ fn gaussian_stamp_coordinates_follow_the_pixel_footprint() {
             w,
             h,
             seed: 223,
-            format: materialcraft_core::OutputFormat::F32,
+            format: materialwaraq_core::OutputFormat::F32,
             input_formats: &[],
             tile: false,
             inputs: &[],
@@ -2167,7 +2167,7 @@ fn center_at_roughness(graph: PatternGraph, roughness: f32) -> f32 {
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 16,
         h: 16,
         seed: 0,
@@ -2184,7 +2184,7 @@ fn render_with_visit_limit(graph: &PatternGraph, limit: usize) -> crate::CookRes
     render_with_inputs_and_visit_limit(graph, &[], false, limit)
 }
 
-fn render_with_inputs_and_visit_limit(graph: &PatternGraph, inputs: &[Option<craft_texture::Image>], tile: bool, limit: usize) -> crate::CookResult {
+fn render_with_inputs_and_visit_limit(graph: &PatternGraph, inputs: &[Option<waraq_texture::Image>], tile: bool, limit: usize) -> crate::CookResult {
     let params = resolve_params(
         find("fx_map").unwrap(),
         &BTreeMap::from([
@@ -2200,7 +2200,7 @@ fn render_with_inputs_and_visit_limit(graph: &PatternGraph, inputs: &[Option<cra
         tile,
         inputs,
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         params: &params,
         resource: &|_| None,
         vars: &BTreeMap::new(),
@@ -2302,7 +2302,7 @@ fn a_single_repeat_passes_its_written_value_and_seed_directly_to_the_child() {
     count.output = Some(count.add("sequence", &[write, one], None));
     graph.nodes[8].parameters.insert("numberadded".into(), Value::Function(Box::new(count)));
 
-    let mut tint = FunctionGraph::input("weight", materialcraft_core::ValueType::Float);
+    let mut tint = FunctionGraph::input("weight", materialwaraq_core::ValueType::Float);
     let gain = tint.output.unwrap();
     let span = tint.add_constant(Value::Float(0.125));
     let draw = tint.add("rand", &[span], None);
@@ -2348,7 +2348,7 @@ fn streamed_squares_charge_the_tile_copies_after_the_first() {
 #[test]
 fn streamed_image_draws_share_their_filter_and_source_levels() {
     let mut graph = nested_square_draws(35);
-    let source = craft_texture::Image::gray(32, 32, |x, y| ((13 * x + 29 * y + 7 * x * y + 17) % 256) as f32 / 255.0);
+    let source = waraq_texture::Image::gray(32, 32, |x, y| ((13 * x + 29 * y + 7 * x * y + 17) % 256) as f32 / 255.0);
     let inputs = [None, Some(source)];
     graph.nodes[9].parameters.insert("patterntype".into(), Value::Int(1));
     graph.nodes[9].parameters.insert("patternsize".into(), Value::Float2([96.0, 80.0]));
@@ -2385,7 +2385,7 @@ fn streamed_quadrant_children_reuse_fixed_image_properties() {
         ("patternsize".into(), Value::Float2([512.0; 2])),
         ("opacity".into(), Value::Function(Box::new(tint))),
     ]);
-    let field = craft_texture::Image::gray(8, 8, |x, y| (1 + x + 2 * y) as f32 / 32.0);
+    let field = waraq_texture::Image::gray(8, 8, |x, y| (1 + x + 2 * y) as f32 / 32.0);
     let inputs = [None, None, Some(field)];
     let expected = render_with_inputs_and_visit_limit(&graph, &inputs, false, 2_048).unwrap().remove(0);
     let streamed = render_with_inputs_and_visit_limit(&graph, &inputs, false, 64).unwrap().remove(0);
@@ -2498,7 +2498,7 @@ fn quadrants_with_a_live_tint() -> (PatternGraph, PatternGraph) {
     let test = tint.add("gt", &[row, threshold], None);
     let alpha = tint.add("ifelse", &[test, scaled, base], None);
     tint.output = Some(tint.add("sequence", &[publish, alpha], None));
-    let offset = FunctionGraph::input("placed", materialcraft_core::ValueType::Float2);
+    let offset = FunctionGraph::input("placed", materialwaraq_core::ValueType::Float2);
     for node in &mut graph.nodes[9..] {
         node.parameters = BTreeMap::from([
             ("patterntype".into(), Value::Int(2)),
@@ -2621,7 +2621,7 @@ fn sparse_branch_offsets_and_tints_reuse_properties_across_drawing_depths() {
 #[test]
 fn cached_branch_tints_keep_their_drawing_depth_and_stamp_size() {
     let fixed = FunctionGraph::constant(Value::Float(0.75));
-    let depth = FunctionGraph::input("$depth", materialcraft_core::ValueType::Float);
+    let depth = FunctionGraph::input("$depth", materialwaraq_core::ValueType::Float);
     for (expression, luminosities) in [(fixed, [0.75, 0.75]), (depth, [0.0, 1.0])] {
         let mut graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
         let child = graph.add(PatternNodeKind::Quadrant).unwrap();
@@ -2844,7 +2844,7 @@ fn connected_quadrants_set_roughness_even_when_their_branch_is_idle() {
 
 #[test]
 fn missing_direct_pattern_inputs_use_the_field_default() {
-    use materialcraft_core::ValueType;
+    use materialwaraq_core::ValueType;
 
     let direct = FunctionGraph::input("strength", ValueType::Float);
     let mut derived = direct.clone();
@@ -2876,7 +2876,7 @@ fn missing_direct_pattern_inputs_use_the_field_default() {
 
 #[test]
 fn a_sibling_can_update_a_binding_declared_by_the_parent() {
-    use materialcraft_core::ValueType;
+    use materialwaraq_core::ValueType;
 
     for (published, initialized, writer_first, expected) in
         [(None, false, true, 1.0), (Some(0.25), false, true, 0.25), (Some(0.25), true, true, 0.75), (None, true, true, 0.75), (Some(0.25), true, false, 0.5625)]
@@ -2928,7 +2928,7 @@ fn first_writable_float_depends_on_connected_draw_properties() {
     graph.nodes[2].children[0] = Some(writer);
     square(&mut graph, 1);
 
-    let mut field = FunctionGraph::input("local", materialcraft_core::ValueType::Float);
+    let mut field = FunctionGraph::input("local", materialwaraq_core::ValueType::Float);
     let current = field.output.unwrap();
     let defined = field.add("eq", &[current, current], None);
     let yes = field.add_constant(Value::Float(0.375));
@@ -2936,7 +2936,7 @@ fn first_writable_float_depends_on_connected_draw_properties() {
     let next = field.add("ifelse", &[defined, yes, no], None);
     field.output = Some(field.add("set", &[next], Some(Value::Text("local".into()))));
     graph.nodes[1].parameters.insert("opacity".into(), Value::Function(Box::new(field)));
-    let published = FunctionGraph::input("gain", materialcraft_core::ValueType::Float);
+    let published = FunctionGraph::input("gain", materialwaraq_core::ValueType::Float);
     graph.nodes[3].parameters.insert("opacity".into(), Value::Function(Box::new(published)));
     let bindings = BTreeMap::from([("gain".into(), Value::Float(0.8125))]);
     for (connected, shape, first) in [(false, 2, 0.375), (true, 0, 0.375), (true, 2, 0.625)] {
@@ -2961,7 +2961,7 @@ fn quadrant_children_accumulate_in_their_own_depth() {
         square(&mut graph, node);
     }
     graph.nodes[1].parameters.insert("opacity".into(), set_then_return("count", Value::Float(0.8125), Value::Float(0.8125)));
-    let read = FunctionGraph::input("count", materialcraft_core::ValueType::Float);
+    let read = FunctionGraph::input("count", materialwaraq_core::ValueType::Float);
     graph.nodes[2].parameters.insert("opacity".into(), Value::Function(Box::new(read.clone())));
 
     let mut counter = read;
@@ -2986,7 +2986,7 @@ fn six_level_quadrant_children_start_independent_counters() {
             graph.nodes[level].children.fill(Some(next));
         }
         square(&mut graph, depth);
-        let mut counter = FunctionGraph::input("count", materialcraft_core::ValueType::Float);
+        let mut counter = FunctionGraph::input("count", materialwaraq_core::ValueType::Float);
         let previous = counter.output.unwrap();
         let step = counter.add_constant(Value::Float(1.0 / 4096.0));
         let next = counter.add("add", &[previous, step], None);
@@ -3008,7 +3008,7 @@ fn six_level_quadrant_children_start_independent_counters() {
 
 #[test]
 fn quadrant_modes_read_published_inputs_and_shadow_outer_pattern_bindings() {
-    use materialcraft_core::ValueType;
+    use materialwaraq_core::ValueType;
 
     let direct = FunctionGraph::input("form", ValueType::Integer);
     let mut add_two = direct.clone();
@@ -3075,7 +3075,7 @@ fn a_quadrant_only_publishes_writes_from_active_stamp_properties() {
         expression.output = Some(expression.add("sequence", &[write, result], None));
         parent.insert(property.into(), Value::Function(Box::new(expression)));
         graph.nodes[1].parameters.insert("patterntype".into(), Value::Int(2));
-        graph.nodes[1].parameters.insert("opacity".into(), Value::Function(Box::new(FunctionGraph::input("marker", materialcraft_core::ValueType::Float))));
+        graph.nodes[1].parameters.insert("opacity".into(), Value::Function(Box::new(FunctionGraph::input("marker", materialwaraq_core::ValueType::Float))));
         let image = cook_with_variables(graph, &BTreeMap::from([("marker".into(), Value::Float(0.125))]), 19).unwrap().remove(0);
         assert_eq!(image.get_gray(3, 3, false), expected, "pattern {pattern}, property {property}");
     }
@@ -3099,7 +3099,7 @@ fn an_empty_switch_still_runs_its_seed_assignment() {
     advance.output = Some(advance.add("sequence", &[set, zero], None));
     graph.nodes[2].parameters.insert("randomseed".into(), Value::Function(Box::new(advance)));
     graph.nodes[3].parameters.insert("patterntype".into(), Value::Int(2));
-    graph.nodes[3].parameters.insert("opacity".into(), Value::Function(Box::new(FunctionGraph::input("count", materialcraft_core::ValueType::Float))));
+    graph.nodes[3].parameters.insert("opacity".into(), Value::Function(Box::new(FunctionGraph::input("count", materialwaraq_core::ValueType::Float))));
     assert_eq!(cook(graph).unwrap()[0].get_gray(3, 11, false), 1.0);
 }
 
@@ -3307,7 +3307,7 @@ fn deep_quadrants_draw_only_the_leaves_covering_output_samples() {
 
 #[test]
 fn image_selectors_use_zero_based_slots_and_override_packed_patterns() {
-    use craft_texture::{Image, Kind};
+    use waraq_texture::{Image, Kind};
 
     let gray = |v| Some(Image::filled(4, 4, Kind::Gray, [v; 4]));
     let inputs = [None, gray(0.25), gray(0.75), None, gray(0.5)];
@@ -3345,7 +3345,7 @@ fn image_selectors_use_zero_based_slots_and_override_packed_patterns() {
             resolve_params(definition, &BTreeMap::from([("pattern".into(), Value::PatternGraph(Box::new(graph))), ("color_mode".into(), Value::Bool(false))]));
         let context = CookContext {
             input_formats: &[],
-            format: materialcraft_core::OutputFormat::F32,
+            format: materialwaraq_core::OutputFormat::F32,
             w: 4,
             h: 4,
             seed: 0,
@@ -3369,12 +3369,12 @@ fn image_indices_outside_the_supported_range_return_an_error() {
 }
 
 fn render_bitmap(
-    input: craft_texture::Image,
-    format: materialcraft_core::OutputFormat,
+    input: waraq_texture::Image,
+    format: materialwaraq_core::OutputFormat,
     [width, height]: [u32; 2],
     stamp: &[(&str, Value)],
     controls: &[(&str, Value)],
-) -> craft_texture::Image {
+) -> waraq_texture::Image {
     let mut graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
     graph.nodes[0].parameters.insert("patterntype".into(), Value::Int(1));
     graph.nodes[0].parameters.extend(stamp.iter().map(|(k, v)| ((*k).into(), v.clone())));
@@ -3385,9 +3385,9 @@ fn render_bitmap(
         w: width,
         h: height,
         seed: 0,
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         tile: false,
-        input_formats: &[materialcraft_core::OutputFormat::F32, format],
+        input_formats: &[materialwaraq_core::OutputFormat::F32, format],
         inputs: &[None, Some(input)],
         params: &resolve_params(definition, &params),
         resource: &|_| None,
@@ -3398,9 +3398,9 @@ fn render_bitmap(
 
 #[test]
 fn an_unbound_image_selector_keeps_the_fixed_slot() {
-    use materialcraft_core::{OutputFormat, ValueType};
+    use materialwaraq_core::{OutputFormat, ValueType};
 
-    let source = craft_texture::Image::gray(4, 4, |_, _| 0.75);
+    let source = waraq_texture::Image::gray(4, 4, |_, _| 0.75);
     for (pattern, offset, expected) in [(259, None, 0.0), (259, Some(0), 0.0), (1, Some(0), 0.75), (1, Some(2), 0.0)] {
         let mut selector = FunctionGraph::input("missing", ValueType::Integer);
         if let Some(offset) = offset {
@@ -3416,8 +3416,8 @@ fn an_unbound_image_selector_keeps_the_fixed_slot() {
 
 #[test]
 fn grayscale_bitmap_stores_coverage_before_applying_opacity() {
-    use craft_texture::Image;
-    use materialcraft_core::OutputFormat;
+    use waraq_texture::Image;
+    use materialwaraq_core::OutputFormat;
 
     let values = [-0.0, 0.0, 2.0_f32.powi(-30), -2.0_f32.powi(-30), 2.0_f32.powi(-24), -2.0_f32.powi(-24), 0.125, -0.125];
     let source = Image::gray(16, 16, |x, _| values[(x % 8) as usize]);
@@ -3441,9 +3441,9 @@ fn grayscale_bitmap_stores_coverage_before_applying_opacity() {
 
 #[test]
 fn bitmap_stamp_filters_use_the_selected_source_level() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
-    let input = craft_texture::Image::gray(64, 64, |x, y| ((47 * x + 31 * y + 7 * x * y + 13) % 256) as f32 / 255.0).with_integer_sampling(true);
+    let input = waraq_texture::Image::gray(64, 64, |x, y| ((47 * x + 31 * y + 7 * x * y + 13) % 256) as f32 / 255.0).with_integer_sampling(true);
     for (mode, expected) in
         [(None, [0x3f4ea0cf, 0x3ecc32cc]), (Some(0), [0x3f4ea0cf, 0x3ecc32cc]), (Some(1), [0x3f5e5ade, 0x3e2cf0ac]), (Some(2), [0x3f62e2e3, 0x3e109090])]
     {
@@ -3466,7 +3466,7 @@ fn bitmap_stamp_filters_use_the_selected_source_level() {
 
 #[test]
 fn automatic_bitmap_mips_use_texel_gradients_from_neighboring_pixels() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     for (canvas, size, turn, points) in [
         ([128, 32], [0.1767934, 0.38444963], 0.00014097655, &[(64, 16, 0x3ee1_d8e2)][..]),
@@ -3474,7 +3474,7 @@ fn automatic_bitmap_mips_use_texel_gradients_from_neighboring_pixels() {
         ([128, 32], [0.10727861, 0.12664622], 0.48012114, &[(64, 16, 0x3ef4_f4f4)][..]),
         ([256, 128], [0.17679575, 0.24720412], 0.00014, &[(128, 64, 0x3e8b_bc8c), (128, 63, 0x3f09_4d89)][..]),
     ] {
-        let input = craft_texture::Image::gray(canvas[0], canvas[1], |x, y| {
+        let input = waraq_texture::Image::gray(canvas[0], canvas[1], |x, y| {
             let band = |dx, dy| (x / dx + y / dy) & 1_u32;
             let byte = 6 + 64 * band(1, 1) + 48 * band(2, 2) + 36 * band(4, 4) + 32 * band(8, 8) + 28 * band(16, 8) + 24 * band(32, 8);
             byte as f32 / 255.0
@@ -3490,9 +3490,9 @@ fn automatic_bitmap_mips_use_texel_gradients_from_neighboring_pixels() {
 
 #[test]
 fn rectangular_bitmap_rotation_crosses_the_first_mip_boundary() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
-    let input = craft_texture::Image::gray(64, 32, |x, y| {
+    let input = waraq_texture::Image::gray(64, 32, |x, y| {
         let byte = (17 * x + 59 * y + 9 * x * y + 7) % 251 + 4 * u32::from((x + 3 * y) % 7 < 3);
         byte as f32 / 255.0
     })
@@ -3506,9 +3506,9 @@ fn rectangular_bitmap_rotation_crosses_the_first_mip_boundary() {
 
 #[test]
 fn bitmap_stamp_filters_include_the_last_interpolated_texel() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
-    let input = craft_texture::Image::gray(32, 32, |_, _| 1.0).with_integer_sampling(true);
+    let input = waraq_texture::Image::gray(32, 32, |_, _| 1.0).with_integer_sampling(true);
     let controls = [("color_mode", Value::Bool(false)), ("opacity", Value::Float(0.6875))];
     for (mode, expected) in [(1, 0x3eb0_00b0), (2, 0x3f30_0000)] {
         let stamp = [
@@ -3524,8 +3524,8 @@ fn bitmap_stamp_filters_include_the_last_interpolated_texel() {
 
 #[test]
 fn bitmap_stamp_requires_an_input_matching_the_output_kind() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::OutputFormat;
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::OutputFormat;
 
     let background = [0.125, 0.5, 0.875, 0.75];
     for (kind, color_output) in [(Kind::Color, false), (Kind::Gray, true)] {
@@ -3538,8 +3538,8 @@ fn bitmap_stamp_requires_an_input_matching_the_output_kind() {
 
 #[test]
 fn connected_pattern_backgrounds_prepare_small_samples_before_filtering() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::OutputFormat;
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::OutputFormat;
 
     let smallest = f32::MIN_POSITIVE;
     let largest_subnormal = f32::from_bits(0x007f_ffff);
@@ -3589,8 +3589,8 @@ fn connected_pattern_backgrounds_prepare_small_samples_before_filtering() {
 
 #[test]
 fn bitmap_stamp_tint_and_coverage_compose_straight_and_premultiplied_colors() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::OutputFormat;
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::OutputFormat;
 
     let source = [0x3f12d2d3, 0xbe67e7e8, 0x3ef57575, 0x3f97b7b8].map(f32::from_bits);
     let controls = [("color_mode", Value::Bool(true)), ("background", Value::Color([0.25, 0.375, 0.625, 0.8125])), ("opacity", Value::Float(0.375))];
@@ -3613,8 +3613,8 @@ fn bitmap_stamp_tint_and_coverage_compose_straight_and_premultiplied_colors() {
 
 #[test]
 fn bitmap_stamp_blend_preserves_guard_bits_during_cancellation() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::OutputFormat;
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::OutputFormat;
 
     let source = [0xbaf97631, 0xc061d2bc, 0xbc4a2f47, 0xbe8c58b1].map(f32::from_bits);
     let background = [0x3ac3d70f, 0x4031485b, 0x3c1eb9a8, 0x3e5c5bb0].map(f32::from_bits);
@@ -3675,7 +3675,7 @@ fn roughness_sample(roughness: f32, depth: usize, blend: i32, color: bool, repea
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 16,
         h: 16,
         seed: 7,
@@ -3725,7 +3725,7 @@ fn single_square_preserves_the_stored_opacity_at_each_depth() {
         let vars = BTreeMap::new();
         let context = CookContext {
             input_formats: &[],
-            format: materialcraft_core::OutputFormat::F32,
+            format: materialwaraq_core::OutputFormat::F32,
             w: 16,
             h: 16,
             seed: 7,
@@ -3798,7 +3798,7 @@ fn a_full_nine_level_quadtree_renders_one_pattern_per_pixel() {
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 256,
         h: 256,
         seed: 7,
@@ -3853,7 +3853,7 @@ fn the_render_region_is_the_part_of_pattern_space_the_image_shows() {
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 16,
         h: 16,
         seed: 7,
@@ -3931,7 +3931,7 @@ fn a_pixel_on_the_seam_of_two_patterns_is_drawn_once() {
     // Two pixels a side put every pixel center on the corner of four of the sixteen squares
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 2,
         h: 2,
         seed: 7,

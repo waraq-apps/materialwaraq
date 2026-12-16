@@ -1,7 +1,7 @@
 use crate::commands::{CommandSpec, bad, has_graph, strp};
 use crate::selection_target::SelectionTarget;
 use crate::{Result, Session, cmd};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use serde_json::Value as Json;
 
 pub(crate) fn specs() -> Vec<CommandSpec> {

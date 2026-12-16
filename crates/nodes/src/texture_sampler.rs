@@ -1,5 +1,5 @@
-use craft_texture::{Image, Kind};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::OutputFormat;
 
 /// Resample one stored input level at destination pixel centers.
 pub fn resize_input_level(image: &Image, width: u32, height: u32, format: OutputFormat, tiling: [bool; 2]) -> Image {
@@ -43,7 +43,7 @@ fn resize_stored_levels(
     tiling: [bool; 2],
     next_size: impl Fn((u32, u32), (u32, u32)) -> (u32, u32),
 ) -> Image {
-    let size = craft_texture::clamp_size(size.0, size.1);
+    let size = waraq_texture::clamp_size(size.0, size.1);
     loop {
         let current = (image.width(), image.height());
         if current != size {
@@ -259,8 +259,8 @@ fn axis(uv: f32, size: u32, tile: bool) -> (i64, u32) {
 #[cfg(test)]
 mod tests {
     use crate::function::{EvaluationContext, EvaluationState, FunctionScope, compile};
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::{FunctionGraph, Value};
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::{FunctionGraph, Value};
     use std::collections::BTreeMap;
 
     #[test]
@@ -280,7 +280,7 @@ mod tests {
                     position: [0.5; 2],
                     size: [16.0; 2],
                     images: &images,
-                    image_formats: &[materialcraft_core::OutputFormat::F32],
+                    image_formats: &[materialwaraq_core::OutputFormat::F32],
                     tile: true,
                     variables: &vars,
                 };
@@ -293,7 +293,7 @@ mod tests {
 
     #[test]
     fn floating_texture_filter_preserves_negative_zero_when_every_active_tap_has_its_sign() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let image = Image::generate(2, 2, Kind::Color, |x, y| [-0.0, if x == 1 { 0.0 } else { -0.0 }, if y == 1 { 0.0 } else { -0.0 }, 0.0]);
         for format in [OutputFormat::F16, OutputFormat::F32] {
@@ -306,7 +306,7 @@ mod tests {
 
     #[test]
     fn filtered_coordinates_keep_fraction_bits_through_wrap_and_texel_centering() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let image = Image::gray(128, 1, |x, _| (x % 2) as f32);
         for (bits, value) in [(0xbdfff801, 0.5), (0xbdffe801, 0.49609375), (0x3b7effff, 0.00390625), (0xbb808001, 0.99609375)] {
@@ -317,7 +317,7 @@ mod tests {
 
     #[test]
     fn value_sampler_repeats_and_filters_at_full_coordinate_precision() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let colors = [[19., 67., 129., 251.], [85., 222., 17., 9.], [255., 128., 74., 66.], [3., 102., 39., 109.]];
         let bytes = Image::generate(2, 2, Kind::Color, |x, y| colors[(2 * y + x) as usize].map(|n| n / 255.0)).with_integer_sampling(true);
@@ -382,7 +382,7 @@ mod tests {
 
     #[test]
     fn pixel_sampler_uses_the_storage_precision_of_the_selected_slot() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let bits = [0x3fd0e000, 0xbfa46000, 0xc02d8000, 0x407f0000];
         let image = Image::gray(2, 2, |x, y| f32::from_bits(bits[(2 * y + x) as usize]));

@@ -1,6 +1,6 @@
 use crate::{Cache, identifier};
-use craft_texture::Image;
-use materialcraft_core::{Node, Package, Value};
+use waraq_texture::Image;
+use materialwaraq_core::{Node, Package, Value};
 use std::collections::{BTreeMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex};
@@ -104,7 +104,7 @@ pub(crate) fn graph_tree_hash_with_registry(registry: &Package, package: &Packag
     hasher.finish()
 }
 
-pub(crate) fn variable_key(node: &Node, parameters: &BTreeMap<String, Value>, variables: &dyn materialcraft_nodes::GraphVariables) -> u64 {
+pub(crate) fn variable_key(node: &Node, parameters: &BTreeMap<String, Value>, variables: &dyn materialwaraq_nodes::GraphVariables) -> u64 {
     let mut hasher = DefaultHasher::new();
     let mut names = std::collections::BTreeSet::new();
     let mut pending: Vec<&Value> = parameters.values().collect();

@@ -2,21 +2,21 @@
 use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Vec2, vec2};
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_engine::View3d;
-use materialcraft_ui_egui::view3d::Tool;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, properties, view3d};
+use materialwaraq_engine::View3d;
+use materialwaraq_ui_egui::view3d::Tool;
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState, properties, view3d};
 use serde_json::json;
 
 /// The 3D view above the Properties panel, as one small window
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness() -> Harness<'static, MaterialWaraqApp> {
+    let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     let mut harness = Harness::builder()
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .with_size(vec2(900.0, 900.0))
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 let whole = ui.available_rect_before_wrap();
                 let (view, panel) = whole.split_top_bottom_at_y(whole.top() + 420.0);
                 view3d::show(app, &mut ui.new_child(egui::UiBuilder::new().max_rect(view)));
@@ -29,10 +29,10 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
 }
 
 /// The whole window, whose default dock shows the 3D view, the 2D view and Properties together
-fn app_harness(size: Vec2) -> Harness<'static, MaterialCraftApp> {
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn app_harness(size: Vec2) -> Harness<'static, MaterialWaraqApp> {
+    let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     let mut harness = Harness::builder().with_size(size).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(6);
@@ -57,38 +57,38 @@ fn frame_key_fits_a_portrait_viewport() {
     assert!(view(&harness).distance > view(&harness).framing_distance());
 }
 
-fn view<'harness>(harness: &'harness Harness<'static, MaterialCraftApp>) -> &'harness View3d {
+fn view<'harness>(harness: &'harness Harness<'static, MaterialWaraqApp>) -> &'harness View3d {
     &harness.state().session.view3d
 }
 
-fn click(harness: &mut Harness<'static, MaterialCraftApp>, role: Role, label: &str) {
+fn click(harness: &mut Harness<'static, MaterialWaraqApp>, role: Role, label: &str) {
     harness.get_by_role_and_label(role, label).click();
     harness.run_steps(4);
 }
 
 /// Pick a part of the view in the subject `Segmented` of the Properties panel
-fn show_part(harness: &mut Harness<'static, MaterialCraftApp>, label: &str) {
+fn show_part(harness: &mut Harness<'static, MaterialWaraqApp>, label: &str) {
     click(harness, Role::RadioButton, label);
 }
 
 /// Open a menu of the view's menu bar and click through to an item: the bar's titles are menu items too
-fn choose(harness: &mut Harness<'static, MaterialCraftApp>, path: &[&str]) {
+fn choose(harness: &mut Harness<'static, MaterialWaraqApp>, path: &[&str]) {
     for label in path {
         click(harness, Role::MenuItem, label);
     }
 }
 
-fn picture(harness: &Harness<'static, MaterialCraftApp>) -> Rect {
+fn picture(harness: &Harness<'static, MaterialWaraqApp>) -> Rect {
     harness.get_by_role_and_label(Role::Canvas, "3D view").rect()
 }
 
-fn press(harness: &mut Harness<'static, MaterialCraftApp>, button: PointerButton, position: Pos2, pressed: bool) {
+fn press(harness: &mut Harness<'static, MaterialWaraqApp>, button: PointerButton, position: Pos2, pressed: bool) {
     harness.event(Event::PointerButton { pos: position, button, pressed, modifiers: Modifiers::NONE });
     harness.run_steps(2);
 }
 
 /// Press `button` at `from`, move to `to` in steps and release there, with `modifiers` held
-fn drag(harness: &mut Harness<'static, MaterialCraftApp>, button: PointerButton, modifiers: Modifiers, from: Pos2, to: Pos2) {
+fn drag(harness: &mut Harness<'static, MaterialWaraqApp>, button: PointerButton, modifiers: Modifiers, from: Pos2, to: Pos2) {
     harness.event(Event::ModifiersChanged(modifiers));
     harness.hover_at(from);
     harness.run_steps(2);

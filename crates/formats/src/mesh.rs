@@ -1,10 +1,10 @@
 //! Meshes for the 3D view: OBJ and glTF/GLB (self-contained: embedded or data-URI buffers),
-//! read with craft-mesh, placed by their node hierarchy, then normalized to fit a unit sphere at
+//! read with waraq-mesh, placed by their node hierarchy, then normalized to fit a unit sphere at
 //! the origin, with normals, tangents and (when the file has none) generated UVs.
 
-use craft_mesh::{Limits, Scene};
-use materialcraft_geom::Mesh;
-use materialcraft_geom::glam::{Vec2, Vec3};
+use waraq_mesh::{Limits, Scene};
+use materialwaraq_geom::Mesh;
+use materialwaraq_geom::glam::{Vec2, Vec3};
 
 use crate::{FormatError, Result};
 
@@ -40,9 +40,9 @@ fn bad(msg: impl Into<String>) -> FormatError {
 }
 
 /// A reader error as the message the 3D view shows; every exceeded limit reads the same.
-fn read_error(kind: &str, e: craft_mesh::Error) -> FormatError {
+fn read_error(kind: &str, e: waraq_mesh::Error) -> FormatError {
     match e {
-        craft_mesh::Error::TooLarge(_) => bad("the mesh is too large"),
+        waraq_mesh::Error::TooLarge(_) => bad("the mesh is too large"),
         e => bad(format!("{kind}: {e}")),
     }
 }
@@ -74,21 +74,21 @@ pub fn obj_text(mesh: &Mesh) -> Result<String> {
         .0
         .iter()
         .flatten()
-        .map(|&index| craft_mesh::Corner {
+        .map(|&index| waraq_mesh::Corner {
             position: index,
-            uv: if textured { index } else { craft_mesh::NONE },
-            normal: if shaded { index } else { craft_mesh::NONE },
+            uv: if textured { index } else { waraq_mesh::NONE },
+            normal: if shaded { index } else { waraq_mesh::NONE },
         })
         .collect();
-    let shared = craft_mesh::Mesh {
+    let shared = waraq_mesh::Mesh {
         positions: mesh.positions.iter().map(|p| [f64::from(p.x), f64::from(p.y), f64::from(p.z)]).collect(),
         normals: if shaded { mesh.normals.iter().map(|n| [f64::from(n.x), f64::from(n.y), f64::from(n.z)]).collect() } else { Vec::new() },
         uv_sets: if textured { vec![mesh.uvs.iter().map(|u| [u.x, u.y]).collect()] } else { Vec::new() },
-        parts: vec![craft_mesh::Part { corners, ..craft_mesh::Part::default() }],
-        ..craft_mesh::Mesh::default()
+        parts: vec![waraq_mesh::Part { corners, ..waraq_mesh::Part::default() }],
+        ..waraq_mesh::Mesh::default()
     };
-    let scene = craft_mesh::Scene::from_meshes(vec![shared], Vec::new());
-    craft_mesh::obj::write(&scene, None, &limits()).map_err(|e| read_error("OBJ", e))
+    let scene = waraq_mesh::Scene::from_meshes(vec![shared], Vec::new());
+    waraq_mesh::obj::write(&scene, None, &limits()).map_err(|e| read_error("OBJ", e))
 }
 
 /// Parse a mesh file by extension.
@@ -100,8 +100,8 @@ pub fn load_mesh(name: &str, bytes: &[u8]) -> Result<Mesh> {
 
     // The view has no source folder for external file references
     let scene = match extension.as_str() {
-        "obj" => craft_mesh::obj::read(bytes, &limits, &mut craft_mesh::no_external).map_err(|e| read_error("OBJ", e))?,
-        "glb" | "gltf" => craft_mesh::gltf::read(bytes, &limits, &mut craft_mesh::no_external).map_err(|e| read_error("glTF", e))?,
+        "obj" => waraq_mesh::obj::read(bytes, &limits, &mut waraq_mesh::no_external).map_err(|e| read_error("OBJ", e))?,
+        "glb" | "gltf" => waraq_mesh::gltf::read(bytes, &limits, &mut waraq_mesh::no_external).map_err(|e| read_error("glTF", e))?,
         other => return Err(bad(format!("unsupported mesh format `{other}` (OBJ, glTF or GLB)"))),
     };
     let mut mesh = scene_mesh(&scene, &limits)?;
@@ -174,9 +174,9 @@ fn scene_mesh(scene: &Scene, limits: &Limits) -> Result<Mesh> {
         let vertex_count = unified.positions.len();
         check_vertex_bound(world_positions.len(), vertex_count)?;
         let Ok(base) = u32::try_from(world_positions.len()) else { return Err(bad("the mesh is too large")) };
-        world_positions.extend(unified.positions.iter().map(|p| craft_mesh::transform_point(&world, *p)));
+        world_positions.extend(unified.positions.iter().map(|p| waraq_mesh::transform_point(&world, *p)));
         if unified.normals.len() == vertex_count {
-            normals.extend(unified.normals.iter().map(|q| to_vec3(craft_mesh::transform_normal(&world, *q))));
+            normals.extend(unified.normals.iter().map(|q| to_vec3(waraq_mesh::transform_normal(&world, *q))));
         } else {
             all_normals = false;
         }
@@ -185,7 +185,7 @@ fn scene_mesh(scene: &Scene, limits: &Limits) -> Result<Mesh> {
         } else {
             all_uvs = false;
         }
-        let mirror = craft_mesh::is_mirror(&world);
+        let mirror = waraq_mesh::is_mirror(&world);
         for tri in unified.parts.iter().flatten() {
             if indices.len() / 3 >= MAX_TRIANGLES {
                 return Err(bad("the mesh is too large"));
@@ -261,7 +261,7 @@ mod tests {
 
     #[test]
     fn a_mesh_written_as_obj_loads_back_as_it_was() {
-        let mesh = materialcraft_geom::primitives::torus(1.0, 0.35, 12, 6);
+        let mesh = materialwaraq_geom::primitives::torus(1.0, 0.35, 12, 6);
 
         let loaded = load_mesh("torus.obj", obj_text(&mesh).unwrap().as_bytes()).unwrap();
 
@@ -336,10 +336,10 @@ mod tests {
         // Reuse the valid position accessor as this generated fixture's displacement offsets.
         with_target["meshes"][0]["primitives"][0]["targets"] = serde_json::json!([{ "POSITION": 0 }]);
         let bytes = serde_json::to_vec(&with_target).unwrap();
-        let default_scene = craft_mesh::gltf::read(&bytes, &limits(), &mut craft_mesh::no_external).unwrap();
+        let default_scene = waraq_mesh::gltf::read(&bytes, &limits(), &mut waraq_mesh::no_external).unwrap();
         assert_eq!(default_scene.meshes[0].morph_targets.len(), 1, "the fixture contains a readable target");
         let preview_limits = preview_limits();
-        let preview_scene = craft_mesh::gltf::read(&bytes, &preview_limits, &mut craft_mesh::no_external).unwrap();
+        let preview_scene = waraq_mesh::gltf::read(&bytes, &preview_limits, &mut waraq_mesh::no_external).unwrap();
         assert!(preview_scene.meshes[0].morph_targets.is_empty());
         let normal = load_mesh("base.gltf", &base).unwrap();
         let morphed = load_mesh("target.gltf", &bytes).unwrap();
@@ -580,7 +580,7 @@ mod tests {
     #[test]
     fn glb_container_loads() {
         let json = String::from_utf8(gltf_json(QUAD, None, &[0, 1, 2, 0, 2, 3])).unwrap();
-        let glb = craft_mesh::gltf::glb_container(json.as_bytes(), &[]).unwrap();
+        let glb = waraq_mesh::gltf::glb_container(json.as_bytes(), &[]).unwrap();
 
         assert_eq!(load_mesh("quad.GLB", &glb).unwrap().triangle_count(), 2);
     }
@@ -600,11 +600,11 @@ mod tests {
 
     #[test]
     fn reader_errors_read_as_the_views_messages() {
-        let e = read_error("OBJ", craft_mesh::Error::TooLarge("vertices".into()));
+        let e = read_error("OBJ", waraq_mesh::Error::TooLarge("vertices".into()));
 
         assert!(matches!(&e, FormatError::BadPackage(msg) if msg == "the mesh is too large"), "{e:?}");
 
-        let e = read_error("OBJ", craft_mesh::Error::Malformed("bad face".into()));
+        let e = read_error("OBJ", waraq_mesh::Error::Malformed("bad face".into()));
 
         assert!(e.to_string().contains("OBJ: bad face"), "{e}");
     }

@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::{Image, Kind};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::OutputFormat;
 
 pub(super) fn definition() -> NodeDefinition {
     node("transformation", "Transformation 2D", ATOMIC)
@@ -70,7 +70,7 @@ fn resize_intermediate_levels(
     tiling: [bool; 2],
 ) -> (Image, OutputFormat) {
     let source = [input.width(), input.height()];
-    let mut next = target.map(|n| n.clamp(1, craft_texture::MAX_SIDE));
+    let mut next = target.map(|n| n.clamp(1, waraq_texture::MAX_SIDE));
     let mut levels = Vec::new();
     // Work back from the output so axes with unequal ratios reach their final step together.
     // For example, 16×16 to 64×32 passes through 32×16.
@@ -130,7 +130,7 @@ fn reduce_mip(mut input: Image, levels: u32, mut source_format: OutputFormat, fo
 mod tests {
     use super::*;
     use crate::resolve_params;
-    use materialcraft_core::Value;
+    use materialwaraq_core::Value;
     use std::collections::BTreeMap;
 
     #[test]

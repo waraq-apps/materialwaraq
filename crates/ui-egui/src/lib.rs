@@ -24,7 +24,7 @@ pub mod export;
 pub mod function;
 pub mod graph;
 mod graph_drag_payload;
-use materialcraft_engine::graph_pixels;
+use materialwaraq_engine::graph_pixels;
 mod help_links;
 mod history;
 mod home_screen;
@@ -59,7 +59,7 @@ pub mod windows;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod autosave_versions;
-mod material_craft_app;
+mod material_waraq_app;
 mod native_dialogs;
 pub mod pattern;
 mod plugin_manager;
@@ -75,15 +75,15 @@ mod view_lettering; // P3(views-w9): vw.A2
 /// This app as the updater knows it: its release repository, and the icon and accent color the
 /// update prompt shows
 #[cfg(not(target_arch = "wasm32"))]
-pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png")),
+pub const UPDATE_APP: waraq_update::app::App = waraq_update::app::App {
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.materialwaraq.png")),
     accent: Some([0x17, 0x8a, 0x9c]),
-    ..craft_update::app::App::new("materialcraft", "MaterialWaraq", "Procedural material design", "waraq-apps/materialwaraq")
+    ..waraq_update::app::App::new("materialwaraq", "MaterialWaraq", "Procedural material design", "waraq-apps/materialwaraq")
 };
 
-pub use material_craft_app::MaterialCraftApp;
-pub use material_craft_app::StartOptions;
-pub use materialcraft_engine::eval::now_ms;
+pub use material_waraq_app::MaterialWaraqApp;
+pub use material_waraq_app::StartOptions;
+pub use materialwaraq_engine::eval::now_ms;
 pub use state::UiState;
 #[cfg(not(target_arch = "wasm32"))]
 pub use user_directory::user_dir;

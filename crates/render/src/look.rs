@@ -1,5 +1,5 @@
-use materialcraft_geom::glam::Vec3;
-use materialcraft_geom::view::{HeightTechnique, MaterialParameter, MaterialValue, MeshInfo, ParameterKind, Shader, View3d};
+use materialwaraq_geom::glam::Vec3;
+use materialwaraq_geom::view::{HeightTechnique, MaterialParameter, MaterialValue, MeshInfo, ParameterKind, Shader, View3d};
 
 /// The material model's values for one frame: what the shader uses wherever the material has no
 /// image for a channel, and which channels are switched on

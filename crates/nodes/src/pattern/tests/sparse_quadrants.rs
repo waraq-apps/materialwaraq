@@ -1,5 +1,5 @@
 use super::*;
-use materialcraft_core::OutputFormat;
+use materialwaraq_core::OutputFormat;
 
 fn at_center(weight: f32, center: [f32; 2]) -> BTreeMap<String, Value> {
     let mut frame = FunctionGraph::default();

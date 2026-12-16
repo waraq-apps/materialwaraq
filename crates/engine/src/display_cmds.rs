@@ -96,7 +96,7 @@ fn encode_render(command: &str, format: RenderFormat, width: u32, height: u32, p
             Ok(tga)
         }
         RenderFormat::OpenExr => {
-            let linear = |channel: u8| materialcraft_core::srgb_to_linear(f32::from(channel) / 255.0);
+            let linear = |channel: u8| materialwaraq_core::srgb_to_linear(f32::from(channel) / 255.0);
             let mut floats = Vec::with_capacity(pixels.len() * 4);
             for &[red, green, blue, alpha] in pixels.as_chunks::<4>().0 {
                 for value in [linear(red), linear(green), linear(blue), f32::from(alpha) / 255.0] {
@@ -122,7 +122,7 @@ fn save_render(session: &mut Session, parameters: &J) -> Result<J> {
     DisplaySnapshot::valid_rgba(COMMAND, width, height, &pixels)?;
 
     let bytes = encode_render(COMMAND, format, width, height, &pixels)?;
-    materialcraft_formats::write_atomic(&path, &bytes)?;
+    materialwaraq_formats::write_atomic(&path, &bytes)?;
     Ok(json!({"path": path.display().to_string(), "width": width, "height": height, "format": format.name()}))
 }
 
@@ -141,8 +141,8 @@ fn export_geometry(session: &mut Session, parameters: &J) -> Result<J> {
         .ok_or_else(|| bad(COMMAND, "`path` is required"))?;
     DisplaySnapshot::valid_geometry(COMMAND, &mesh)?;
 
-    let text = materialcraft_formats::mesh::obj_text(&mesh)?;
-    materialcraft_formats::write_atomic(&path, text.as_bytes())?;
+    let text = materialwaraq_formats::mesh::obj_text(&mesh)?;
+    materialwaraq_formats::write_atomic(&path, text.as_bytes())?;
     Ok(json!({"path": path.display().to_string(), "triangles": mesh.triangle_count()}))
 }
 

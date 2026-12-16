@@ -1,13 +1,13 @@
 mod font_resource;
 
 use crate::{cache_key::graph_tree_hash, graph_instance::instances_reach};
-use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::{NodeId, Package, Value};
+use waraq_texture::{Image, Kind, Limits};
+use materialwaraq_core::{NodeId, Package, Value};
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
 
 use super::*;
-use materialcraft_core::Graph;
+use materialwaraq_core::Graph;
 
 fn no_res(_: &str) -> Option<Image> {
     None
@@ -51,7 +51,7 @@ fn cooks_and_caches() {
 
 #[test]
 fn fixed_filters_preserve_each_tiling_axis_when_resizing_an_input() {
-    use materialcraft_core::{OutputFormat, ParameterInheritance, SizeMode};
+    use materialwaraq_core::{OutputFormat, ParameterInheritance, SizeMode};
 
     for (filter, port) in [("levels", "input"), ("blend", "foreground"), ("warp", "input")] {
         let mut graph = Graph::new("Tiling");
@@ -83,7 +83,7 @@ fn fixed_filters_preserve_each_tiling_axis_when_resizing_an_input() {
 
 #[test]
 fn subtexel_size_exponents_survive_allocation_and_cache_reuse() {
-    use materialcraft_core::{FunctionGraph, OutputFormat, SizeMode};
+    use materialwaraq_core::{FunctionGraph, OutputFormat, SizeMode};
 
     let mut function = FunctionGraph::default();
     let size = function.add("get_float2", &[], Some(Value::Text("$size".into())));
@@ -117,7 +117,7 @@ fn subtexel_size_exponents_survive_allocation_and_cache_reuse() {
 
 #[test]
 fn value_processor_stores_integer_lanes_at_single_precision() {
-    use materialcraft_core::{FunctionGraph, ValueType};
+    use materialwaraq_core::{FunctionGraph, ValueType};
     let cache = Mutex::new(Cache::default());
     let mut graph = Graph::new("Integer output");
     let processor = graph.add_node("value_processor", [0.0; 2]);
@@ -213,7 +213,7 @@ fn selected_outputs_decode_only_reachable_input_previews() {
         let buffers = Mutex::new(Vec::new());
         let peak_planes = std::sync::atomic::AtomicUsize::new(0);
         let read_preview = |name: &str| {
-            let value = match craft_texture::split_resource_key(name).0 {
+            let value = match waraq_texture::split_resource_key(name).0 {
                 "height" => 0.25,
                 "roughness" => 0.5,
                 "normal" => 0.75,
@@ -249,7 +249,7 @@ fn selected_outputs_decode_only_reachable_input_previews() {
 
 #[test]
 fn processor_tiling_variable_tracks_both_axes_and_invalidates_cached_values() {
-    let mut function = materialcraft_core::FunctionGraph::default();
+    let mut function = materialwaraq_core::FunctionGraph::default();
     function.output = Some(function.add("get_integer1", &[], Some(Value::Text("$tiling".into()))));
     let mut graph = Graph::new("Tiling");
     let processor = graph.add_node("value_processor", [0.0; 2]);
@@ -260,7 +260,7 @@ fn processor_tiling_variable_tracks_both_axes_and_invalidates_cached_values() {
 
     for (tiling, expected) in [([false, false], 0), ([true, false], 1), ([false, true], 2), ([true, true], 3)] {
         package.graphs[0].node_mut(processor).unwrap().base.tiling = tiling;
-        package.graphs[0].node_mut(processor).unwrap().base.tiling_mode = materialcraft_core::ParameterInheritance::Absolute;
+        package.graphs[0].node_mut(processor).unwrap().base.tiling_mode = materialwaraq_core::ParameterInheritance::Absolute;
         let result = cook(&package, 0, &Options::new(&no_res), &cache);
 
         assert_eq!(result.nodes[&processor].error, None);
@@ -274,7 +274,7 @@ fn processor_tiling_variable_tracks_both_axes_and_invalidates_cached_values() {
 
 #[test]
 fn base_parameter_assignments_reach_pixel_functions_without_leaking_to_other_nodes() {
-    use materialcraft_core::{BaseParameter, FunctionGraph};
+    use materialwaraq_core::{BaseParameter, FunctionGraph};
 
     let mut initialization = FunctionGraph::default();
     let value = initialization.add_constant(Value::Float(0.375));
@@ -286,7 +286,7 @@ fn base_parameter_assignments_reach_pixel_functions_without_leaking_to_other_nod
 
     let mut graph = Graph::new("Parameter scope");
     graph.size = [4; 2];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = materialwaraq_core::OutputFormat::F32;
     let initialized = graph.add_node("pixel_processor", [0.0; 2]);
     let isolated = graph.add_node("pixel_processor", [100.0; 2]);
     for id in [initialized, isolated] {
@@ -342,7 +342,7 @@ fn preview_cap_and_unknown_nodes() {
 
 #[test]
 fn typed_instance_ports_preserve_explicit_arguments_and_wire_fallbacks() {
-    use materialcraft_core::{FunctionGraph, ValueType};
+    use materialwaraq_core::{FunctionGraph, ValueType};
 
     let (mut parent, instance) = instancing("Caller", "Echo");
     let wire = parent.add_node("input_value", [0.0; 2]);
@@ -381,7 +381,7 @@ fn typed_instance_ports_preserve_explicit_arguments_and_wire_fallbacks() {
 
 #[test]
 fn cached_instances_distinguish_fixed_and_bound_integer_arguments() {
-    use materialcraft_core::{ExposedParameter, FunctionGraph, ValueType};
+    use materialwaraq_core::{ExposedParameter, FunctionGraph, ValueType};
     let (parent, instance) = instancing("Parent", "Selector");
     let mut child = Graph::new("Selector");
     child.exposed.push(ExposedParameter {
@@ -437,7 +437,7 @@ fn instanced_vector_angles_preserve_fixed_and_parent_bound_precision() {
 }
 
 fn assert_instance_angle_precision(argument: Value) {
-    use materialcraft_core::{ExposedParameter, FunctionGraph, GraphInstance, GraphPort, OutputFormat, ValueType};
+    use materialwaraq_core::{ExposedParameter, FunctionGraph, GraphInstance, GraphPort, OutputFormat, ValueType};
     let (parent, instance) = instancing("Parent", "Angle");
     let mut child = Graph::new("Angle");
     child.exposed.push(ExposedParameter {
@@ -570,7 +570,7 @@ fn an_instanced_graph_uses_its_declared_absolute_output_size() {
 
 #[test]
 fn instance_outputs_keep_each_sources_dimensions_and_precision() {
-    use materialcraft_core::{OutputFormat, SizeMode};
+    use materialwaraq_core::{OutputFormat, SizeMode};
     let (mut parent, instance) = instancing("Parent", "TwoOutputs");
     let mut source = Graph::new("TwoOutputs");
     let mut consumers = Vec::new();
@@ -677,7 +677,7 @@ fn mutual_instances_are_an_error() {
 
 #[test]
 fn same_size_resources_key_differently() {
-    use materialcraft_core::{Resource, ResourceBytes};
+    use materialwaraq_core::{Resource, ResourceBytes};
     use std::sync::atomic::AtomicU8;
     let mut g = Graph::new("g");
     g.size = [4, 4];
@@ -704,7 +704,7 @@ fn same_size_resources_key_differently() {
 
 #[test]
 fn box_blur_uses_the_resolved_pixel_size_on_each_axis() {
-    use materialcraft_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance};
+    use materialwaraq_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance};
 
     let mut graph = Graph::new("Blur footprint");
     graph.size = [5, 5];
@@ -733,7 +733,7 @@ fn box_blur_uses_the_resolved_pixel_size_on_each_axis() {
 
 #[test]
 fn box_blur_multiplies_signed_pixel_sizes_before_limiting_its_radius() {
-    use materialcraft_core::{BaseParameter, OutputFormat, ParameterInheritance};
+    use materialwaraq_core::{BaseParameter, OutputFormat, ParameterInheritance};
 
     let mut graph = Graph::new("Inherited footprint");
     graph.size = [5, 5];
@@ -760,7 +760,7 @@ fn box_blur_multiplies_signed_pixel_sizes_before_limiting_its_radius() {
 
 #[test]
 fn emboss_uses_the_resolved_pixel_size_on_each_axis() {
-    use materialcraft_core::{OutputFormat, ParameterInheritance};
+    use materialwaraq_core::{OutputFormat, ParameterInheritance};
 
     let mut graph = Graph::new("Relief");
     graph.size = [5, 5];
@@ -795,7 +795,7 @@ fn emboss_uses_the_resolved_pixel_size_on_each_axis() {
 fn bitmap_growth_maps_the_origin_and_half_texel_offset_separately() {
     let mut graph = Graph::new("Column");
     graph.size = [0, 6];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = materialwaraq_core::OutputFormat::F32;
     let input = graph.add_node("input_grayscale", [0.0; 2]);
     let mut package = Package::new("Column");
     package.graphs.push(graph);
@@ -815,7 +815,7 @@ fn bitmap_growth_maps_the_origin_and_half_texel_offset_separately() {
 #[test]
 fn filters_sample_bound_integer_bitmaps_at_the_source_depth() {
     use OutputFormat::{F16, F32, U8, U16};
-    use materialcraft_core::{OutputFormat, ParameterInheritance};
+    use materialwaraq_core::{OutputFormat, ParameterInheritance};
 
     let mut graph = Graph::new("Source precision");
     graph.size = [5, 5];
@@ -858,7 +858,7 @@ fn filters_sample_bound_integer_bitmaps_at_the_source_depth() {
 
 #[test]
 fn bitmap_half_storage_uses_the_original_integer_channel_depth() {
-    use materialcraft_core::OutputFormat::{F16, U8, U16};
+    use materialwaraq_core::OutputFormat::{F16, U8, U16};
 
     let mut graph = Graph::new("Byte and word");
     graph.size = [5, 5];
@@ -881,7 +881,7 @@ fn bitmap_half_storage_uses_the_original_integer_channel_depth() {
 }
 
 fn bitmap_impulse_graph() -> (Graph, NodeId, NodeId) {
-    use materialcraft_core::{OutputFormat, ParameterInheritance, PatternGraph, PatternNodeKind};
+    use materialwaraq_core::{OutputFormat, ParameterInheritance, PatternGraph, PatternNodeKind};
 
     let mut graph = Graph::new("Bitmap mip levels");
     graph.size = [4, 6];
@@ -922,7 +922,7 @@ fn pattern_mips_of_a_resized_bitmap_preserve_the_measured_impulse() {
 
 #[test]
 fn switch_color_storage_depends_on_whether_opacity_reads_a_graph_parameter() {
-    use materialcraft_core::{FunctionGraph, OutputFormat, ValueType};
+    use materialwaraq_core::{FunctionGraph, OutputFormat, ValueType};
 
     let mut graph = Graph::new("Endpoint opacity");
     graph.size = [2; 2];
@@ -973,7 +973,7 @@ fn switch_color_storage_depends_on_whether_opacity_reads_a_graph_parameter() {
 
 #[test]
 fn blend_preserves_the_selected_texture_levels_at_matching_precision() {
-    use materialcraft_core::{FunctionGraph, OutputFormat, ParameterInheritance, ValueType};
+    use materialwaraq_core::{FunctionGraph, OutputFormat, ParameterInheritance, ValueType};
 
     let (mut graph, input, stamp) = bitmap_impulse_graph();
     let blend = graph.add_node("blend", [0.0; 2]);
@@ -1013,7 +1013,7 @@ fn blend_preserves_the_selected_texture_levels_at_matching_precision() {
 fn bound_float_bitmap_reduces_close_texels_at_the_measured_filter_precision() {
     let mut graph = Graph::new("Row reduction");
     graph.size = [4, 0];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = materialwaraq_core::OutputFormat::F32;
     let input = graph.add_node("input_grayscale", [0.0; 2]);
     let mut package = Package::new("Row reduction");
     package.graphs.push(graph);
@@ -1030,7 +1030,7 @@ fn bound_float_bitmap_reduces_close_texels_at_the_measured_filter_precision() {
 fn bound_float_bitmap_diffuses_half_rounding_after_resizing() {
     let mut graph = Graph::new("Half input");
     graph.size = [5, 5];
-    graph.format = materialcraft_core::OutputFormat::F16;
+    graph.format = materialwaraq_core::OutputFormat::F16;
     let input = graph.add_node("input_color", [0.0; 2]);
     let mut package = Package::new("Half input");
     package.graphs.push(graph);
@@ -1045,7 +1045,7 @@ fn bound_float_bitmap_diffuses_half_rounding_after_resizing() {
 
 #[test]
 fn bitmap_node_filters_odd_rasters_at_their_original_channel_depth() {
-    use materialcraft_core::{OutputFormat, Resource, ResourceBytes};
+    use materialwaraq_core::{OutputFormat, Resource, ResourceBytes};
 
     let mut graph = Graph::new("Odd bitmap");
     graph.size = [5, 5];
@@ -1080,7 +1080,7 @@ fn bitmap_node_filters_odd_rasters_at_their_original_channel_depth() {
 
 #[test]
 fn odd_color_bitmap_resources_keep_their_channel_depth_during_filtering() {
-    use materialcraft_core::{OutputFormat, Resource, ResourceBytes};
+    use materialwaraq_core::{OutputFormat, Resource, ResourceBytes};
 
     let mut graph = Graph::new("Odd color bitmap");
     graph.size = [4, 4];
@@ -1107,7 +1107,7 @@ fn odd_color_bitmap_resources_keep_their_channel_depth_during_filtering() {
                 .map(|(a, b, c, d)| ((a * x + b * y + c * x * y + d) % levels) as f32 / (levels - 1) as f32)
         })
         .with_integer_sampling(true);
-        let resource = |key: &str| (craft_texture::split_resource_key(key) == ("field", true)).then(|| field.clone());
+        let resource = |key: &str| (waraq_texture::split_resource_key(key) == ("field", true)).then(|| field.clone());
         let result = cook(&package, 0, &Options::new(&resource), &Mutex::new(Cache::default()));
         let image = result.image(bitmap, 0).unwrap();
         assert_eq!([(0, 0), (6, 11)].map(|(x, y)| image.get(x, y, false).map(|v| (v * 65535.0).round() as u16)), expected);
@@ -1118,7 +1118,7 @@ fn odd_color_bitmap_resources_keep_their_channel_depth_during_filtering() {
 fn bound_float_image_filters_an_odd_impulse_on_each_axis() {
     let mut graph = Graph::new("Impulse");
     graph.size = [4, 4];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = materialwaraq_core::OutputFormat::F32;
     let input = graph.add_node("input_grayscale", [0.0; 2]);
     let mut package = Package::new("Float input");
     package.graphs.push(graph);
@@ -1134,7 +1134,7 @@ fn bound_float_image_filters_an_odd_impulse_on_each_axis() {
 fn bound_float_image_with_an_odd_height_retains_its_stored_word_levels() {
     let mut graph = Graph::new("Odd height");
     graph.size = [5, 5];
-    graph.format = materialcraft_core::OutputFormat::U16;
+    graph.format = materialwaraq_core::OutputFormat::U16;
     let input = graph.add_node("input_color", [0.0; 2]);
     let mut package = Package::new("Word input");
     package.graphs.push(graph);
@@ -1152,7 +1152,7 @@ fn bound_float_image_with_an_odd_height_retains_its_stored_word_levels() {
 fn bound_image_resizing_filters_normalized_levels_before_float_storage() {
     let mut graph = Graph::new("levels");
     graph.size = [4, 4];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = materialwaraq_core::OutputFormat::F32;
     let input = graph.add_node("input_color", [0.0; 2]);
     let mut package = Package::new("levels");
     package.graphs.push(graph);
@@ -1171,7 +1171,7 @@ fn bound_image_resizing_filters_normalized_levels_before_float_storage() {
 fn bound_image_resizing_filters_rgb_before_grayscale_conversion() {
     let mut graph = Graph::new("Grayscale input");
     graph.size = [4, 4];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = materialwaraq_core::OutputFormat::F32;
     let input = graph.add_node("input_grayscale", [0.0; 2]);
     let mut package = Package::new("Channel order");
     package.graphs.push(graph);
@@ -1185,8 +1185,8 @@ fn bound_image_resizing_filters_rgb_before_grayscale_conversion() {
     assert_eq!(image.get(2, 0, false)[0], level * (1.0 / 3.0));
 }
 
-fn unchanged_size_after_read(getter: &str, variable: &str) -> materialcraft_core::FunctionGraph {
-    let mut graph = materialcraft_core::FunctionGraph::default();
+fn unchanged_size_after_read(getter: &str, variable: &str) -> materialwaraq_core::FunctionGraph {
+    let mut graph = materialwaraq_core::FunctionGraph::default();
     let read = graph.add(getter, &[], Some(Value::Text(variable.into())));
     let zero = graph.add_constant(Value::Int2([0, 0]));
     graph.output = Some(graph.add("sequence", &[read, zero], None));
@@ -1195,7 +1195,7 @@ fn unchanged_size_after_read(getter: &str, variable: &str) -> materialcraft_core
 
 #[test]
 fn filters_store_normalized_inputs_at_their_working_precision_when_one_size_is_parameter_controlled() {
-    use materialcraft_core::{BaseParameter, OutputFormat, SizeMode};
+    use materialwaraq_core::{BaseParameter, OutputFormat, SizeMode};
 
     let mut graph = Graph::new("Filter sizing");
     graph.size = [4, 4];
@@ -1280,7 +1280,7 @@ fn filters_store_normalized_inputs_at_their_working_precision_when_one_size_is_p
 
 #[test]
 fn half_blends_store_integer_inputs_on_different_size_paths() {
-    use materialcraft_core::{BaseParameter, OutputFormat, SizeMode};
+    use materialwaraq_core::{BaseParameter, OutputFormat, SizeMode};
 
     let mut graph = Graph::new("Blend sizing");
     graph.size = [1, 0];
@@ -1334,7 +1334,7 @@ fn half_blends_store_integer_inputs_on_different_size_paths() {
 
 #[test]
 fn half_pattern_backgrounds_store_integer_inputs_on_different_size_paths() {
-    use materialcraft_core::{BaseParameter, FunctionGraph, OutputFormat, PatternGraph, PatternNodeKind, SizeMode};
+    use materialwaraq_core::{BaseParameter, FunctionGraph, OutputFormat, PatternGraph, PatternNodeKind, SizeMode};
 
     let mut graph = Graph::new("Pattern background sizing");
     graph.size = [4, 4];
@@ -1375,7 +1375,7 @@ fn half_pattern_backgrounds_store_integer_inputs_on_different_size_paths() {
 
 #[test]
 fn untiled_pattern_backgrounds_sample_directly_on_the_same_size_path() {
-    use materialcraft_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance, PatternGraph, PatternNodeKind, SizeMode};
+    use materialwaraq_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance, PatternGraph, PatternNodeKind, SizeMode};
 
     let mut graph = Graph::new("Resized pattern background");
     graph.size = [4, 5];
@@ -1460,7 +1460,7 @@ fn untiled_pattern_backgrounds_sample_directly_on_the_same_size_path() {
 
 #[test]
 fn connected_input_sizes_share_the_last_two_dimensional_filter_pass() {
-    use materialcraft_core::{OutputFormat, SizeMode};
+    use materialwaraq_core::{OutputFormat, SizeMode};
     let (mut parent, instance) = instancing("Parent", "Resize");
     let source = parent.add_node("input_color", [0.0; 2]);
     let source_base = &mut parent.node_mut(source).unwrap().base;
@@ -1502,7 +1502,7 @@ fn connected_input_sizes_share_the_last_two_dimensional_filter_pass() {
 
 #[test]
 fn an_image_bridge_resolves_its_size_against_its_own_wire() {
-    use materialcraft_core::SizeMode;
+    use materialwaraq_core::SizeMode;
 
     let (mut parent, connected) = instancing("Parent", "Bridge");
     let unconnected = parent.add_node("graph_instance", [0.0, 80.0]);
@@ -1547,7 +1547,7 @@ fn an_image_bridge_resolves_its_size_against_its_own_wire() {
 
 #[test]
 fn bound_image_resizing_reads_the_upstream_float_format_inside_instances() {
-    use materialcraft_core::{OutputFormat, SizeMode};
+    use materialwaraq_core::{OutputFormat, SizeMode};
     let (mut parent, instance) = instancing("Parent", "Resized");
     let source = parent.add_node("input_grayscale", [0.0; 2]);
     let base = &mut parent.node_mut(source).unwrap().base;
@@ -1578,7 +1578,7 @@ fn bound_image_resizing_reads_the_upstream_float_format_inside_instances() {
 
 #[test]
 fn wired_input_sampling_keeps_the_source_texture_and_stores_the_direct_output() {
-    use materialcraft_core::{FunctionGraph, OutputFormat, ParameterInheritance, SizeMode};
+    use materialwaraq_core::{FunctionGraph, OutputFormat, ParameterInheritance, SizeMode};
     let (mut parent, instance) = instancing("Parent", "TwoReads");
     let source = parent.add_node("input_grayscale", [0.0; 2]);
     let base = &mut parent.node_mut(source).unwrap().base;
@@ -1623,7 +1623,7 @@ fn wired_input_sampling_keeps_the_source_texture_and_stores_the_direct_output() 
 
 #[test]
 fn wired_value_and_pattern_functions_read_the_callers_texture() {
-    use materialcraft_core::{FunctionGraph, OutputFormat, PatternGraph, PatternNodeKind};
+    use materialwaraq_core::{FunctionGraph, OutputFormat, PatternGraph, PatternNodeKind};
     let (mut parent, instance) = instancing("Parent", "Sample");
     parent.size = [5; 2];
     let source = parent.add_node("input_color", [0.0; 2]);
@@ -1672,7 +1672,7 @@ fn wired_value_and_pattern_functions_read_the_callers_texture() {
 
 #[test]
 fn value_processor_reads_the_upstream_channel_format_after_a_cache_hit() {
-    use materialcraft_core::{FunctionGraph, OutputFormat};
+    use materialwaraq_core::{FunctionGraph, OutputFormat};
 
     let mut function = FunctionGraph::default();
     let uv = function.add_constant(Value::Float2([0.5, 0.5]));
@@ -1728,7 +1728,7 @@ fn input_nodes_read_bound_preview_images() {
 
 #[test]
 fn input_change_recooks_only_readers() {
-    use materialcraft_core::{FunctionGraph, FunctionNode};
+    use materialwaraq_core::{FunctionGraph, FunctionNode};
     let (mut p, noise, blur, out) = sample();
     let reader = p.graphs[0].add_node("pixel_processor", [0.0, 100.0]);
     let get_a = FunctionNode {
@@ -1878,14 +1878,14 @@ fn changed_unsampled_input_recooks() {
 fn linear_input_images_and_bitmap_nodes_request_data_reads() {
     // The decoder returns 0.5 for a linear request and 0.2 for an sRGB one
     let res = |k: &str| {
-        let (name, linear) = craft_texture::split_resource_key(k);
+        let (name, linear) = waraq_texture::split_resource_key(k);
         (name == "m").then(|| Image::filled(4, 4, Kind::Color, [if linear { 0.5 } else { 0.2 }; 4]))
     };
 
     let mut p = Package::new("p");
     let mut g = Graph::new("g");
     g.size = [4, 4];
-    g.format = materialcraft_core::OutputFormat::F32;
+    g.format = materialwaraq_core::OutputFormat::F32;
     let i = g.add_node("input_color", [0.0, 0.0]);
     g.node_mut(i).unwrap().params.insert("identifier".into(), Value::Text("n".into()));
     let b = g.add_node("bitmap", [0.0, 100.0]);
@@ -1911,7 +1911,7 @@ fn linear_input_images_and_bitmap_nodes_request_data_reads() {
 
 #[test]
 fn bound_input_image_resource_change_recooks_instance() {
-    use materialcraft_core::{Resource, ResourceBytes};
+    use materialwaraq_core::{Resource, ResourceBytes};
     use std::sync::atomic::AtomicU8;
     let mut sub = Graph::new("sub");
     sub.size = [4, 4];
@@ -1948,7 +1948,7 @@ fn bound_input_image_resource_change_recooks_instance() {
 
 #[test]
 fn bound_input_image_linear_flag_change_recooks_instance() {
-    use materialcraft_core::{Resource, ResourceBytes};
+    use materialwaraq_core::{Resource, ResourceBytes};
     let mut sub = Graph::new("sub");
     sub.size = [4, 4];
     let i = sub.add_node("input_grayscale", [0.0, 0.0]);
@@ -1961,7 +1961,7 @@ fn bound_input_image_linear_flag_change_recooks_instance() {
     p.graphs = vec![top, sub];
     p.resources.push(Resource::new("curv", "curv.bin", ResourceBytes::new(vec![1; 100])));
     let res = |k: &str| {
-        let (name, linear) = craft_texture::split_resource_key(k);
+        let (name, linear) = waraq_texture::split_resource_key(k);
         (name == "curv").then(|| Image::filled(4, 4, Kind::Gray, [if linear { 0.5 } else { 0.2 }; 4]))
     };
     let cache = Mutex::new(Cache::default());
@@ -1995,7 +1995,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
     graph.size = [4, 4];
     for _ in 0..12 {
         let owner = graph.add_node("value_processor", [0.0; 2]);
-        let mut function = materialcraft_core::FunctionGraph::constant(Value::Float(0.25));
+        let mut function = materialwaraq_core::FunctionGraph::constant(Value::Float(0.25));
         let constant = function.output.unwrap();
         for _ in 0..32 {
             function.output = Some(function.add("add", &[function.output.unwrap(), constant], None));
@@ -2003,7 +2003,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
         graph.node_mut(owner).unwrap().params.insert("function".into(), Value::Function(Box::new(function)));
     }
     let scalar = graph.add_node("uniform", [0.0; 2]);
-    graph.node_mut(scalar).unwrap().functions.insert("color".into(), materialcraft_core::FunctionGraph::constant(Value::Color([0.5; 4])));
+    graph.node_mut(scalar).unwrap().functions.insert("color".into(), materialwaraq_core::FunctionGraph::constant(Value::Color([0.5; 4])));
     let mut package = Package::new("Parameter results");
     package.graphs.push(graph);
     let cache = Mutex::new(Cache::default());
@@ -2015,7 +2015,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
         for (owner, node) in &result.nodes {
             assert_eq!(node.error, None);
             assert!(
-                node.parameters.values().all(|value| materialcraft_core::ValueType::of(value).is_some()),
+                node.parameters.values().all(|value| materialwaraq_core::ValueType::of(value).is_some()),
                 "cooked previews must not retain authoring graphs"
             );
             if *owner != scalar {
@@ -2028,7 +2028,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
 
 #[test]
 fn a_pattern_uses_only_its_background_for_input_relative_size_and_precision() {
-    use materialcraft_core::{OutputFormat, ParameterInheritance, SizeMode};
+    use materialwaraq_core::{OutputFormat, ParameterInheritance, SizeMode};
 
     let mut graph = Graph::new("Pattern inputs");
     graph.size = [5, 4];
@@ -2066,7 +2066,7 @@ fn a_pattern_uses_only_its_background_for_input_relative_size_and_precision() {
 
 #[test]
 fn enabled_nodes_resolve_size_from_the_graph_or_their_primary_image() {
-    use materialcraft_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance, SizeMode, ValueType};
+    use materialwaraq_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance, SizeMode, ValueType};
 
     for (definition, port, size, preview) in
         [("pixel_processor", "input0", [64_u32, 32], (16, 8)), ("svg", "background", [64, 32], (16, 8)), ("fx_map", "background", [32, 64], (8, 16))]
@@ -2121,7 +2121,7 @@ fn enabled_nodes_resolve_size_from_the_graph_or_their_primary_image() {
 
             if !dynamic {
                 assert_eq!(
-                    node_size(&package.graphs[0], materialcraft_nodes::find(definition), package.graphs[0].node(generator).unwrap(), Some((32, 64)), Some(16)),
+                    node_size(&package.graphs[0], materialwaraq_nodes::find(definition), package.graphs[0].node(generator).unwrap(), Some((32, 64)), Some(16)),
                     preview
                 );
             }
@@ -2133,7 +2133,7 @@ fn enabled_nodes_resolve_size_from_the_graph_or_their_primary_image() {
             assert_eq!(cooked.nodes[&generator].base.size, cooked.nodes[&background].base.size);
             assert_eq!(cooked.image(generator, 0).map(|image| (image.width(), image.height())), Some((8, 16)));
             assert_eq!(
-                node_size(&package.graphs[0], materialcraft_nodes::find(definition), package.graphs[0].node(generator).unwrap(), Some((32, 64)), Some(16)),
+                node_size(&package.graphs[0], materialwaraq_nodes::find(definition), package.graphs[0].node(generator).unwrap(), Some((32, 64)), Some(16)),
                 (8, 16)
             );
         }
@@ -2142,7 +2142,7 @@ fn enabled_nodes_resolve_size_from_the_graph_or_their_primary_image() {
 
 #[test]
 fn variables_set_by_a_base_parameter_function_reach_the_nodes_other_functions() {
-    use materialcraft_core::{BaseParameter, FunctionGraph};
+    use materialwaraq_core::{BaseParameter, FunctionGraph};
 
     let mut size = FunctionGraph::default();
     let grid = size.add_constant(Value::Int(2));
@@ -2171,7 +2171,7 @@ fn variables_set_by_a_base_parameter_function_reach_the_nodes_other_functions() 
 
 #[test]
 fn a_color_parameter_function_may_return_a_gray_level_or_an_rgb_triple() {
-    use materialcraft_core::FunctionGraph;
+    use materialwaraq_core::FunctionGraph;
 
     for (value, expected) in [(Value::Float(0.25), [0.25, 0.25, 0.25, 1.0]), (Value::Float3([0.1, 0.2, 0.3]), [0.1, 0.2, 0.3, 1.0])] {
         let mut graph = Graph::new("Color function");
@@ -2190,7 +2190,7 @@ fn a_color_parameter_function_may_return_a_gray_level_or_an_rgb_triple() {
 
 #[test]
 fn levels_widens_scalar_endpoints_to_opaque_gray_and_normalizes_integer_controls() {
-    use materialcraft_core::{FunctionGraph, OutputFormat};
+    use materialwaraq_core::{FunctionGraph, OutputFormat};
 
     for (format, numerator, denominator, expected) in [
         (OutputFormat::F32, 1.0, 0.125, [8.0, 8.0, 8.0, 1.0]),
@@ -2222,7 +2222,7 @@ fn instanced_seed_field() -> (Package, NodeId, NodeId) {
     let mut child = Graph::new("Field");
     child.size = parent.size;
     let noise = child.add_node("pixel_processor", [0.0; 2]);
-    let mut function = materialcraft_core::FunctionGraph::default();
+    let mut function = materialwaraq_core::FunctionGraph::default();
     let maximum = function.add_constant(Value::Float(1.0));
     function.output = Some(function.add("rand", &[maximum], None));
     child.node_mut(noise).unwrap().params.insert("function".into(), Value::Function(Box::new(function)));
@@ -2235,7 +2235,7 @@ fn instanced_seed_field() -> (Package, NodeId, NodeId) {
 
 #[test]
 fn an_instanced_graph_resolves_its_own_seed_after_the_instance() {
-    use materialcraft_core::ParameterInheritance::{Absolute, RelativeToInput, RelativeToParent};
+    use materialwaraq_core::ParameterInheritance::{Absolute, RelativeToInput, RelativeToParent};
     let (mut pkg, instance, output) = instanced_seed_field();
     let cache = Mutex::new(Cache::default());
     for (mode, offset, expected) in [(Absolute, 0, 0), (Absolute, 5, 5), (RelativeToParent, 5, 27), (RelativeToInput, -3, 19)] {
@@ -2251,7 +2251,7 @@ fn an_instanced_graph_resolves_its_own_seed_after_the_instance() {
 
 #[test]
 fn graph_seed_functions_read_the_resolved_dimensions_of_the_child() {
-    use materialcraft_core::{FunctionGraph, ParameterInheritance, ValueType};
+    use materialwaraq_core::{FunctionGraph, ParameterInheritance, ValueType};
     let (mut package, instance, output) = instanced_seed_field();
     package.graphs[1].seed_mode = ParameterInheritance::Absolute;
     let mut literal = package.clone();
@@ -2286,7 +2286,7 @@ fn graph_seed_functions_read_the_resolved_dimensions_of_the_child() {
 
 #[test]
 fn graph_seed_functions_use_the_child_argument_before_cooking_its_nodes() {
-    use materialcraft_core::{ExposedParameter, FunctionGraph, ParameterInheritance, ValueType};
+    use materialwaraq_core::{ExposedParameter, FunctionGraph, ParameterInheritance, ValueType};
     let (mut package, instance, output) = instanced_seed_field();
     let input = ExposedParameter {
         id: "offset".into(),
@@ -2336,12 +2336,12 @@ fn graph_seed_functions_use_the_child_argument_before_cooking_its_nodes() {
 
 #[test]
 fn nested_generators_keep_the_child_graph_output_format() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
     let (mut parent, instance) = instancing("Parent", "Field");
     let mut child = Graph::new("Field");
     child.size = parent.size;
     let processor = child.add_node("pixel_processor", [0.0; 2]);
-    let mut function = materialcraft_core::FunctionGraph::default();
+    let mut function = materialwaraq_core::FunctionGraph::default();
     let value = function.add_constant(Value::Float(0.347821));
     function.output = Some(value);
     child.node_mut(processor).unwrap().params.insert("function".into(), Value::Function(Box::new(function)));
@@ -2368,7 +2368,7 @@ fn nested_generators_keep_the_child_graph_output_format() {
 
 #[test]
 fn nested_blurs_filter_the_original_caller_texture() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
     for filter in ["directional_blur", "blur"] {
         let (mut parent, instance) = instancing("Parent", "Filtered");
         let source = parent.add_node("input_grayscale", [0.0; 2]);
@@ -2414,7 +2414,7 @@ fn relative_graph_size_offsets_resolve_before_the_children_at_each_instance() {
     let mut pkg = Package::new("Graph dimensions");
     pkg.graphs.extend([parent, child]);
     let cache = Mutex::new(Cache::default());
-    use materialcraft_core::GraphSizeOffset::{Input, Parent};
+    use materialwaraq_core::GraphSizeOffset::{Input, Parent};
     for (offset, node_offset, expected) in
         [(Parent([-1, 1]), [0, 0], [16, 32]), (Input([1, -1]), [0, 0], [64, 8]), (Parent([-7, 0]), [3, 0], [2, 16]), (Input([0, 0]), [0, 0], [32, 16])]
     {
@@ -2429,7 +2429,7 @@ fn relative_graph_size_offsets_resolve_before_the_children_at_each_instance() {
 
 #[test]
 fn computed_graph_output_sizes_read_instance_arguments_and_parent_axes() {
-    use materialcraft_core::{ExposedParameter, FunctionGraph, GraphSizeOffset, ValueType};
+    use materialwaraq_core::{ExposedParameter, FunctionGraph, GraphSizeOffset, ValueType};
     let (mut package, instance, _) = instanced_seed_field();
     package.graphs[0].size = [5, 4];
     let child = &mut package.graphs[1];
@@ -2468,7 +2468,7 @@ fn computed_graph_output_sizes_read_instance_arguments_and_parent_axes() {
 
 #[test]
 fn computed_graph_output_sizes_test_both_axes_before_applying_their_offsets() {
-    use materialcraft_core::{FunctionGraph, GraphSizeOffset, ValueType};
+    use materialwaraq_core::{FunctionGraph, GraphSizeOffset, ValueType};
     let (mut package, instance, _) = instanced_seed_field();
     package.graphs[0].size = [5, 4];
     let options = Options::new(&no_res);
@@ -2506,7 +2506,7 @@ fn computed_graph_output_sizes_test_both_axes_before_applying_their_offsets() {
 
 #[test]
 fn graph_seed_functions_use_the_allocated_size_below_one_texel() {
-    use materialcraft_core::{FunctionGraph, GraphSizeOffset, ParameterInheritance, ValueType};
+    use materialwaraq_core::{FunctionGraph, GraphSizeOffset, ParameterInheritance, ValueType};
     let (mut package, instance, _) = instanced_seed_field();
     package.graphs[0].size = [4, 4];
     package.graphs[1].relative_output_size = Some(GraphSizeOffset::Parent([-6, 0]));

@@ -1,5 +1,5 @@
 use super::LibraryCanvas;
-use materialcraft_core::PatternNodeKind;
+use materialwaraq_core::PatternNodeKind;
 use serde::Serialize;
 
 /// What adding an entry puts in the graph

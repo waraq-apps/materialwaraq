@@ -1,4 +1,4 @@
-use materialcraft_engine::core::Value;
+use materialwaraq_engine::core::Value;
 
 /// `value` as a node face shows it: short numbers, vector components separated by commas
 pub(crate) fn value_text(value: &Value) -> String {

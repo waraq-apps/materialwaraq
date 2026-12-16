@@ -10,7 +10,7 @@ pub enum Guarded {
     Menu { id: String },
     /// Open the package at `path` (desktop)
     OpenPath { path: String },
-    /// Open the package whose bytes wait in `MaterialCraftApp::pending_load` (browser)
+    /// Open the package whose bytes wait in `MaterialWaraqApp::pending_load` (browser)
     LoadBytes { name: String },
     /// Close the window
     Quit,

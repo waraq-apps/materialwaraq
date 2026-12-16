@@ -34,7 +34,7 @@ fn list(session: &mut Session, parameters: &Value) -> Result<Value> {
                 continue;
             }
 
-            let ports = materialcraft_nodes::function::graph_ports(graph);
+            let ports = materialwaraq_nodes::function::graph_ports(graph);
             let error = ports.as_ref().err().cloned();
             let (inputs, outputs) = ports.unwrap_or_default();
             let category = if graph.attributes.category.is_empty() { &graph.folder } else { &graph.attributes.category };

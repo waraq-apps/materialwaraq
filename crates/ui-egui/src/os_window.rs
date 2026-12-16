@@ -2,7 +2,7 @@
 //! selects the identity before any window exists; nothing outside the Launcher protocol can.
 
 /// Matches the stable `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.materialcraft";
+pub const APP_ID: &str = "com.waraqapps.materialwaraq";
 
 /// Immutable startup identity. The desktop selects it before any UI service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,7 +31,7 @@ pub fn identity() -> LaunchIdentity {
 pub const fn id_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => APP_ID,
-        LaunchIdentity::NightlyV1 => "ai.storyteller.materialcraft.nightly-v1",
+        LaunchIdentity::NightlyV1 => "com.waraqapps.materialwaraq.nightly-v1",
     }
 }
 

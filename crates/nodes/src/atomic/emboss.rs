@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::{Image, Kind};
-use materialcraft_core::Value;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::Value;
 
 pub(super) fn definition() -> NodeDefinition {
     node("emboss", "Emboss", ATOMIC)

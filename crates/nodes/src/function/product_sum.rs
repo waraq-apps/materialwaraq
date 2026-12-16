@@ -1,5 +1,5 @@
 use super::{EvaluationState, arithmetic::flush_subnormal, instruction::Instruction, reciprocal::Factor, returned_product::Source, value_type};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use std::collections::BTreeMap;
 
 #[derive(Clone)]

@@ -4,7 +4,7 @@ mod remaining;
 use remaining::{RemainingCopies, SiblingOffsets};
 use std::ops::Range;
 
-use materialcraft_core::{PatternNode, PatternNodeKind};
+use materialwaraq_core::{PatternNode, PatternNodeKind};
 
 use super::{
     footprint::SampleGrid,

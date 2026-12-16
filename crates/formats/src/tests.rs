@@ -1,5 +1,5 @@
 use super::*;
-use craft_texture::{Image, Kind, srgb_to_linear};
+use waraq_texture::{Image, Kind, srgb_to_linear};
 use std::io::Cursor;
 
 #[test]

@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-nodes"
-description = "MaterialCraft node library: definitions and CPU implementations of every node"
+name = "materialwaraq-nodes"
+description = "MaterialWaraq node library: definitions and CPU implementations of every node"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,9 +9,9 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-materialcraft-core = { workspace = true }
-craft-font-catalog = { workspace = true }
-craft-texture = { workspace = true }
+materialwaraq-core = { workspace = true }
+waraq-font-catalog = { workspace = true }
+waraq-texture = { workspace = true }
 harfrust = { workspace = true }
 read-fonts = { workspace = true }
 unicode-bidi = { workspace = true }

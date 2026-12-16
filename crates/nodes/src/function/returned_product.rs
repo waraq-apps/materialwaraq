@@ -1,5 +1,5 @@
 use super::{EvaluationState, Program, arithmetic::flush_subnormal, instruction::Instruction, product_sum::ProductSum, reciprocal::Factor, value_type};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Registers and components of the factors in the call that evaluated a product.

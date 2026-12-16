@@ -3,11 +3,11 @@
 //! While agents may use MaterialWaraq ([`allowed_now`]: with the suite's `AI-MCP` flag the
 //! launcher's *Settings › AI agents* switch, without it Edit › Preferences › AI Agents › Let AI agents use this window),
 //! the desktop app serves agents on loopback and publishes where in its settings folder
-//! (`craft_automation::agents::AgentLink`, in `materialcraft-ui-egui`). Plain
-//! `materialcraft-cli mcp` reads that file before every tool call ([`crate::live`], over the shared
-//! `craft_control::agents::Live`), so an MCP client's configuration holds no port and no token, and
+//! (`waraq_automation::agents::AgentLink`, in `materialwaraq-ui-egui`). Plain
+//! `materialwaraq-cli mcp` reads that file before every tool call ([`crate::live`], over the shared
+//! `waraq_control::agents::Live`), so an MCP client's configuration holds no port and no token, and
 //! the app may start, quit or move to another port while the client stays connected. Adding
-//! MaterialWaraq to MCP clients is the launcher's job (one entry for every Craft app); MaterialWaraq
+//! MaterialWaraq to MCP clients is the launcher's job (one entry for every Waraq app); MaterialWaraq
 //! writes no client configuration.
 //!
 //! What is MaterialWaraq's here: its launcher id, its settings folder as the CLI finds it
@@ -18,29 +18,29 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use craft_control::agents::{self as shared, AgentFolders, AgentSettings};
-pub use craft_control::agents::{WhenAppClosed, mcp_flag};
+use waraq_control::agents::{self as shared, AgentFolders, AgentSettings};
+pub use waraq_control::agents::{WhenAppClosed, mcp_flag};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::{AuthorizedWorkspace, AutomationError};
 
 /// The id the Waraq Hub's app list names MaterialWaraq by (its catalog id).
-pub const LAUNCHER_APP_ID: &str = "materialcraft";
+pub const LAUNCHER_APP_ID: &str = "materialwaraq";
 /// The app's name in messages and its default agent folder (`Documents/Waraq/Agents/MaterialWaraq`).
 pub const APP_NAME: &str = "MaterialWaraq";
 /// The desktop app's file name beside the CLI (without `.exe`).
-pub const APP_EXE: &str = "materialcraft";
+pub const APP_EXE: &str = "materialwaraq";
 /// The agent settings in the settings folder: `{"controlPort", "readRoot", "writeRoot",
 /// "whenAppClosed", "allowAgentControl", "connectAgents"}` ([`AgentPrefs`]). The app writes it
-/// when they change, so `materialcraft-cli mcp` reads the current choice before every tool call.
+/// when they change, so `materialwaraq-cli mcp` reads the current choice before every tool call.
 pub const SETTINGS_FILE: &str = "agents.json";
 /// The control method the `agent_folders` tool calls in the window.
 pub const FOLDERS_METHOD: &str = "agent.folders";
 /// The settings folder a package wrapper or a test sets (the desktop app reads the same variable).
-pub const DATA_DIR_ENV: &str = "MATERIALCRAFT_DATA_DIR";
+pub const DATA_DIR_ENV: &str = "MATERIALWARAQ_DATA_DIR";
 /// Scripted runs: the app keeps no settings, so it takes no agents and the CLI finds no window.
-pub const NO_PREFS_ENV: &str = "MATERIALCRAFT_NO_PREFS";
+pub const NO_PREFS_ENV: &str = "MATERIALWARAQ_NO_PREFS";
 
 /// The largest settings file read; the settings are a few short strings.
 const MAX_SETTINGS_FILE: u64 = 64 * 1024;
@@ -58,7 +58,7 @@ pub fn settings_dir() -> Option<PathBuf> {
 
 /// The folder eframe's `storage_dir("MaterialWaraq")` names, found without eframe: the roaming
 /// application data folder's `MaterialWaraq\data` on Windows, `Library/Application Support/MaterialWaraq`
-/// on macOS and the XDG data folder's `materialcraft` elsewhere.
+/// on macOS and the XDG data folder's `materialwaraq` elsewhere.
 pub fn stable_settings_dir() -> Option<PathBuf> {
     let data = dirs::data_dir()?;
     Some(if cfg!(windows) {
@@ -78,7 +78,7 @@ pub struct AgentPrefs {
     #[serde(flatten)]
     pub agents: AgentSettings,
     /// Without the suite's `AI-MCP` flag, agents may use the open window: it serves the agent link
-    /// for plain `materialcraft-cli mcp`, and starts or stops it at once when this changes. Off by
+    /// for plain `materialwaraq-cli mcp`, and starts or stops it at once when this changes. Off by
     /// default; Edit › Preferences › AI Agents shows it as Let AI agents use this window. With the flag the
     /// Waraq Hub's switch decides instead.
     pub connect_agents: bool,
@@ -110,11 +110,11 @@ pub fn read_settings(dir: &Path) -> AgentPrefs {
 }
 
 /// Saves `settings` in `dir` (created when missing), replacing the file in one step so a
-/// `materialcraft-cli mcp` reading it at the same time sees the old or the new settings, never half.
+/// `materialwaraq-cli mcp` reading it at the same time sees the old or the new settings, never half.
 pub fn write_settings(dir: &Path, settings: &AgentPrefs) -> Result<(), String> {
     let text = serde_json::to_vec_pretty(settings).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    materialcraft_engine::formats::write_atomic(&dir.join(SETTINGS_FILE), &text).map_err(|e| format!("{}: {e}", dir.join(SETTINGS_FILE).display()))
+    materialwaraq_engine::formats::write_atomic(&dir.join(SETTINGS_FILE), &text).map_err(|e| format!("{}: {e}", dir.join(SETTINGS_FILE).display()))
 }
 
 /// Whether the person lets agents use MaterialWaraq now, given its saved `prefs`: with the suite's
@@ -156,7 +156,7 @@ pub fn folders_answer(folders: &AgentFolders) -> Value {
     answer
 }
 
-/// Starts the desktop app beside the CLI at `cli` (`materialcraft-cli` and `materialcraft` ship
+/// Starts the desktop app beside the CLI at `cli` (`materialwaraq-cli` and `materialwaraq` ship
 /// together); `None` when this install has none.
 pub fn launcher(cli: &Path) -> Option<shared::LaunchFn> {
     shared::launcher(cli, APP_EXE)

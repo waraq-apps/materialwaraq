@@ -2,14 +2,14 @@
 //! returns the controls' edit events, each carrying the whole value with its edited component replaced, so a caller
 //! sends them through `edit_commit::send` and the undo step closes on commit.
 
-use craft_behavior::value::EditEvents;
-use craft_ui::choice::Checkbox;
-use craft_ui::contract::{Bind, FieldLayout, LabelKind, Props as _, Show as _, ShowContainer as _, SideLabel, Sizing};
-use craft_ui::form::Field;
-use craft_ui::layout_components::Row;
-use craft_ui::text::{NumberField, TextField};
+use waraq_behavior::value::EditEvents;
+use waraq_ui::choice::Checkbox;
+use waraq_ui::contract::{Bind, FieldLayout, LabelKind, Props as _, Show as _, ShowContainer as _, SideLabel, Sizing};
+use waraq_ui::form::Field;
+use waraq_ui::layout_components::Row;
+use waraq_ui::text::{NumberField, TextField};
 use egui::Ui;
-use materialcraft_engine::core::Value;
+use materialwaraq_engine::core::Value;
 
 use crate::i18n::tr;
 

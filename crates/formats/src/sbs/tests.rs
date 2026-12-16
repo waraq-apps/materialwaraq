@@ -2,7 +2,7 @@ use super::embedded::{base64_engine, decode_embedded, encode_embedded};
 use super::read::{is_sbs, read_sbs};
 use super::write::write_sbs;
 use base64::Engine as _;
-use materialcraft_core::{Frame, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, Package, Resource, ResourceBytes, SizeMode, Value, missing_ports};
+use materialwaraq_core::{Frame, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, Package, Resource, ResourceBytes, SizeMode, Value, missing_ports};
 
 fn no_linked_files(_: &str) -> Option<Vec<u8>> {
     None
@@ -123,7 +123,7 @@ fn sample_package() -> Package {
     let output_node = graph.node_mut(output).unwrap();
     output_node.params.insert("usage".into(), Value::Enum(4));
     output_node.params.insert("identifier".into(), Value::Text("height".into()));
-    graph.node_mut(curve).unwrap().params.insert("curve".into(), Value::Curve(materialcraft_core::Curve::default()));
+    graph.node_mut(curve).unwrap().params.insert("curve".into(), Value::Curve(materialwaraq_core::Curve::default()));
     graph.frames.push(Frame {
         id: 90,
         title: "Frame & <title>".into(),
@@ -134,7 +134,7 @@ fn sample_package() -> Package {
     });
     pkg.graphs.push(graph);
 
-    let orange = craft_texture::Image::filled(4, 4, craft_texture::Kind::Color, [1.0, 0.5, 0.0, 1.0]);
+    let orange = waraq_texture::Image::filled(4, 4, waraq_texture::Kind::Color, [1.0, 0.5, 0.0, 1.0]);
     let png = crate::encode(&orange, "png", crate::Depth::U8, true).unwrap();
     pkg.resources.push(Resource::new("tex", "tex.png", ResourceBytes::new(png)));
     pkg
@@ -216,8 +216,8 @@ fn graph_inputs_write_one_lane_integer_defaults() {
 fn structural_round_trip() {
     let pkg = sample_package();
     let plain = String::from_utf8(write_sbs(&pkg).unwrap()).unwrap();
-    assert!(!plain.contains("materialcraft-package"));
-    assert!(!plain.contains("materialcraft://"));
+    assert!(!plain.contains("materialwaraq-package"));
+    assert!(!plain.contains("materialwaraq://"));
     let read = read_sbs(plain.as_bytes(), "x.sbs", &no_linked_files).unwrap();
 
     let (original, back) = (&pkg.graphs[0], &read.pkg.graphs[0]);
@@ -344,7 +344,7 @@ fn hostile_input_is_an_error_or_a_warning_never_a_panic() {
         "<package><content><graph><compNodes><compNode/><compNode><uid v=\"1\"/><compImplementation><compInstance/></compImplementation></compNode><compNode><uid v=\"1\"/></compNode></compNodes></graph></content></package>",
         "<package><content><graph><options><option><name v=\"defaultParentSize\"/><value v=\"99999x-4\"/></option></options><compNodes><compNode><uid v=\"1\"/><connections><connection><identifier v=\"input1\"/><connRef v=\"1\"/><connRefOutput v=\"9\"/></connection></connections><compImplementation><compFilter><filter v=\"blur\"/><parameters><parameter><name v=\"outputsize\"/><relativeTo v=\"0\"/><paramValue><constantValueInt2 v=\"99999999999 nan\"/></paramValue></parameter><parameter><name v=\"intensity\"/><paramValue><constantValueFloat1 v=\"inf\"/></paramValue></parameter></parameters></compFilter></compImplementation></compNode></compNodes></graph></content></package>",
         "<package><content><resource><identifier v=\"r\"/><source><binembedded><strdata v=\"////\"/></binembedded></source></resource><resource><identifier v=\"s\"/><source><binembedded><strdata v=\"f////w==\"/></binembedded></source></resource><resource><identifier v=\"t\"/><filepath v=\"../../etc/passwd\"/></resource></content></package>",
-        "<package><content/><!-- materialcraft-package version=1 hash=0 data=AAAA --></package>",
+        "<package><content/><!-- materialwaraq-package version=1 hash=0 data=AAAA --></package>",
         "<package><content><group><content><group><content><graph><identifier v=\"Deep\"/></graph></content></group></content></group><function><identifier v=\"f\"/></function><weird/></content></package>",
     ];
     for case in cases {
@@ -515,7 +515,7 @@ fn navigation_pins_round_trip_in_graphs_and_functions() {
 
 #[test]
 fn component_usages_round_trip_without_reassigning_existing_indices() {
-    use materialcraft_core::ComponentUsage;
+    use materialwaraq_core::ComponentUsage;
 
     let original = ["baseColor", "normal", "roughness", "metallic", "height", "ambientOcclusion", "emissive", "opacity", "specular", "any"];
     for (index, id) in original.iter().enumerate() {
@@ -551,7 +551,7 @@ fn component_usages_round_trip_without_reassigning_existing_indices() {
 
 #[test]
 fn input_usage_defaults_and_unknown_metadata_stay_unclassified() {
-    use materialcraft_core::ComponentUsage;
+    use materialwaraq_core::ComponentUsage;
 
     let mut package = Package::new("Input usages");
     let mut graph = Graph::new("Inputs");
@@ -588,7 +588,7 @@ fn graph_seed_inheritance_survives_sbs_saving() {
             let document = roxmltree::Document::parse(text).unwrap();
             let base = document.descendants().find(|n| n.has_tag_name("baseParameters")).unwrap();
             let saved = super::base_parameters::read_base_params(Some(base), &mut Default::default());
-            use materialcraft_core::ParameterInheritance::{Absolute, RelativeToInput, RelativeToParent};
+            use materialwaraq_core::ParameterInheritance::{Absolute, RelativeToInput, RelativeToParent};
             let expected = match mode {
                 Some(0) => Absolute,
                 Some(1) => RelativeToParent,
@@ -601,7 +601,7 @@ fn graph_seed_inheritance_survives_sbs_saving() {
 
 #[test]
 fn graph_seed_functions_round_trip_with_their_inheritance() {
-    use materialcraft_core::BaseParameter;
+    use materialwaraq_core::BaseParameter;
     let xml = r#"<package><content><graph><identifier v="Field"/><baseParameters>
       <parameter><name v="randomseed"/><relativeTo v="1"/><paramValue><dynamicValue>
         <rootnode v="21"/><paramNodes><paramNode><uid v="21"/><function v="const_int1"/><type v="16"/>
@@ -612,9 +612,9 @@ fn graph_seed_functions_round_trip_with_their_inheritance() {
     let document = roxmltree::Document::parse(std::str::from_utf8(&saved).unwrap()).unwrap();
     let element = document.descendants().find(|n| n.has_tag_name("baseParameters")).unwrap();
     let base = super::base_parameters::read_base_params(Some(element), &mut Default::default());
-    assert_eq!(base.seed_mode, materialcraft_core::ParameterInheritance::RelativeToParent);
+    assert_eq!(base.seed_mode, materialwaraq_core::ParameterInheritance::RelativeToParent);
     let function = base.functions.get(&BaseParameter::RandomSeed).expect("the saved seed has its authored function");
-    assert_eq!(function.node(function.output.unwrap()).unwrap().value, Some(materialcraft_core::Value::Int(5)));
+    assert_eq!(function.node(function.output.unwrap()).unwrap().value, Some(materialwaraq_core::Value::Int(5)));
     assert_eq!(read_sbs(&saved, "copy.sbs", &no_linked_files).unwrap().pkg.graphs[0].functions().count(), 1);
 }
 
@@ -630,7 +630,7 @@ fn relative_graph_size_offsets_keep_their_axes_and_inheritance_on_save() {
         let doc = roxmltree::Document::parse(std::str::from_utf8(&saved).unwrap()).unwrap();
         let element = doc.descendants().find(|n| n.has_tag_name("baseParameters")).unwrap();
         let base = super::base_parameters::read_base_params(Some(element), &mut Default::default());
-        let expected = if mode == 1 { materialcraft_core::SizeMode::RelativeToParent } else { materialcraft_core::SizeMode::RelativeToInput };
+        let expected = if mode == 1 { materialwaraq_core::SizeMode::RelativeToParent } else { materialwaraq_core::SizeMode::RelativeToInput };
         assert_eq!((base.size_mode, base.size), (expected, axes));
         assert_eq!(read_sbs(&saved, "copy.sbs", &no_linked_files).unwrap().pkg.graphs[0].size_px(), pkg.graphs[0].size_px());
     }
@@ -638,7 +638,7 @@ fn relative_graph_size_offsets_keep_their_axes_and_inheritance_on_save() {
 
 #[test]
 fn computed_graph_output_sizes_round_trip_with_their_inheritance() {
-    use materialcraft_core::{BaseParameter, SizeMode, Value};
+    use materialwaraq_core::{BaseParameter, SizeMode, Value};
     for (raw, expected) in [(0, SizeMode::Absolute), (1, SizeMode::RelativeToParent), (2, SizeMode::RelativeToInput)] {
         let xml = format!(
             r#"<package><content><graph><identifier v="Dimensions"/><baseParameters>
@@ -662,7 +662,7 @@ fn computed_graph_output_sizes_round_trip_with_their_inheritance() {
 #[test]
 fn published_material_preserves_disabled_nodes_and_localized_typed_interfaces() {
     use crate::material::{read_material, write_material};
-    use materialcraft_core::{GraphInstance, GraphPort, ValueType};
+    use materialwaraq_core::{GraphInstance, GraphPort, ValueType};
 
     let mut helper = Graph::new("Helper");
     let input = helper.add_node("input_grayscale", [0.0; 2]);
@@ -717,7 +717,7 @@ fn published_material_preserves_disabled_nodes_and_localized_typed_interfaces() 
 
 #[test]
 fn inferred_instance_inputs_respect_the_typed_interface_limit() {
-    use materialcraft_core::{GraphInstance, GraphPort};
+    use materialwaraq_core::{GraphInstance, GraphPort};
 
     let mut package = Package::new("Package");
     let mut root = Graph::new("Root");

@@ -1,12 +1,12 @@
-use super::{By, MaterialCraftApp, Queryable, UiState, harness, json, save, settle};
-use materialcraft_engine::core::{FunctionGraph, Value};
+use super::{By, MaterialWaraqApp, Queryable, UiState, harness, json, save, settle};
+use materialwaraq_engine::core::{FunctionGraph, Value};
 
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn get_properties_offer_typed_choices_and_accept_custom_names() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("file.new", json!({"kind": "function", "name": "Variable choices"})).unwrap();
     let mut function = FunctionGraph::default();
     let float = function.add("get_float1", &[], Some(Value::Text("ITypedThis".into())));

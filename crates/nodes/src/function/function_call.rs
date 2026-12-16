@@ -1,5 +1,5 @@
 use super::{FunctionDefinition, Program};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use std::collections::BTreeMap;
 
 pub(crate) const DEFINITION: FunctionDefinition = FunctionDefinition { id: "instance", label: "Function instance", inputs: &[], category: "Graph" };

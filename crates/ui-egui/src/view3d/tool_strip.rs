@@ -3,24 +3,24 @@
 
 use std::ops::RangeInclusive;
 
-use craft_behavior::IconId;
-use craft_ui::bars::{Bar, BarKind};
-use craft_ui::buttons::IconButton;
-use craft_ui::choice::Checkbox;
-use craft_ui::contract::{Bind, BodyCx, Props as _, Remember as _, Show as _, ShowContainer as _};
-use craft_ui::display::Divider;
-use craft_ui::form::SliderField;
-use craft_ui::popover::Popover;
+use waraq_behavior::IconId;
+use waraq_ui::bars::{Bar, BarKind};
+use waraq_ui::buttons::IconButton;
+use waraq_ui::choice::Checkbox;
+use waraq_ui::contract::{Bind, BodyCx, Props as _, Remember as _, Show as _, ShowContainer as _};
+use waraq_ui::display::Divider;
+use waraq_ui::form::SliderField;
+use waraq_ui::popover::Popover;
 use egui::Ui;
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::view::Background;
+use materialwaraq_engine::View3d;
+use materialwaraq_engine::geom::view::Background;
 use serde_json::json;
 
 use super::{Subject, Tool};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     // A narrow view wraps the strip onto a second row instead of growing past its panel
     let _ = Bar::new(tr("3D view tools"), BarKind::Tool).wrap().show(ui, |ui, body| {
         let browser = app.view3d.scene_browser;
@@ -69,14 +69,14 @@ fn button(ui: &mut Ui, icon: &'static str, tooltip: &'static str, on: bool) -> (
 }
 
 /// A button that makes `tool` the one dragging uses
-fn tool(app: &mut MaterialCraftApp, ui: &mut Ui, icon: &'static str, tooltip: &'static str, tool: Tool) {
+fn tool(app: &mut MaterialWaraqApp, ui: &mut Ui, icon: &'static str, tooltip: &'static str, tool: Tool) {
     if button(ui, icon, tooltip, app.view3d.tool == tool).1 {
         app.view3d.tool = tool;
     }
 }
 
 /// A toggle button for one boolean `view.3d` setting
-fn setting(app: &mut MaterialCraftApp, ui: &mut Ui, icon: &'static str, tooltip: &'static str, parameter: &str, on: bool) {
+fn setting(app: &mut MaterialWaraqApp, ui: &mut Ui, icon: &'static str, tooltip: &'static str, parameter: &str, on: bool) {
     if button(ui, icon, tooltip, on).1 {
         app.run("view.3d", json!({parameter: !on}));
     }
@@ -88,7 +88,7 @@ fn wide(range: RangeInclusive<f32>) -> RangeInclusive<f64> {
 
 /// The button that opens the displacement sliders: how far the height output raises the mesh,
 /// which height stays on the surface and how finely the mesh is subdivided
-fn displacement(app: &mut MaterialCraftApp, ui: &mut Ui, body: &mut BodyCx<'_>, view: &View3d) {
+fn displacement(app: &mut MaterialWaraqApp, ui: &mut Ui, body: &mut BodyCx<'_>, view: &View3d) {
     let (response, clicked) = button(ui, "mountains", "Displacement", view.displacement);
     let mut open = *body.memory_at::<bool>("displacement");
     if clicked {

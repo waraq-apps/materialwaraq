@@ -1,4 +1,4 @@
-use materialcraft_core::NodeId;
+use materialwaraq_core::NodeId;
 use serde_json::Value as J;
 
 use crate::commands::{CommandSpec, bad, has_graph, strp, u64p};
@@ -78,7 +78,7 @@ pub(crate) fn validate_connection(session: &Session, from: NodeId, from_port: &s
 
     let graph = session.graph()?;
     let target = graph.node(to)?;
-    let source_type = materialcraft_nodes::output_port_value_type(graph, from, from_port).map_err(|error| bad("graph.connect", error))?;
+    let source_type = materialwaraq_nodes::output_port_value_type(graph, from, from_port).map_err(|error| bad("graph.connect", error))?;
     let expected = target.input_values.get(to_port).copied().or_else(|| {
         target
             .instance
@@ -86,7 +86,7 @@ pub(crate) fn validate_connection(session: &Session, from: NodeId, from_port: &s
             .inputs
             .iter()
             .find(|port| port.identifier == to_port)
-            .and_then(|port| materialcraft_core::ValueType::from_code(port.type_code))
+            .and_then(|port| materialwaraq_core::ValueType::from_code(port.type_code))
     });
     if let Some(expected) = expected {
         if source_type != Some(expected) {
@@ -115,7 +115,7 @@ impl Session {
     pub fn input_ports(&self, id: NodeId) -> Vec<String> {
         self.graph()
             .ok()
-            .and_then(|graph| graph.node(id).ok().map(|node| materialcraft_eval::ports(&self.pkg, graph, node).0.into_iter().map(|port| port.id).collect()))
+            .and_then(|graph| graph.node(id).ok().map(|node| materialwaraq_eval::ports(&self.pkg, graph, node).0.into_iter().map(|port| port.id).collect()))
             .unwrap_or_default()
     }
 
@@ -123,7 +123,7 @@ impl Session {
     pub fn output_ports(&self, id: NodeId) -> Vec<String> {
         self.graph()
             .ok()
-            .and_then(|graph| graph.node(id).ok().map(|node| materialcraft_eval::ports(&self.pkg, graph, node).1.into_iter().map(|port| port.id).collect()))
+            .and_then(|graph| graph.node(id).ok().map(|node| materialwaraq_eval::ports(&self.pkg, graph, node).1.into_iter().map(|port| port.id).collect()))
             .unwrap_or_default()
     }
 }

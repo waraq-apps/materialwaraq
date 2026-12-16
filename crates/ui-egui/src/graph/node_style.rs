@@ -1,5 +1,5 @@
 use crate::i18n::tr;
-use materialcraft_engine::{
+use materialwaraq_engine::{
     core::{Node, Value},
     nodes::PortKind,
 };
@@ -18,9 +18,9 @@ pub fn node_label(n: &Node) -> String {
             Some(Value::Text(g)) => g.clone(),
             _ => tr("Graph instance").into(),
         },
-        "output" | "input_color" | "input_grayscale" | "input_value" => materialcraft_engine::eval::identifier(n),
+        "output" | "input_color" | "input_grayscale" | "input_value" => materialwaraq_engine::eval::identifier(n),
         d => {
-            if let Some(definition) = materialcraft_engine::nodes::find(d) {
+            if let Some(definition) = materialwaraq_engine::nodes::find(d) {
                 return tr(definition.label).into();
             }
 
@@ -43,14 +43,14 @@ pub fn node_label(n: &Node) -> String {
 }
 
 /// Whether a node with these outputs has a picture to show; a node that only outputs values shows its number in a short body
-pub fn shows_preview(outputs: &[materialcraft_engine::eval::Port]) -> bool {
+pub fn shows_preview(outputs: &[materialwaraq_engine::eval::Port]) -> bool {
     outputs.is_empty() || outputs.iter().any(|port| port.kind != PortKind::Value)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::core::NodeId;
+    use materialwaraq_engine::core::NodeId;
 
     #[test]
     fn default_labels_are_capitalized_without_changing_identifiers_or_custom_labels() {
@@ -58,7 +58,7 @@ mod tests {
             let mut node = Node::new(NodeId(1), definition, [0.0; 2]);
             node.params.insert("identifier".into(), Value::Text("échantillon_value".into()));
             assert_eq!(node_label(&node), "Échantillon Value");
-            assert_eq!(materialcraft_engine::eval::identifier(&node), "échantillon_value");
+            assert_eq!(materialwaraq_engine::eval::identifier(&node), "échantillon_value");
             node.label = "my exact_label".into();
             assert_eq!(node_label(&node), "my exact_label");
         }

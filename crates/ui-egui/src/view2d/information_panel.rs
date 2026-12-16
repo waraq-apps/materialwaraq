@@ -1,25 +1,25 @@
 //! The Information panel: the pixel under the pointer and the pixel under the color sampler
 
-use craft_behavior::IconId;
-use craft_theme::{ControlSize, Srgba};
-use craft_ui::buttons::IconButton;
-use craft_ui::choice::Swatch;
-use craft_ui::contract::{Props as _, Show as _, ShowContainer as _, clicked};
-use craft_ui::display::{Divider, Icon, Shade, Text};
-use craft_ui::layout_components::{Row, Stack};
-use craft_ui::primitives::IconSpec;
-use craft_ui::sections::{HeaderAction, Panel};
-use craft_ui::style::{Ink, TypeRole};
+use waraq_behavior::IconId;
+use waraq_theme::{ControlSize, Srgba};
+use waraq_ui::buttons::IconButton;
+use waraq_ui::choice::Swatch;
+use waraq_ui::contract::{Props as _, Show as _, ShowContainer as _, clicked};
+use waraq_ui::display::{Divider, Icon, Shade, Text};
+use waraq_ui::layout_components::{Row, Stack};
+use waraq_ui::primitives::IconSpec;
+use waraq_ui::sections::{HeaderAction, Panel};
+use waraq_ui::style::{Ink, TypeRole};
 use egui::Ui;
 use serde_json::{Value, json};
 
 use super::pixel_readout::PixelReadout;
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// `weight` is the panel's share of the row it fills; the caller (views-w4) passes it and adds no container.
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, weight: f32) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, shown: &Shown, weight: f32) {
     let mut remove_sampler = false;
     let panel = Panel::new(tr("Information")).titled().actions([HeaderAction::Close]).fill_weight(weight).show(ui, |ui, _| {
         Stack::new().show(ui, |ui, _| {
@@ -50,7 +50,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, weigh
 }
 
 /// One readout: its color, its columns and, for the sampler, a button that removes it. True when that button was clicked
-fn readout(ui: &mut Ui, readout: &PixelReadout, levels: Option<u32>, sampler: bool, view: &materialcraft_engine::View2d) -> bool {
+fn readout(ui: &mut Ui, readout: &PixelReadout, levels: Option<u32>, sampler: bool, view: &materialwaraq_engine::View2d) -> bool {
     let mut remove = false;
     let color = readout.swatch(view);
     let color = Srgba::rgb(f32::from(color.r()) / 255.0, f32::from(color.g()) / 255.0, f32::from(color.b()) / 255.0);

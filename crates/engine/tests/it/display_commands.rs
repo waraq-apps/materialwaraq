@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use materialcraft_engine::{DisplaySnapshot, commands, execute, geom, new_session};
+use materialwaraq_engine::{DisplaySnapshot, commands, execute, geom, new_session};
 use serde_json::json;
 
 fn path(name: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("materialcraft-display-command-{}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("materialwaraq-display-command-{}-{name}", std::process::id()))
 }
 
 #[test]
@@ -69,7 +69,7 @@ fn render_command_writes_tga_and_openexr_by_extension() {
     assert_eq!((written.width(), written.height()), (2, 1));
     let red = written.get_pixel(0, 0).0;
     let green = written.get_pixel(1, 0).0;
-    let linear = |channel: u8| materialcraft_core::srgb_to_linear(f32::from(channel) / 255.0);
+    let linear = |channel: u8| materialwaraq_core::srgb_to_linear(f32::from(channel) / 255.0);
     assert!((red[0] - 1.0).abs() < 1e-6 && red[1] == 0.0 && (red[3] - 1.0).abs() < 1e-6, "{red:?}");
     assert!((green[1] - linear(128)).abs() < 1e-6 && (green[3] - 128.0 / 255.0).abs() < 1e-6, "{green:?}");
     std::fs::remove_file(&exr).unwrap();
@@ -107,7 +107,7 @@ fn geometry_command_writes_only_the_captured_mesh() {
     session.custom_mesh = Some(("newer".into(), Arc::new(expected)));
 
     execute(&mut session, "view.3d.exportGeometry", &json!({"path": saved})).unwrap();
-    assert_eq!(std::fs::read_to_string(&saved).unwrap(), materialcraft_engine::formats::mesh::obj_text(&mesh).unwrap());
+    assert_eq!(std::fs::read_to_string(&saved).unwrap(), materialwaraq_engine::formats::mesh::obj_text(&mesh).unwrap());
     assert!(session.finish_display_handoff().is_none());
     assert_eq!(Arc::strong_count(&mesh), 1, "the command retained a mesh after writing it");
     std::fs::remove_file(saved).unwrap();

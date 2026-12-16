@@ -1,6 +1,6 @@
 use super::{constant::MAX_GRAPHS, placeholder::report_placeholders, sbs_read::SbsRead, sbs_reader::SbsReader, warnings::Warnings, xml::child_value};
 use crate::Result;
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 use roxmltree::Node as XmlNode;
 use std::collections::{HashMap, HashSet};
 
@@ -9,7 +9,7 @@ pub fn read_sbs(bytes: &[u8], name: &str, linked: &dyn Fn(&str) -> Option<Vec<u8
 }
 
 pub(super) fn read_document(
-    doc: &craft_sbs::PackageDocument<'_>,
+    doc: &waraq_sbs::PackageDocument<'_>,
     name: &str,
     linked: &dyn Fn(&str) -> Option<Vec<u8>>,
     resource_budget: Option<&std::cell::Cell<u64>>,
@@ -74,5 +74,5 @@ pub(super) fn read_document(
 }
 
 pub fn is_sbs(bytes: &[u8]) -> bool {
-    craft_sbs::is_sbs(bytes)
+    waraq_sbs::is_sbs(bytes)
 }

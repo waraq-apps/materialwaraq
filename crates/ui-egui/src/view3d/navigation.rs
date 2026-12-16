@@ -4,19 +4,19 @@
 //! a click with the Select tool, selects the mesh. The gestures are a [`CanvasTool`]; the keys are
 //! command rows run through [`fired`], but Escape, which the canvas hands its tool, clears the selection there.
 
-use craft_behavior::{CancelReason, PointerButton};
-use craft_keymap::Mods;
-use craft_ui::canvas::{CanvasTool, ToolAction, ToolContext, ToolKey, ToolPath, ToolPointer};
-use craft_ui::primitives::Draw;
+use waraq_behavior::{CancelReason, PointerButton};
+use waraq_keymap::Mods;
+use waraq_ui::canvas::{CanvasTool, ToolAction, ToolContext, ToolKey, ToolPath, ToolPointer};
+use waraq_ui::primitives::Draw;
 use egui::{Pos2, Rect, Vec2};
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::view::PointLight;
-use materialcraft_render::Settings;
+use materialwaraq_engine::View3d;
+use materialwaraq_engine::geom::view::PointLight;
+use materialwaraq_render::Settings;
 use serde_json::json;
 
 use super::Tool;
 use super::sight::Sight;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 /// Degrees the camera or a light turns for each point the pointer moves
 const ORBIT_SPEED: f32 = 0.4;
@@ -37,7 +37,7 @@ pub(super) struct Press {
 
 /// The 3D view's gestures on the canvas; `area` is where the camera's picture is on screen.
 pub(super) struct ViewTool<'a> {
-    app: &'a mut MaterialCraftApp,
+    app: &'a mut MaterialWaraqApp,
     ctx: egui::Context,
     area: Rect,
     /// The wheel zoomed the camera this pass.
@@ -46,7 +46,7 @@ pub(super) struct ViewTool<'a> {
 
 /// The tool for this pass over a canvas whose room is `room`. The press state outlives the pass (a drag spans
 /// many), so it lives in `View3dState`.
-pub(super) fn tool_for<'a>(app: &'a mut MaterialCraftApp, ctx: &egui::Context, room: Rect) -> ViewTool<'a> {
+pub(super) fn tool_for<'a>(app: &'a mut MaterialWaraqApp, ctx: &egui::Context, room: Rect) -> ViewTool<'a> {
     let area = super::frame::shown_rect(app, room);
     ViewTool { app, ctx: ctx.clone(), area, wheeled: false }
 }
@@ -121,7 +121,7 @@ impl CanvasTool for ViewTool<'_> {
 
     fn paint(&self, _draw: &Draw<'_>, _cx: &ToolContext<'_>) {}
 
-    fn wheel(&mut self, wheel: &craft_behavior::Wheel, _pointer: Pos2, cx: &mut ToolContext<'_>) -> bool {
+    fn wheel(&mut self, wheel: &waraq_behavior::Wheel, _pointer: Pos2, cx: &mut ToolContext<'_>) -> bool {
         let notches =
             if wheel.lines.y != 0.0 { wheel.lines.y } else { wheel.scroll.y / self.ctx.options(|options| options.input_options.line_scroll_speed).max(1.0) };
         let notches = if cx.invert_wheel_zoom { -notches } else { notches };
@@ -137,29 +137,29 @@ fn zoom(view: &mut View3d, amount: f32) {
 }
 
 /// Slide the point the camera orbits so the mesh follows the pointer
-fn pan(app: &mut MaterialCraftApp, delta: Vec2, area: Rect) {
+fn pan(app: &mut MaterialWaraqApp, delta: Vec2, area: Rect) {
     let Some((_, scene)) = &app.view3d.scene else { return };
 
     let preferences = app.session.camera;
     let speed = preferences.pan_speed / area.height().max(1.0);
-    let target = materialcraft_render::pan(scene, &Settings::for_view(&app.session.view3d), delta.x * speed, delta.y * speed);
+    let target = materialwaraq_render::pan(scene, &Settings::for_view(&app.session.view3d), delta.x * speed, delta.y * speed);
     app.session.view3d.target = preferences.clamp_target(target);
 }
 
 /// Turn the first point light around the scene, switching it on so the drag shows
-fn turn_light(app: &mut MaterialCraftApp, delta: Vec2) {
+fn turn_light(app: &mut MaterialWaraqApp, delta: Vec2) {
     let light = &mut app.session.view3d.lights[0];
     *light = PointLight { enabled: true, yaw: light.yaw + delta.x * ORBIT_SPEED, pitch: light.pitch - delta.y * ORBIT_SPEED, ..*light }.sanitized();
 }
 
 /// Move the first point light nearer to the scene or farther from it
-fn move_light(app: &mut MaterialCraftApp, delta: Vec2) {
+fn move_light(app: &mut MaterialWaraqApp, delta: Vec2) {
     let light = &mut app.session.view3d.lights[0];
     *light = PointLight { enabled: true, distance: light.distance + delta.y * LIGHT_DISTANCE_SPEED, ..*light }.sanitized();
 }
 
 /// The ray from the camera through the pointer meets the mesh
-fn hits_mesh(app: &mut MaterialCraftApp, pointer: Pos2, area: Rect) -> bool {
+fn hits_mesh(app: &mut MaterialWaraqApp, pointer: Pos2, area: Rect) -> bool {
     if area.width() <= 0.0 || area.height() <= 0.0 {
         return false;
     }
@@ -172,7 +172,7 @@ fn hits_mesh(app: &mut MaterialCraftApp, pointer: Pos2, area: Rect) -> bool {
 
 /// Runs the 3D view's command `id` (`view3d.frame`, `view3d.resetCamera`, `view3d.saveRender`, ...); true when the
 /// id was its own.
-pub(crate) fn fired(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) -> bool {
+pub(crate) fn fired(app: &mut MaterialWaraqApp, ctx: &egui::Context, id: &str) -> bool {
     match id {
         "view3d.frame" => super::frame_view(app),
         "view3d.resetCamera" => {
@@ -190,7 +190,7 @@ pub(crate) fn fired(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) -
 
 /// Put back what the active tool moves: where the first light is with the Light tool, else the
 /// camera with its lens and the rest of its properties
-pub(super) fn reset_selected(app: &mut MaterialCraftApp) {
+pub(super) fn reset_selected(app: &mut MaterialWaraqApp) {
     if app.view3d.tool == Tool::Light {
         let home = PointLight::first();
         app.run("view.3d", json!({"light1": {"yaw": home.yaw, "pitch": home.pitch, "distance": home.distance}}));

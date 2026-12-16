@@ -2,7 +2,7 @@
 //! regular SVG (MIT, `assets/icons/phosphor/LICENSE.txt`), named by its Phosphor file name, which no catalog meaning
 //! uses, so none is refused at registration.
 
-use craft_ui::primitives::{AppIcons, register_app_icons};
+use waraq_ui::primitives::{AppIcons, register_app_icons};
 
 /// One icon of the set: its Phosphor name and the SVG compiled into the binary.
 macro_rules! phosphor {
@@ -13,7 +13,7 @@ macro_rules! phosphor {
 
 /// The app's icons, drawn as drawn (Phosphor regular is a fill set).
 pub(crate) static APP_ICONS: AppIcons = AppIcons::new(
-    "materialcraft",
+    "materialwaraq",
     None,
     phosphor![
         "flow-arrow",

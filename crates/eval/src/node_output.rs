@@ -1,5 +1,5 @@
-use craft_texture::Image;
-use materialcraft_core::{OutputFormat, Value};
+use waraq_texture::Image;
+use materialwaraq_core::{OutputFormat, Value};
 use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq)]

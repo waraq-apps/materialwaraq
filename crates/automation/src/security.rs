@@ -1,5 +1,5 @@
 //! Tokens and bounded framing for the loopback JSON-lines transports (the app's control channel
-//! and `materialcraft-cli serve` share the token conventions).
+//! and `materialwaraq-cli serve` share the token conventions).
 
 use std::io::{BufRead, Read, Write};
 use std::net::{Shutdown, TcpStream};
@@ -12,7 +12,7 @@ use std::time::Duration;
 use crate::{AutomationError, bad};
 
 /// Environment variable holding the control token (both sides).
-pub const TOKEN_ENV: &str = "MATERIALCRAFT_CONTROL_TOKEN";
+pub const TOKEN_ENV: &str = "MATERIALWARAQ_CONTROL_TOKEN";
 /// Largest JSON request line, newline included (the app's limit too).
 pub const MAX_REQUEST_BYTES: usize = 8 << 20;
 /// Simultaneous TCP connections served by `serve --port`.
@@ -26,11 +26,11 @@ pub const MAX_BATCH_STEPS: usize = 256;
 
 /// The token file the app (and `serve --port`) writes when the environment gives no token.
 pub fn token_file(port: u16) -> PathBuf {
-    std::env::temp_dir().join(format!("materialcraft-control-{port}.token"))
+    std::env::temp_dir().join(format!("materialwaraq-control-{port}.token"))
 }
 
 /// The headless server and its clients accept any token of 16 to 1024 printable ASCII characters; generated ones are
-/// 64 hex. The desktop app's control channel takes only 64 hexadecimal digits (`apps/materialcraft/src/control_server.rs`).
+/// 64 hex. The desktop app's control channel takes only 64 hexadecimal digits (`apps/materialwaraq/src/control_server.rs`).
 fn validate_token(t: &str) -> Result<(), AutomationError> {
     if (16..=1024).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_graphic()) {
         Ok(())
@@ -46,7 +46,7 @@ pub fn generate_token() -> Result<String, AutomationError> {
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 
-/// Token for a client of `port`: explicit, else `MATERIALCRAFT_CONTROL_TOKEN`, else the token file.
+/// Token for a client of `port`: explicit, else `MATERIALWARAQ_CONTROL_TOKEN`, else the token file.
 pub fn client_token(port: u16, supplied: Option<String>) -> Result<String, AutomationError> {
     let token = match supplied.or_else(|| std::env::var(TOKEN_ENV).ok()) {
         Some(t) => t,
@@ -61,7 +61,7 @@ pub fn client_token(port: u16, supplied: Option<String>) -> Result<String, Autom
     Ok(token)
 }
 
-/// Token for a server on `port`: `MATERIALCRAFT_CONTROL_TOKEN`, else a fresh one written to
+/// Token for a server on `port`: `MATERIALWARAQ_CONTROL_TOKEN`, else a fresh one written to
 /// [`token_file`] (owner-only on Unix). Returns the token and where it was written. Call it
 /// once the port is bound, so a server that cannot listen never replaces another's token.
 pub fn server_token(port: u16) -> Result<(String, Option<PathBuf>), AutomationError> {
@@ -209,7 +209,7 @@ impl AuthDeadline {
     pub fn start(stream: &TcpStream, timeout: Duration) -> std::io::Result<AuthDeadline> {
         let stream = stream.try_clone()?;
         let (tx, rx) = channel::<()>();
-        std::thread::Builder::new().name("materialcraft-auth-deadline".into()).spawn(move || {
+        std::thread::Builder::new().name("materialwaraq-auth-deadline".into()).spawn(move || {
             // Dropping the deadline disconnects the channel and ends this thread at once
             if let Err(RecvTimeoutError::Timeout) = rx.recv_timeout(timeout) {
                 let _ = stream.shutdown(Shutdown::Both);

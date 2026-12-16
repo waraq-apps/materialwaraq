@@ -1,7 +1,7 @@
 //! `view.3d`: the view after the given parameters are applied. Everything is checked before
 //! anything changes, so a rejected parameter leaves the view as it was.
 
-use materialcraft_geom::view::{
+use materialwaraq_geom::view::{
     AmbientLight, Background, ColorSpace, HeightTechnique, MaterialParameter, MaterialValue, MeshInfo, PointLight, Projection, Shader, View3d, ViewChannels,
 };
 use serde_json::Value as J;

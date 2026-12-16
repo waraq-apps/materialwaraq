@@ -1,5 +1,5 @@
 use crate::{Cooked, identifier};
-use materialcraft_core::{ComponentUsage, Graph, Node, NodeId, Value};
+use materialwaraq_core::{ComponentUsage, Graph, Node, NodeId, Value};
 
 pub fn output_usage(node: &Node) -> &'static str {
     let index = match node.params.get("usage") {
@@ -9,7 +9,7 @@ pub fn output_usage(node: &Node) -> &'static str {
     };
     ComponentUsage::from_index(index).id
 }
-use craft_texture::Image;
+use waraq_texture::Image;
 
 /// The graph's output nodes with their usage id and image, in node order
 pub fn outputs<'c>(graph: &Graph, cooked: &'c Cooked) -> Vec<(NodeId, &'static str, String, Option<&'c Image>)> {

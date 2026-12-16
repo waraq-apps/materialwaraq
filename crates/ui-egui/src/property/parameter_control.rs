@@ -1,17 +1,17 @@
 //! A parameter's row in the Properties panel: the label, the literal control, and the actions, "Edit function" and
 //! inheritance buttons at the row's end.
 
-use crate::{MaterialCraftApp, i18n::tr, i18n::trf};
-use craft_behavior::IconId;
-use craft_ui::buttons::IconButton;
-use craft_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _, Trigger};
-use craft_ui::display::{Icon, Text};
-use craft_ui::layout_components::Row;
-use craft_ui::menu::{Menu, MenuPick, MenuRow, menu_rows};
-use craft_ui::primitives::IconSpec;
-use craft_ui::style::TypeRole;
+use crate::{MaterialWaraqApp, i18n::tr, i18n::trf};
+use waraq_behavior::IconId;
+use waraq_ui::buttons::IconButton;
+use waraq_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _, Trigger};
+use waraq_ui::display::{Icon, Text};
+use waraq_ui::layout_components::Row;
+use waraq_ui::menu::{Menu, MenuPick, MenuRow, menu_rows};
+use waraq_ui::primitives::IconSpec;
+use waraq_ui::style::TypeRole;
 use egui::Ui;
-use materialcraft_engine::{
+use materialwaraq_engine::{
     core::{BaseParameter, FunctionGraph, Graph, Node, NodeId, ParameterInheritance, Value, ValueType},
     nodes::ParameterDescriptor,
 };
@@ -38,7 +38,7 @@ enum Action {
 
 /// Opens the Expose dialog for that parameter as the actions menu's Expose row does; `Err` when the node or the
 /// parameter is missing or its value cannot be captured.
-pub(crate) fn expose(app: &mut MaterialCraftApp, node: NodeId, parameter: &str) -> Result<(), String> {
+pub(crate) fn expose(app: &mut MaterialWaraqApp, node: NodeId, parameter: &str) -> Result<(), String> {
     let graph = app.session.graph().map_err(|error| error.to_string())?;
     let node = graph.node(node).map_err(|error| error.to_string())?;
     let descriptor = ParameterDescriptor::for_node(&app.session.pkg, node, parameter).ok_or_else(|| format!("the node has no parameter `{parameter}`"))?;
@@ -66,7 +66,7 @@ fn bound<'n>(node: &'n Node, id: &str, base: Option<BaseParameter>, graph: Optio
 }
 
 /// The cooked value of a parameter, when the preview is current and the node cooked without error.
-fn evaluated(app: &MaterialCraftApp, node: NodeId, id: &str, base: Option<BaseParameter>) -> Option<Value> {
+fn evaluated(app: &MaterialWaraqApp, node: NodeId, id: &str, base: Option<BaseParameter>) -> Option<Value> {
     crate::cook::preview_ready(app)
         .then(|| app.session.cooked.nodes.get(&node))
         .flatten()
@@ -123,12 +123,12 @@ fn actions(
 /// line ends with the actions `literal` is handed: the actions menu, "Edit function" while driven and, for a base
 /// parameter, the inheritance menu. Returns whether the parameter is driven.
 pub(super) fn row(
-    app: &mut MaterialCraftApp,
+    app: &mut MaterialWaraqApp,
     ui: &mut Ui,
     node: &Node,
     descriptor: &ParameterDescriptor,
     base: Option<BaseParameter>,
-    mut literal: impl FnMut(&mut MaterialCraftApp, &mut Ui, super::parameter::Actions<'_>),
+    mut literal: impl FnMut(&mut MaterialWaraqApp, &mut Ui, super::parameter::Actions<'_>),
 ) -> bool {
     let (function, bound) = {
         let graph = app.session.graph().ok();
@@ -185,7 +185,7 @@ pub(super) fn row(
         };
         if driven {
             let caption = |ui: &mut Ui| {
-                let text = Text::new(super::caption::marked(&label, unsaved)).tone(craft_theme::variant::Tone::Accent);
+                let text = Text::new(super::caption::marked(&label, unsaved)).tone(waraq_theme::variant::Tone::Accent);
                 let _ = if unsaved { text.italic() } else { text }.show(ui);
             };
             super::caption::line(ui, caption, &mut actions);
@@ -201,7 +201,7 @@ pub(super) fn row(
     if let Some(input) = bound {
         Row::new().show(ui, |ui, _| {
             Icon::new(IconSpec::svg(IconId::new("link"))).show(ui);
-            Text::new(input.to_owned()).role(TypeRole::Caption).tone(craft_theme::variant::Tone::Accent).show(ui);
+            Text::new(input.to_owned()).role(TypeRole::Caption).tone(waraq_theme::variant::Tone::Accent).show(ui);
         });
     }
 
@@ -221,7 +221,7 @@ pub(super) fn row(
 }
 
 /// Runs what a pick in the actions menu asks for.
-fn run(app: &mut MaterialCraftApp, node: &Node, descriptor: &ParameterDescriptor, base: Option<BaseParameter>, evaluated: Option<&Value>, action: Action) {
+fn run(app: &mut MaterialWaraqApp, node: &Node, descriptor: &ParameterDescriptor, base: Option<BaseParameter>, evaluated: Option<&Value>, action: Action) {
     match action {
         Action::Empty | Action::Constant => {
             let constant = action == Action::Constant;
@@ -234,7 +234,7 @@ fn run(app: &mut MaterialCraftApp, node: &Node, descriptor: &ParameterDescriptor
             }
         }
         Action::EditFunction => edit(app, node, descriptor, base),
-        Action::EditInput => app.inspected_graph = Some(materialcraft_engine::GraphTarget::active(&app.session)),
+        Action::EditInput => app.inspected_graph = Some(materialwaraq_engine::GraphTarget::active(&app.session)),
         Action::Expose => super::ExposeParameterDialog::open(app, node.id, &descriptor.id, &descriptor.label, evaluated),
         Action::Bind(input) => {
             app.run("graph.node.bind", json!({"id": node.id, "param": descriptor.id, "base": base.is_some(), "input": input}));
@@ -245,7 +245,7 @@ fn run(app: &mut MaterialCraftApp, node: &Node, descriptor: &ParameterDescriptor
     }
 }
 
-fn edit(app: &mut MaterialCraftApp, node: &Node, descriptor: &ParameterDescriptor, base: Option<BaseParameter>) {
+fn edit(app: &mut MaterialWaraqApp, node: &Node, descriptor: &ParameterDescriptor, base: Option<BaseParameter>) {
     if base.is_none()
         && let Some(input) = node.bindings.get(&descriptor.id)
         && app.run("graph.node.bind", json!({"id": node.id, "param": descriptor.id, "base": base.is_some(), "input": input})).is_none()
@@ -305,7 +305,7 @@ mod tests {
 
     #[test]
     fn parameter_actions_offer_what_the_parameter_state_allows() {
-        let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = crate::MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         let id = NodeId(app.run("graph.node.add", json!({"def": "blur"})).unwrap()["id"].as_u64().unwrap());
         let graph = app.session.graph().unwrap();
         let node = graph.node(id).unwrap().clone();

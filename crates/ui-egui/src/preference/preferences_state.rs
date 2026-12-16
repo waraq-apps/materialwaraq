@@ -6,16 +6,16 @@ pub(crate) struct Draft {
     /// The staged preferences.
     pub(super) prefs: Prefs,
     /// The staged shortcut overrides.
-    pub(super) overrides: craft_keymap::Overrides,
+    pub(super) overrides: waraq_keymap::Overrides,
     /// The committed preferences the draft started from, which tell the user's edits apart.
     pub(super) base_prefs: Prefs,
     /// The committed shortcut overrides the draft started from.
-    pub(super) base_overrides: craft_keymap::Overrides,
+    pub(super) base_overrides: waraq_keymap::Overrides,
 }
 
 impl Draft {
     /// A draft equal to the committed `prefs` and `overrides`.
-    pub(super) fn of(prefs: &Prefs, overrides: &craft_keymap::Overrides) -> Draft {
+    pub(super) fn of(prefs: &Prefs, overrides: &waraq_keymap::Overrides) -> Draft {
         Draft { prefs: prefs.clone(), overrides: overrides.clone(), base_prefs: prefs.clone(), base_overrides: overrides.clone() }
     }
 
@@ -35,7 +35,7 @@ impl Draft {
 
     /// `committed` with the shortcut entries the user added, changed or reset in the draft, so Apply keeps a shortcut
     /// a command changed meanwhile that the user left alone.
-    pub(super) fn merged_overrides(&self, committed: &craft_keymap::Overrides) -> craft_keymap::Overrides {
+    pub(super) fn merged_overrides(&self, committed: &waraq_keymap::Overrides) -> waraq_keymap::Overrides {
         let mut merged = committed.clone();
         let keys = self.base_overrides.iter().chain(self.overrides.iter()).map(|(key, _)| key);
         for key in keys.collect::<std::collections::BTreeSet<_>>() {
@@ -89,7 +89,7 @@ pub(crate) struct State {
     /// The staged copy, while the window is open.
     pub(super) draft: Option<Draft>,
     /// The framework preferences window's own state.
-    pub(super) window: craft_ui::patterns::preferences::PreferencesState,
+    pub(super) window: waraq_ui::patterns::preferences::PreferencesState,
 }
 
 #[cfg(test)]
@@ -100,7 +100,7 @@ mod tests {
     #[test]
     fn apply_merges_nested_fields() {
         let open = Prefs::default();
-        let mut draft = Draft::of(&open, &craft_keymap::Overrides::new());
+        let mut draft = Draft::of(&open, &waraq_keymap::Overrides::new());
         draft.prefs.camera.pan_speed = open.camera.pan_speed + 1.0;
         let mut committed = open.clone();
         committed.camera.pan_limit = open.camera.pan_limit + 2.0;
@@ -114,7 +114,7 @@ mod tests {
     /// Apply writes the shortcuts the user changed or reset and keeps one a command changed meanwhile.
     #[test]
     fn apply_merges_shortcut_entries() {
-        let mut open = craft_keymap::Overrides::new();
+        let mut open = waraq_keymap::Overrides::new();
         open.insert("node.add.blur", vec!["F2".into()]);
         let mut draft = Draft::of(&Prefs::default(), &open);
         draft.overrides.insert("node.add.blend", vec!["F3".into()]);

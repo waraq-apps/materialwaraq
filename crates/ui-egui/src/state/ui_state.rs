@@ -31,7 +31,7 @@ pub struct UiState {
     /// Recently opened or saved packages, newest first
     pub recent: Vec<String>,
     /// New graph dialog fields
-    pub new_graph_kind: materialcraft_engine::core::GraphKind,
+    pub new_graph_kind: materialwaraq_engine::core::GraphKind,
     pub new_graph_template: String,
     pub new_graph_name: String,
     pub new_graph_size: u32,
@@ -40,7 +40,7 @@ pub struct UiState {
     pub new_graph_linked: bool,
     /// The category of templates shown; `None` lists them all
     #[serde(skip)]
-    pub new_graph_category: Option<materialcraft_engine::core::GraphKind>,
+    pub new_graph_category: Option<materialwaraq_engine::core::GraphKind>,
     /// The package a new graph goes in; `None` is a new package
     #[serde(skip)]
     pub new_graph_package: Option<u64>,
@@ -61,7 +61,7 @@ pub struct UiState {
     /// The Preferences window's open page (`"general"`, `"graph"`, ...)
     pub preferences_page: String,
     /// The user's changes to the node-creation shortcuts, over the app catalog's defaults
-    pub shortcut_overrides: craft_keymap::Overrides,
+    pub shortcut_overrides: waraq_keymap::Overrides,
     /// The Export outputs groups closed this session
     #[serde(skip)]
     pub export_closed: std::collections::BTreeSet<String>,
@@ -85,7 +85,7 @@ impl Default for UiState {
             library_selected: None,
             library_tree_width: 0.0,
             recent: Vec::new(),
-            new_graph_kind: materialcraft_engine::core::GraphKind::Material,
+            new_graph_kind: materialwaraq_engine::core::GraphKind::Material,
             new_graph_template: "pbr".into(),
             new_graph_name: "New_graph".into(),
             new_graph_size: 1024,

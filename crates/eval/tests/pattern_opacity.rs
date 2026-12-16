@@ -1,5 +1,5 @@
-use materialcraft_core::{FunctionGraph, Graph, OutputFormat, Package, PatternGraph, PatternNodeKind, Value, ValueType};
-use materialcraft_eval::{Cache, Options, cook};
+use materialwaraq_core::{FunctionGraph, Graph, OutputFormat, Package, PatternGraph, PatternNodeKind, Value, ValueType};
+use materialwaraq_eval::{Cache, Options, cook};
 use std::sync::Mutex;
 
 #[test]
@@ -63,7 +63,7 @@ fn pattern_seeds_distinguish_published_integers_from_assignments() {
     }
 }
 
-fn first_local_probe() -> (Package, materialcraft_core::NodeId) {
+fn first_local_probe() -> (Package, materialwaraq_core::NodeId) {
     let mut graph = Graph::new("First quadrant read");
     graph.size = [4; 2];
     graph.format = OutputFormat::F32;
@@ -116,10 +116,10 @@ fn bound_pattern_property_changes_the_first_local_read_at_equal_opacity() {
     graph.node_mut(stamp).unwrap().functions.clear();
     graph.output_size_function = Some(FunctionGraph::input("offset", ValueType::Integer2));
     options.overrides.insert("offset".into(), Value::Int2([0; 2]));
-    for (mode, expected) in [(materialcraft_core::SizeMode::RelativeToParent, 0.625), (materialcraft_core::SizeMode::Absolute, 0.375)] {
+    for (mode, expected) in [(materialwaraq_core::SizeMode::RelativeToParent, 0.625), (materialwaraq_core::SizeMode::Absolute, 0.375)] {
         let base = &mut package.graphs[0].node_mut(stamp).unwrap().base;
         base.size_mode = mode;
-        base.size = if mode == materialcraft_core::SizeMode::Absolute { [4; 2] } else { [0; 2] };
+        base.size = if mode == materialwaraq_core::SizeMode::Absolute { [4; 2] } else { [0; 2] };
         let result = cook(&package, 0, &options, &cache);
         assert_eq!(result.nodes[&stamp].error, None);
         assert_eq!(result.image(stamp, 0).unwrap().get_gray(0, 0, false), expected, "{mode:?}");
@@ -220,7 +220,7 @@ fn transform_matte_and_mip_level_follow_the_resolved_sampling_modes() {
         node.functions.insert("mip_mode".into(), FunctionGraph::input("mode", ValueType::Integer));
         for axes in [[true, true], [false, true], [true, false], [false, false]] {
             let base = &mut package.graphs[0].node_mut(transform).unwrap().base;
-            base.tiling_mode = materialcraft_core::ParameterInheritance::Absolute;
+            base.tiling_mode = materialwaraq_core::ParameterInheritance::Absolute;
             base.tiling = axes;
             for mode in [0, 1, 0] {
                 options.overrides.insert("mode".into(), Value::Int(mode));

@@ -2,7 +2,7 @@
 //! and the Plugin Manager
 
 use egui_kittest::kittest::Queryable;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
@@ -10,7 +10,7 @@ fn the_menus_and_their_windows() {
     let Some(directory) = std::env::var_os("MC_SNAPSHOT_DIR").map(std::path::PathBuf::from) else { return };
 
     std::fs::create_dir_all(&directory).unwrap();
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     let mut harness = super::harness(app, 1600.0, 960.0);
     super::settle(&mut harness, 8);
 

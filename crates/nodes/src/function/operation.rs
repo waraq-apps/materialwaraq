@@ -4,7 +4,7 @@ use super::{
     instruction::Instruction,
     value_type::{self, boolean, dimensions, floats, integers},
 };
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use std::collections::BTreeMap;
 
 pub(super) fn evaluate(
@@ -49,9 +49,9 @@ pub(super) fn evaluate(
             }
             // Unset numeric variables start at typed zero in a value processor.
             None if !name.starts_with('$') || context.scope == super::FunctionScope::ValueProcessor => {
-                materialcraft_core::ValueType::from_code(instruction.type_code)
-                    .filter(|kind| *kind != materialcraft_core::ValueType::String)
-                    .map(materialcraft_core::ValueType::default_value)
+                materialwaraq_core::ValueType::from_code(instruction.type_code)
+                    .filter(|kind| *kind != materialwaraq_core::ValueType::String)
+                    .map(materialwaraq_core::ValueType::default_value)
                     .ok_or_else(missing)?
             }
             None => return Err(missing()),
@@ -174,11 +174,11 @@ pub(super) fn evaluate(
             let uniform_sampler = context.scope == super::FunctionScope::ValueProcessor || context.scope.is_pattern();
             let pixel = match image {
                 Some(image) if uniform_sampler => {
-                    let format = context.image_formats.get(index).copied().unwrap_or(materialcraft_core::OutputFormat::F32);
+                    let format = context.image_formats.get(index).copied().unwrap_or(materialwaraq_core::OutputFormat::F32);
                     crate::texture_sampler::sample_uniform(image, [position[0], position[1]], format, bilinear, repeat)
                 }
                 Some(image) if context.scope == super::FunctionScope::PixelProcessor => {
-                    let format = context.image_formats.get(index).copied().unwrap_or(materialcraft_core::OutputFormat::F32);
+                    let format = context.image_formats.get(index).copied().unwrap_or(materialwaraq_core::OutputFormat::F32);
                     crate::texture_sampler::sample_pixel(image, [position[0], position[1]], format, bilinear, repeat)
                 }
                 Some(image) if !bilinear => {
@@ -191,7 +191,7 @@ pub(super) fn evaluate(
             if op == "samplecol" {
                 Value::Float4(pixel)
             } else if (uniform_sampler || context.scope == super::FunctionScope::PixelProcessor)
-                && image.is_some_and(|texture| texture.kind() == craft_texture::Kind::Color)
+                && image.is_some_and(|texture| texture.kind() == waraq_texture::Kind::Color)
             {
                 Value::Float(((pixel[1] + pixel[2]) + pixel[0]) * (1.0 / 3.0))
             } else {

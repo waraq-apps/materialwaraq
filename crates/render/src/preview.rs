@@ -8,10 +8,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::{Displacement, Light, Look, Relief};
-use craft_texture::{Image, linear_to_srgb};
-use materialcraft_geom::glam::{Vec2, Vec3};
-use materialcraft_geom::view::{Background, ColorSpace, MeshInfo, Shader, View3d, ViewChannels};
-use materialcraft_geom::{Bvh, Mesh, OrbitCamera};
+use waraq_texture::{Image, linear_to_srgb};
+use materialwaraq_geom::glam::{Vec2, Vec3};
+use materialwaraq_geom::view::{Background, ColorSpace, MeshInfo, Shader, View3d, ViewChannels};
+use materialwaraq_geom::{Bvh, Mesh, OrbitCamera};
 use rayon::prelude::*;
 
 use crate::ibl::{self, EnvImage};
@@ -40,7 +40,7 @@ impl Maps {
     pub fn from_usages<'a>(items: impl IntoIterator<Item = (&'a str, &'a Image)>) -> Maps {
         let mut m = Maps::default();
         for (usage, img) in items {
-            use materialcraft_core::MaterialChannel;
+            use materialwaraq_core::MaterialChannel;
             let Some(channel) = MaterialChannel::from_id(usage) else { continue };
 
             let slot = match channel {
@@ -172,7 +172,7 @@ pub const VIEW_TRIANGLES: usize = 500_000;
 
 /// A built-in mesh by id; unknown ids give the rounded cube.
 pub fn builtin_mesh(id: &str) -> Mesh {
-    let mut m = materialcraft_geom::primitives::builtin(id).unwrap_or_else(|| materialcraft_geom::primitives::rounded_box(Vec3::ONE, 0.15));
+    let mut m = materialwaraq_geom::primitives::builtin(id).unwrap_or_else(|| materialwaraq_geom::primitives::rounded_box(Vec3::ONE, 0.15));
     if id == "sphere" {
         // The texture wraps twice around, so texels are square at the equator
         m.uvs.iter_mut().for_each(|uv| uv.x *= 2.0);
@@ -779,7 +779,7 @@ fn jitter(x: u32, y: u32) -> Vec2 {
 }
 
 /// Where a camera ray starts and how far it reaches: the automatic near plane, or the view's own clip planes
-fn clipped(cam: &OrbitCamera, ray: &materialcraft_geom::Ray, clip: Option<[f32; 2]>) -> (Vec3, f32) {
+fn clipped(cam: &OrbitCamera, ray: &materialwaraq_geom::Ray, clip: Option<[f32; 2]>) -> (Vec3, f32) {
     let Some([near, far]) = clip else { return (ray.origin, f32::MAX) };
     let near = if near.is_finite() { near.max(0.0) } else { 0.0 };
     let far = if far.is_finite() { far.max(near) } else { f32::MAX };
@@ -903,7 +903,7 @@ fn quantized(value: f32) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_texture::Kind;
+    use waraq_texture::Kind;
 
     #[test]
     fn renders_a_material_on_every_scene() {
@@ -968,7 +968,7 @@ mod tests {
 
     /// Heights of a displaced plane's vertices (it faces +y and starts at y = 0).
     fn plane_heights(height: &Image, displacement: &Displacement) -> Vec<f32> {
-        let plane = materialcraft_geom::primitives::plane(2.0, 4);
+        let plane = materialwaraq_geom::primitives::plane(2.0, 4);
         Scene::displaced(&plane, height, displacement).mesh.positions.iter().map(|p| p.y).collect()
     }
 
@@ -1004,7 +1004,7 @@ mod tests {
     /// Without a normal map the displaced surface's own normals shade the relief; with one, the original normals stay.
     #[test]
     fn relief_normals_follow_the_displaced_surface_only_when_asked() {
-        let plane = materialcraft_geom::primitives::plane(2.0, 8);
+        let plane = materialwaraq_geom::primitives::plane(2.0, 8);
         let slope = Image::gray(16, 16, |x, _| x as f32 / 15.0);
         let tilted = |shade_relief| {
             let scene = Scene::displaced(&plane, &slope, &Displacement { shade_relief, ..displacement(0.5, 0.0) });

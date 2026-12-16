@@ -5,24 +5,24 @@ use super::function_editor::{FunctionWire, wires};
 use super::library::FunctionLibraryDrag;
 use super::node_kind::FunctionKind;
 use super::{FunctionEditor, FunctionTarget};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::graph::annotations;
 use crate::graph::editor_target::EditorTarget;
 use crate::graph::node_search::SearchWire;
 use crate::graph::search::{self, SearchEditor};
 use crate::graph::{NODE_W, PortHit, WireRef, wire_id};
-use craft_behavior::canvas::CanvasView;
-use craft_behavior::kurbo::{Point, Rect as DocRect, Vec2 as DocVec};
-use craft_behavior::value::EditEvent;
-use craft_behavior::{Selection, SelectionModel as _, keyed};
-use craft_ui::canvas::{Canvas, NavigationOptions, ViewTarget, WheelScheme, canvas_space};
-use craft_ui::canvas_controls::CanvasGrid;
-use craft_ui::contract::{Bind, CollectionEvent, DropAt, DropKind, DropPayload, DropPlace, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
-use craft_ui::graph::{AnnotationEvent, Node, NodeEvent, NodeGraph, NodeId, NodeKind, PortLabels, PortRef, PortSide, Wire, WireEvent, wire_controls};
-use craft_ui::runtime::env::with_env;
+use waraq_behavior::canvas::CanvasView;
+use waraq_behavior::kurbo::{Point, Rect as DocRect, Vec2 as DocVec};
+use waraq_behavior::value::EditEvent;
+use waraq_behavior::{Selection, SelectionModel as _, keyed};
+use waraq_ui::canvas::{Canvas, NavigationOptions, ViewTarget, WheelScheme, canvas_space};
+use waraq_ui::canvas_controls::CanvasGrid;
+use waraq_ui::contract::{Bind, CollectionEvent, DropAt, DropKind, DropPayload, DropPlace, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
+use waraq_ui::graph::{AnnotationEvent, Node, NodeEvent, NodeGraph, NodeId, NodeKind, PortLabels, PortRef, PortSide, Wire, WireEvent, wire_controls};
+use waraq_ui::runtime::env::with_env;
 use egui::{Pos2, Rect, Ui, Vec2, pos2, vec2};
-use materialcraft_engine::FunctionEdit;
-use materialcraft_engine::core::NodeId as GraphNodeId;
+use materialwaraq_engine::FunctionEdit;
+use materialwaraq_engine::core::NodeId as GraphNodeId;
 use serde_json::json;
 
 /// How far above a frame a fit reaches, so the frame's title shows.
@@ -63,7 +63,7 @@ fn picked(selection: &Selection<NodeId>, ids: &[u32]) -> Vec<u32> {
 /// The canvas of the open Function graph. Every event comes from the input its own pass applied: the framework reports
 /// a press, a drag start and a release once, in the pass that took that input, and the given selection is rebuilt
 /// from `editor.selection` each pass, so a second pass in a frame applies nothing again.
-pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui) {
+pub(super) fn canvas(app: &mut MaterialWaraqApp, editor: &mut FunctionEditor, ui: &mut Ui) {
     // A copy, so the kinds borrow the graph while the pass's events edit the session.
     let Some(graph) = editor.current(app).cloned() else { return };
     let shown_key = crate::graph::shown_key(app, &ui.ctx().clone());
@@ -89,7 +89,7 @@ pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
     }
 
     if app.ui.frame_all {
-        editor.queued.push(craft_ui::canvas::ViewRequest::Place(craft_ui::canvas::ViewCommands::FitOnScreen));
+        editor.queued.push(waraq_ui::canvas::ViewRequest::Place(waraq_ui::canvas::ViewCommands::FitOnScreen));
     }
     app.ui.frame_all = false;
 
@@ -108,7 +108,7 @@ pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
             if let Some(by) = moving
                 && editor.selection.contains(&node.id)
             {
-                pos = materialcraft_engine::graph_grid::translate(pos, by.into(), app.session.snap_grid(snap));
+                pos = materialwaraq_engine::graph_grid::translate(pos, by.into(), app.session.snap_grid(snap));
             }
             let rect = FunctionKind::rect(node, pos);
             match &carried {
@@ -164,7 +164,7 @@ pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
     let mut shown = None;
     // The editor is an instance of the graph scope around its canvas, as the 2D view is of its own: the graph keys
     // reach the canvas when it has the keyboard, as an opened graph does, and the node graph inside it.
-    let _ = craft_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
+    let _ = waraq_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
         shown = Some(with_env(
             ui,
             |scope| {
@@ -188,7 +188,7 @@ pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
                         let mut nodes = NodeGraph::new(&rects, &kinds, &graph_wires)
                             .label(crate::i18n::tr("Function nodes"))
                             .command_scope(crate::commands::GRAPH_SCOPE)
-                            .space(craft_ui::contract::SpaceAction::None)
+                            .space(waraq_ui::contract::SpaceAction::None)
                             .keeps_tab(tab_search)
                             .allow_empty(true)
                             .selection(Bind::given(given.clone()))
@@ -314,7 +314,7 @@ pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
 
 /// A node move: the update previews the offset, the commit moves the selection by it; a press with no drag moves
 /// nothing, as the offset stays under half a unit.
-fn moved(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, edit: &EditEvent<Vec2>, snap: bool) {
+fn moved(app: &mut MaterialWaraqApp, editor: &mut FunctionEditor, edit: &EditEvent<Vec2>, snap: bool) {
     match edit {
         EditEvent::Update { value, .. } => app.graph.node_move = Some(*value),
         EditEvent::Commit { after: by, .. } | EditEvent::Set { after: by, .. } => {
@@ -329,8 +329,8 @@ fn moved(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, edit: &EditEve
 }
 
 /// Takes `wire` off its input.
-fn disconnect(app: &mut MaterialCraftApp, editor: &FunctionEditor, wire: WireRef) {
-    let target = editor.command_target().map(materialcraft_engine::SelectionTarget::Function);
+fn disconnect(app: &mut MaterialWaraqApp, editor: &FunctionEditor, wire: WireRef) {
+    let target = editor.command_target().map(materialwaraq_engine::SelectionTarget::Function);
     let wires = vec![wire];
     let mut selected = Selection::default();
     crate::graph::wire_actions::edit(app, &wires, &mut selected, target, "graph.wire.delete");
@@ -338,7 +338,7 @@ fn disconnect(app: &mut MaterialCraftApp, editor: &FunctionEditor, wire: WireRef
 
 /// A drop from outside the canvas at graph point `at`: a library function or operation, a graph from the Explorer as
 /// an instance, or a library entry. The new node is selected.
-fn dropped(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, payload: &DropPayload, at: Pos2, snap: bool) {
+fn dropped(app: &mut MaterialWaraqApp, editor: &mut FunctionEditor, payload: &DropPayload, at: Pos2, snap: bool) {
     let corner = [at.x - NODE_W * 0.5, at.y - 20.0];
     let new_id = |result: &serde_json::Value| result.get("id").and_then(serde_json::Value::as_u64).and_then(|id| u32::try_from(id).ok());
     if let Some(entry) = payload.get::<FunctionLibraryDrag>() {
@@ -364,7 +364,7 @@ fn dropped(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, payload: &Dr
 type Hits = (Vec<(GraphNodeId, Rect)>, Vec<PortHit>, Vec<(WireRef, [Pos2; 4])>);
 
 /// Stores what the pass drew, in screen points, for `ui.inspect` and scripted input.
-fn publish_geometry(nodes: &[materialcraft_engine::core::FunctionNode], ids: &[u32], rects: &[Rect], live: &[FunctionWire], view: &CanvasView) -> Hits {
+fn publish_geometry(nodes: &[materialwaraq_engine::core::FunctionNode], ids: &[u32], rects: &[Rect], live: &[FunctionWire], view: &CanvasView) -> Hits {
     let kinds: Vec<FunctionKind<'_>> = nodes.iter().map(|node| FunctionKind::new(node, false)).collect();
     let port_at = |at: usize, port: usize| rects.get(at).zip(kinds.get(at)).map(|(rect, kind)| rect.min + kind.port_offset(port, rect.size()));
     let screen_rects =
@@ -380,7 +380,7 @@ fn publish_geometry(nodes: &[materialcraft_engine::core::FunctionNode], ids: &[u
                 port: if port == output { "output".to_owned() } else { port.to_string() },
                 label: kind.port_name(port),
                 pos: to_screen(view, pos),
-                kind: materialcraft_engine::nodes::PortKind::Value,
+                kind: materialwaraq_engine::nodes::PortKind::Value,
             });
         }
     }
@@ -399,7 +399,7 @@ fn publish_geometry(nodes: &[materialcraft_engine::core::FunctionNode], ids: &[u
 
 /// The end of every pass: the standalone editor's camera and selection are the session's, and the inspected node
 /// follows the selection.
-fn finish(app: &mut MaterialCraftApp, editor: &mut FunctionEditor) {
+fn finish(app: &mut MaterialWaraqApp, editor: &mut FunctionEditor) {
     if editor.target == FunctionTarget::Graph {
         app.ui.graph_camera = crate::state::GraphCamera::from_view(&editor.view);
         app.session.selection = editor.selection.iter().map(|id| graph_id(*id)).collect();

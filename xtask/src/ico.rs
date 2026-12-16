@@ -161,11 +161,11 @@ mod tests {
     #[test]
     fn committed_icons_are_valid() {
         let dir = crate::root().join("assets/app-icon");
-        if let Ok(ico) = std::fs::read(dir.join("materialcraft.ico")) {
+        if let Ok(ico) = std::fs::read(dir.join("materialwaraq.ico")) {
             assert_eq!(&ico[..4], &[0, 0, 1, 0]);
             assert!(u16::from_le_bytes([ico[4], ico[5]]) >= 4);
         }
-        if let Ok(icns) = std::fs::read(dir.join("materialcraft.icns")) {
+        if let Ok(icns) = std::fs::read(dir.join("materialwaraq.icns")) {
             assert_eq!(&icns[..4], b"icns");
             assert_eq!(u32::from_be_bytes(icns[4..8].try_into().unwrap()) as usize, icns.len());
         }

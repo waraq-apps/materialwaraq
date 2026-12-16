@@ -1,6 +1,6 @@
 use super::pattern_stamp::PatternStamp;
 use crate::function::Program;
-use materialcraft_core::{PatternNode, Value};
+use materialwaraq_core::{PatternNode, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// A terminal draw can reuse its properties across positions when its programs
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn branch_programs_share_renumbered_connections_and_distinguish_rewired_operands() {
-        use materialcraft_core::{FunctionGraph, PatternGraph, PatternNodeKind};
+        use materialwaraq_core::{FunctionGraph, PatternGraph, PatternNodeKind};
 
         let cases = [(1, [5, 9, 4], false, 1), (2, [32, 31, 33], false, 1), (3, [32, 31, 33], true, 3)].map(|(id, ids, reverse, expected)| {
             let mut offset = FunctionGraph::default();

@@ -1,6 +1,6 @@
-use craft_texture::{Image, Kind};
-use materialcraft_core::{Gradient, GradientKey, OutputFormat, PatternGraph, PatternNodeKind, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::{Gradient, GradientKey, OutputFormat, PatternGraph, PatternNodeKind, Value};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
 fn cook(id: &str, inputs: &[Option<Image>], values: &[(&str, Value)], size: [u32; 2], tile: bool) -> Image {
@@ -191,7 +191,7 @@ fn levels_applies_signed_gamma_before_mapping_the_output_range() {
 #[test]
 fn levels_filters_stored_integer_texels_before_remapping_the_range() {
     let field = Image::gray(4, 8, |x, y| ((7 * x + 11 * y + 19 * x * y + 9) % 2000) as f32 / 65535.0);
-    let input = materialcraft_nodes::output_precision::apply(field, OutputFormat::U16);
+    let input = materialwaraq_nodes::output_precision::apply(field, OutputFormat::U16);
     let image = cook("levels", &[Some(input)], &[], [8, 8], true);
     let row = std::array::from_fn(|x| image.get_gray(x as i64, 0, false).to_bits());
     assert_eq!(row, [0x396000e9, 0x393000b7, 0x396000e9, 0x39900094, 0x39a800a9, 0x39c800ce, 0x39e000e9, 0x39c800ce]);
@@ -207,9 +207,9 @@ fn levels_stores_an_enlarged_input_at_half_precision_before_applying_the_curve()
     ];
     for (width, expected) in [(4, 0x3e620000), (16, 0x3e1f4000)] {
         let field = Image::gray(width, 8, |x, y| ((341 + 3279 * x + 9759 * y + 1737 * x * y) % 65536) as f32 / 65535.0);
-        let input = materialcraft_nodes::output_precision::apply(field, OutputFormat::U16);
+        let input = materialwaraq_nodes::output_precision::apply(field, OutputFormat::U16);
         let image = cook_format("levels", &[Some(input)], &params, [8, 8], true, OutputFormat::F16);
-        let stored = materialcraft_nodes::output_precision::apply(image, OutputFormat::F16);
+        let stored = materialwaraq_nodes::output_precision::apply(image, OutputFormat::F16);
         assert_eq!(stored.get_gray(5, 2, false).to_bits(), expected, "source width {width}");
     }
 }
@@ -228,7 +228,7 @@ fn grayscale_levels_averages_rgb_controls_before_bounding_integer_endpoints() {
     let floating = cook("levels", &input, &params, [1, 1], true);
     assert_eq!(floating.get_gray(0, 0, false).to_bits(), 0x3f5a44c2);
     let integer = cook_format("levels", &input, &params, [1, 1], true, OutputFormat::U16);
-    let stored = materialcraft_nodes::output_precision::apply(integer, OutputFormat::U16);
+    let stored = materialwaraq_nodes::output_precision::apply(integer, OutputFormat::U16);
     assert_eq!((stored.get_gray(0, 0, false) * 65535.0).round(), 55876.0);
 
     let flat = [("out_low", Value::Float4([0.01341; 4])), ("out_high", Value::Float4([0.01341; 4]))];
@@ -249,7 +249,7 @@ fn integer_levels_bounds_the_four_endpoints_before_applying_gamma() {
     let input = [Some(Image::filled(1, 1, Kind::Color, [0.125; 4]))];
     for (format, max, expected) in [(OutputFormat::U8, 255.0, [64, 88, 81, 158]), (OutputFormat::U16, 65535.0, [16323, 22684, 20789, 40620])] {
         let image = cook_format("levels", &input, &params, [1, 1], false, format);
-        let stored = materialcraft_nodes::output_precision::apply(image, format);
+        let stored = materialwaraq_nodes::output_precision::apply(image, format);
         assert_eq!(stored.get(0, 0, false).map(|v| (v * max).round() as u16), expected);
     }
 }
@@ -435,12 +435,12 @@ fn sharpen_preserves_finite_hdr_constant() {
 #[test]
 fn zero_blur_copies_through_the_output_precision_when_resizing() {
     let field = Image::gray(32, 32, |x, y| (((17 * x + 113 * y + 59 * x * y + 19) * 7919) % 65536) as f32 / 65535.0);
-    let input = [Some(materialcraft_nodes::output_precision::apply(field, OutputFormat::U16))];
+    let input = [Some(materialwaraq_nodes::output_precision::apply(field, OutputFormat::U16))];
     for (intensity, expected) in [(0.0, [145, 139]), (0.0009765625, [146, 140]), (3.2, [146, 140]), (-3.2, [146, 140])] {
         let params = [("intensity", Value::Float(intensity))];
         for id in ["blur", "directional_blur"] {
             let result = cook_format(id, &input, &params, [8, 8], true, OutputFormat::U8);
-            let stored = materialcraft_nodes::output_precision::apply(result, OutputFormat::U8);
+            let stored = materialwaraq_nodes::output_precision::apply(result, OutputFormat::U8);
             assert_eq!([2, 5].map(|x| (stored.get_gray(x, 0, false) * 255.0).round() as u8), expected, "{id} intensity {intensity}");
         }
     }
@@ -482,7 +482,7 @@ fn box_blur_stores_the_horizontal_pass_with_unequal_pixel_sizes() {
             vars: &vars,
         };
         let image = (blur.cook)(&context).unwrap().remove(0);
-        let stored = materialcraft_nodes::output_precision::apply(image, OutputFormat::U8);
+        let stored = materialwaraq_nodes::output_precision::apply(image, OutputFormat::U8);
         let codes = [(0, 0), (5, 0), (13, 17), (31, 31)].map(|(x, y)| (stored.get_gray(x, y, false) * 255.0).round() as u32);
         assert_eq!(codes, expected, "pixel size {size:?}");
     }
@@ -503,7 +503,7 @@ fn three_texel_blurs_keep_tap_order_and_intermediate_storage() {
         (OutputFormat::F32, 0x3e15e059, 0x3ee55957),
     ] {
         let image = cook_format("blur", &input, &controls, [64; 2], true, format);
-        let stored = materialcraft_nodes::output_precision::apply(image, format);
+        let stored = materialwaraq_nodes::output_precision::apply(image, format);
         assert_eq!(stored.get_gray(32, 32, true).to_bits(), center);
         assert_eq!(stored.get_gray(11, 13, true).to_bits(), off_center);
     }
@@ -714,7 +714,7 @@ fn oblique_blur_combines_the_first_aligned_endpoint_with_its_neighbor() {
         .with_integer_sampling(true);
     let params = [("intensity", Value::Float(6.5793753)), ("angle", Value::Float(0.4375))];
     let output = cook_format("directional_blur", &[Some(field)], &params, [256; 2], true, OutputFormat::U8);
-    assert_eq!(materialcraft_nodes::output_precision::apply(output, OutputFormat::U8).get_gray(161, 11, false), 116.0 / 255.0);
+    assert_eq!(materialwaraq_nodes::output_precision::apply(output, OutputFormat::U8).get_gray(161, 11, false), 116.0 / 255.0);
 }
 
 #[test]
@@ -782,7 +782,7 @@ fn oblique_blur_samples_stored_levels_across_the_tile_seam() {
     let input = [Some(impulse_and_stripes())];
     let params = [("intensity", Value::Float(10.75)), ("angle", Value::Float(0.0625))];
     let blurred = cook_format("directional_blur", &input, &params, [128; 2], true, OutputFormat::U8);
-    let stored = materialcraft_nodes::output_precision::apply(blurred, OutputFormat::U8);
+    let stored = materialwaraq_nodes::output_precision::apply(blurred, OutputFormat::U8);
     for (x, y, expected) in [(0, 65, [0, 0, 57, 116]), (127, 52, [0, 0, 0, 88]), (64, 64, [17, 26, 61, 99])] {
         assert_eq!(stored.get(x, y, false).map(|v| (v * 255.0).round() as u8), expected, "({x}, {y})");
     }
@@ -821,7 +821,7 @@ fn wide_blur_reduces_aligned_runs_at_the_destination_precision() {
         (OutputFormat::F32, [0x3ebbdad5, 0x3ed25b4e, 0x3ec322fc, 0x3eb6834f]),
     ] {
         let output = cook_format("blur", &input, &params, [64, 128], true, format);
-        assert_eq!(materialcraft_nodes::output_precision::apply(output, format).get(11, 37, false).map(f32::to_bits), expected);
+        assert_eq!(materialwaraq_nodes::output_precision::apply(output, format).get(11, 37, false).map(f32::to_bits), expected);
     }
     let clamped = cook("blur", &input, &params, [64, 128], false);
     assert_eq!(clamped.get(0, 1, false).map(f32::to_bits), [0xbf1b2df1, 0xbeeaad75, 0xbe9eff07, 0xbe26a135]);

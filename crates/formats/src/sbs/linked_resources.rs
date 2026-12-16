@@ -4,7 +4,7 @@ use super::{
     sbs_reader::SbsReader,
     xml::{child_element, child_value},
 };
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 use roxmltree::Node;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -53,9 +53,9 @@ pub(super) fn read(reader: &mut SbsReader<'_, '_>, content: Node<'_, '_>, pkg: &
         let result = (|| -> Result<(), String> {
             let bytes = linked(&file).ok_or("source package is unavailable")?;
             remaining = remaining.checked_sub(bytes.len()).ok_or("linked resource XML exceeds 64 MiB")?;
-            let package_doc = craft_sbs::PackageDocument::parse_with_limits(&bytes, MAX_SOURCE_BYTES as u64, MAX_XML_NODES).map_err(|err| match err {
-                craft_sbs::Error::InvalidUtf8(_) => "source package is not UTF-8",
-                craft_sbs::Error::NotPackage => "source is not an SBS package",
+            let package_doc = waraq_sbs::PackageDocument::parse_with_limits(&bytes, MAX_SOURCE_BYTES as u64, MAX_XML_NODES).map_err(|err| match err {
+                waraq_sbs::Error::InvalidUtf8(_) => "source package is not UTF-8",
+                waraq_sbs::Error::NotPackage => "source is not an SBS package",
                 _ => "source package is not valid XML",
             })?;
             let document = package_doc.document();
@@ -82,7 +82,7 @@ pub(super) fn read(reader: &mut SbsReader<'_, '_>, content: Node<'_, '_>, pkg: &
                     if let Some(left) = remaining_data.checked_sub(imported.bytes.len()) {
                         remaining_data = left;
                     } else {
-                        imported.bytes = materialcraft_core::ResourceBytes::new(Vec::new());
+                        imported.bytes = materialwaraq_core::ResourceBytes::new(Vec::new());
                         reader.warnings.add("Linked resource data exceeds 256 MiB; remaining data is unavailable");
                     }
                 }

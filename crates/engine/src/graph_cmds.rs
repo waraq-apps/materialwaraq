@@ -2,7 +2,7 @@
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::{Graph, MAX_SIZE_LOG2, NodeId, OutputFormat, Value};
+use materialwaraq_core::{Graph, MAX_SIZE_LOG2, NodeId, OutputFormat, Value};
 
 use crate::commands::{CommandSpec, always, bad, boolp, has_graph, has_selection, i64p, ids_param, strp, u64p};
 use crate::{Result, Session, cmd};
@@ -198,7 +198,7 @@ fn cook(session: &mut Session, parameters: &J) -> Result<J> {
         "nodes": cooked.nodes.iter().map(|(id, result)| {
             let node = graph.node(*id).ok();
             json!({"id": id.0, "def": node.map(|node| node.def.clone()), "ms": result.ms, "cached": result.cached, "error": result.error,
-                   "size": result.outputs.first().and_then(materialcraft_eval::NodeOutput::as_image).map(|image| [image.width(), image.height()])})
+                   "size": result.outputs.first().and_then(materialwaraq_eval::NodeOutput::as_image).map(|image| [image.width(), image.height()])})
         }).collect::<Vec<_>>(),
     }))
 }
@@ -252,7 +252,7 @@ fn preset_save(s: &mut Session, p: &J) -> Result<J> {
         let g = s.graph_mut()?;
         let values = g.exposed.iter().filter_map(|e| g.input_value(&e.id).map(|v| (e.id.clone(), v.clone()))).collect();
         g.presets.retain(|x| x.name != name);
-        g.presets.push(materialcraft_core::Preset { name: name.clone(), values });
+        g.presets.push(materialwaraq_core::Preset { name: name.clone(), values });
         Ok(json!({"presets": g.presets.len()}))
     })
 }
@@ -318,7 +318,7 @@ fn from_selection(s: &mut Session, p: &J) -> Result<J> {
     s.edit("Create graph from selection", |s| {
         let name = crate::folder_path::unique(&s.pkg, "", base);
         let src = s.graph()?.clone();
-        let mut sub = materialcraft_core::Graph::new(&name);
+        let mut sub = materialwaraq_core::Graph::new(&name);
         sub.size = src.size;
         sub.seed = src.seed;
         sub.format = OutputFormat::Inherit;
@@ -344,7 +344,7 @@ fn from_selection(s: &mut Session, p: &J) -> Result<J> {
             }
             let ident = format!("output_{}", outputs.len() + 1);
             let id = sub.add_node("output", [rect[0] + rect[2] + 80.0, rect[1] + outputs.len() as f32 * 120.0]);
-            let usage = materialcraft_core::ComponentUsage::ANY_INDEX;
+            let usage = materialwaraq_core::ComponentUsage::ANY_INDEX;
             sub.node_mut(id)?.params.extend([("identifier".to_string(), Value::Text(ident.clone())), ("usage".to_string(), Value::Enum(usage))]);
             sub.connect(c.from, &c.from_port, id, "input")?;
             outputs.push((c.from, c.from_port.clone(), ident));

@@ -3,11 +3,11 @@ use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{FunctionGraph, Graph, Package},
 };
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
@@ -33,7 +33,7 @@ impl egui::DroppedFile for Dropped {
     }
 }
 
-fn harness(render: bool) -> Harness<'static, MaterialCraftApp> {
+fn harness(render: bool) -> Harness<'static, MaterialWaraqApp> {
     let mut package = Package::new("Source");
     let mut function = Graph::new("Helper");
     function.function = Some(FunctionGraph::default());
@@ -41,24 +41,24 @@ fn harness(render: bool) -> Harness<'static, MaterialCraftApp> {
     function.attributes.label = "Readable helper".into();
     function.attributes.author_url = "https://example.org".into();
     package.graphs = vec![Graph::new("Material"), function];
-    let mut app = MaterialCraftApp::headless(Session::new(package), UiState::default());
+    let mut app = MaterialWaraqApp::headless(Session::new(package), UiState::default());
     app.run("file.newPackage", json!({"name": "Canvas"})).unwrap();
     app.run("file.new", json!({"template": "empty", "name": "Open_graph"})).unwrap();
     app_harness(app, render)
 }
 
-fn app_harness(app: MaterialCraftApp, render: bool) -> Harness<'static, MaterialCraftApp> {
+fn app_harness(app: MaterialWaraqApp, render: bool) -> Harness<'static, MaterialWaraqApp> {
     let builder = Harness::builder().with_size(vec2(1600.0, 1000.0)).with_step_dt(1.0 / 60.0);
     let builder = if render { builder.wgpu() } else { builder };
     let mut harness = builder.build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(8);
     harness
 }
 
-fn select(harness: &mut Harness<'static, MaterialCraftApp>, name: &str) {
+fn select(harness: &mut Harness<'static, MaterialWaraqApp>, name: &str) {
     harness.get(By::new().role(egui::Role::TreeItem).label(name)).click();
     harness.run_steps(5);
 }
@@ -69,7 +69,7 @@ fn field(label: &str) -> By<'_> {
     By::new().role(role).label(label)
 }
 
-fn type_field(harness: &mut Harness<'static, MaterialCraftApp>, label: &str, text: &str) {
+fn type_field(harness: &mut Harness<'static, MaterialWaraqApp>, label: &str, text: &str) {
     harness.get(field(label)).click();
     harness.step();
     harness.key_press_modifiers(Modifiers::COMMAND, Key::A);
@@ -96,7 +96,7 @@ fn explorer_inspects_unopened_graphs_and_edits_the_selected_package() {
     type_field(&mut harness, "Description", "First edited line\nSecond edited line");
     select(&mut harness, "Material");
 
-    let source = materialcraft_engine::GraphTarget { document: 0, graph: 0 }.package(&harness.state().session).unwrap();
+    let source = materialwaraq_engine::GraphTarget { document: 0, graph: 0 }.package(&harness.state().session).unwrap();
     assert_eq!(source.graphs[1].attributes.description, "First edited line\nSecond edited line");
     assert_eq!(harness.get(field("Identifier")).value().as_deref(), Some("Material"));
     assert!(harness.query(field("Label")).is_some());
@@ -108,8 +108,8 @@ fn explorer_inspects_unopened_graphs_and_edits_the_selected_package() {
     type_field(&mut harness, "Label", "Surface label");
     harness.key_press(Key::Enter);
     harness.run_steps(4);
-    assert_eq!(materialcraft_engine::GraphTarget { document: 0, graph: 0 }.get(&harness.state().session).unwrap().attributes.label, "Surface label");
-    assert_eq!(materialcraft_engine::GraphTarget { document: 0, graph: 0 }.get(&harness.state().session).unwrap().name, "Material");
+    assert_eq!(materialwaraq_engine::GraphTarget { document: 0, graph: 0 }.get(&harness.state().session).unwrap().attributes.label, "Surface label");
+    assert_eq!(materialwaraq_engine::GraphTarget { document: 0, graph: 0 }.get(&harness.state().session).unwrap().name, "Material");
     assert_eq!((harness.state().session.document_id, harness.state().session.graph), active);
 }
 
@@ -120,7 +120,7 @@ fn identifier_edit_commits_before_switching_the_inspector() {
     type_field(&mut harness, "Identifier", "Renamed_helper");
     select(&mut harness, "Material");
 
-    let source = materialcraft_engine::GraphTarget { document: 0, graph: 0 }.package(&harness.state().session).unwrap();
+    let source = materialwaraq_engine::GraphTarget { document: 0, graph: 0 }.package(&harness.state().session).unwrap();
     assert_eq!(source.graphs[1].name, "Renamed_helper");
     assert_eq!(source.graphs[1].attributes.label, "Readable helper");
     assert_eq!(harness.state().session.graph().unwrap().name, "Open_graph");
@@ -136,16 +136,16 @@ fn inspector_undo_and_redo_leave_the_canvas_package_unchanged() {
     type_field(&mut harness, "Label", "Edited label");
     harness.key_press(Key::Enter);
     harness.run_steps(4);
-    let target = materialcraft_engine::GraphTarget { document: 0, graph: 1 };
+    let target = materialwaraq_engine::GraphTarget { document: 0, graph: 1 };
     assert_eq!(target.get(&harness.state().session).unwrap().attributes.label, "Edited label");
 
-    assert!(materialcraft_ui_egui::menus::enabled(harness.state(), "edit.undo"));
-    materialcraft_ui_egui::menus::invoke(harness.state_mut(), &egui::Context::default(), "edit.undo");
+    assert!(materialwaraq_ui_egui::menus::enabled(harness.state(), "edit.undo"));
+    materialwaraq_ui_egui::menus::invoke(harness.state_mut(), &egui::Context::default(), "edit.undo");
 
     assert_eq!(target.get(&harness.state().session).unwrap().attributes.label, "Readable helper");
-    assert!(!materialcraft_ui_egui::menus::enabled(harness.state(), "edit.undo"));
-    assert!(materialcraft_ui_egui::menus::enabled(harness.state(), "edit.redo"));
-    materialcraft_ui_egui::menus::invoke(harness.state_mut(), &egui::Context::default(), "edit.redo");
+    assert!(!materialwaraq_ui_egui::menus::enabled(harness.state(), "edit.undo"));
+    assert!(materialwaraq_ui_egui::menus::enabled(harness.state(), "edit.redo"));
+    materialwaraq_ui_egui::menus::invoke(harness.state_mut(), &egui::Context::default(), "edit.redo");
     assert_eq!(target.get(&harness.state().session).unwrap().attributes.label, "Edited label");
     assert_eq!(harness.state().session.document_id, active);
     assert_eq!(harness.state().session.pkg, canvas);
@@ -166,7 +166,7 @@ fn close_with_focused_graph_text(native_close: bool) {
     let mut function = Graph::new("Helper");
     function.function = Some(FunctionGraph::default());
     package.graphs.push(function);
-    let app = MaterialCraftApp::headless(Session::new(package), UiState::default());
+    let app = MaterialWaraqApp::headless(Session::new(package), UiState::default());
     let mut harness = app_harness(app, false);
     select(&mut harness, "Helper");
     type_field(&mut harness, "Label", "Pending label");
@@ -193,7 +193,7 @@ fn close_with_focused_graph_text(native_close: bool) {
     harness.input_mut().viewports.get_mut(&egui::ViewportId::ROOT).unwrap().events.push(egui::ViewportEvent::Close);
     harness.run_steps(3);
 
-    assert!(materialcraft_ui_egui::unsaved::held(harness.state()).is_some());
+    assert!(materialwaraq_ui_egui::unsaved::held(harness.state()).is_some());
     assert_eq!(harness.state().session.graph().unwrap().attributes.label, "Pending label");
     assert!(harness.state().session.modified);
 }
@@ -203,12 +203,12 @@ fn opening_package_bytes_preserves_focused_graph_text() {
     let mut harness = harness(false);
     select(&mut harness, "Helper");
     type_field(&mut harness, "Label", "Pending label");
-    let bytes = materialcraft_engine::formats::sbs::write_sbs(&Package::new("Dropped")).unwrap();
+    let bytes = materialwaraq_engine::formats::sbs::write_sbs(&Package::new("Dropped")).unwrap();
 
     harness.input_mut().dropped_files.push(std::sync::Arc::new(Dropped { name: PathBuf::from("dropped.sbs"), bytes }));
     harness.run_steps(3);
 
-    let target = materialcraft_engine::GraphTarget { document: 0, graph: 1 };
+    let target = materialwaraq_engine::GraphTarget { document: 0, graph: 1 };
     assert_eq!(target.get(&harness.state().session).unwrap().attributes.label, "Pending label");
     assert_eq!(harness.state().session.pkg.name, "Dropped");
 }
@@ -240,10 +240,10 @@ fn undo_limit_is_editable_in_preferences_and_through_commands() {
     assert_eq!(harness.state().session.history_prefs.undo_limit, 500);
     let saved = serde_json::to_value(&harness.state().ui).unwrap();
     let restored: UiState = serde_json::from_value(saved).unwrap();
-    let app = MaterialCraftApp::headless(Session::new(Package::new("Restored")), restored);
+    let app = MaterialWaraqApp::headless(Session::new(Package::new("Restored")), restored);
     assert_eq!(app.session.history_prefs.undo_limit, 500);
 
-    let result = materialcraft_ui_egui::control::handle(
+    let result = materialwaraq_ui_egui::control::handle(
         harness.state_mut(),
         &egui::Context::default(),
         "command.run",

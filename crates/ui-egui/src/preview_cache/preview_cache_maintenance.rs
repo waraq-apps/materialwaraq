@@ -1,7 +1,7 @@
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
-use materialcraft_engine::LibraryCachePrefs;
+use materialwaraq_engine::LibraryCachePrefs;
 
 use super::{PreviewCacheSettings, PreviewCacheState};
 
@@ -56,7 +56,7 @@ impl PreviewCacheMaintenance {
             let state = settings.get();
             let context = ctx.clone();
             let (sender, receiver) = std::sync::mpsc::sync_channel(1);
-            match std::thread::Builder::new().name("materialcraft-preview-cache".into()).spawn(move || {
+            match std::thread::Builder::new().name("materialwaraq-preview-cache".into()).spawn(move || {
                 let result = match super::super::preview_disk_cache::PreviewDiskCache::configured(settings) {
                     Some(cache) => cache.maintain(state),
                     None => Ok(true),

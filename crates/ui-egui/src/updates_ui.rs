@@ -1,12 +1,12 @@
 //! Software updates on the desktop: the background check at startup, Help > Check for updates and
-//! the prompts that report them, as craft-update's dialogs on the app's
-//! [`DialogHost`](craft_ui::dialog::DialogHost). A Nightly has no updater: the Launcher installs it.
+//! the prompts that report them, as waraq-update's dialogs on the app's
+//! [`DialogHost`](waraq_ui::dialog::DialogHost). A Nightly has no updater: the Launcher installs it.
 
-use craft_update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
-use craft_update::updater::{Action, CheckSource, Status, Updater};
+use waraq_update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
+use waraq_update::updater::{Action, CheckSource, Status, Updater};
 use std::sync::Arc;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 pub(crate) struct Runtime {
     /// `None` in a Nightly build, whose updates belong to Waraq Hub.
@@ -22,17 +22,17 @@ pub(crate) struct Runtime {
 impl Default for Runtime {
     fn default() -> Self {
         let updater = crate::os_window::stable_services_for(crate::os_window::identity())
-            .then(|| Updater::new(&crate::UPDATE_APP, materialcraft_engine::VERSION).with_translator(translate));
+            .then(|| Updater::new(&crate::UPDATE_APP, materialwaraq_engine::VERSION).with_translator(translate));
         Self { updater, startup_check: false, check_requested: false, repaint: None, held_check: None }
     }
 }
 
 /// The updater's words in the interface language (English where the catalog has no row)
 pub fn translate(text: &str, args: &[(&str, &str)]) -> String {
-    craft_update::translate::fill(crate::i18n::tr(text), args)
+    waraq_update::translate::fill(crate::i18n::tr(text), args)
 }
 
-impl MaterialCraftApp {
+impl MaterialWaraqApp {
     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on)
     pub fn set_startup_update_check(&mut self, on: bool) {
         self.updates_rt.startup_check = on;
@@ -45,7 +45,7 @@ impl MaterialCraftApp {
 }
 
 /// Help > Check for updates: the next frame starts a check whose outcome the result dialog shows
-pub(crate) fn check(app: &mut MaterialCraftApp) {
+pub(crate) fn check(app: &mut MaterialWaraqApp) {
     if app.updates_rt.updater.is_none() {
         app.toast(crate::i18n::tr("Updates are managed by Waraq Hub"), false);
         return;
@@ -56,7 +56,7 @@ pub(crate) fn check(app: &mut MaterialCraftApp) {
     }
 }
 
-pub(crate) fn tick(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn tick(app: &mut MaterialWaraqApp, ctx: &egui::Context) {
     let rt = &mut app.updates_rt;
     rt.repaint = Some(ctx.clone());
     let Some(updater) = rt.updater.as_mut() else { return };
@@ -76,9 +76,9 @@ fn result_window_shows(status: &Status, prompt_open: bool) -> bool {
 }
 
 /// The software-update prompt, dispatched by `windows::show`.
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
-    let host = craft_ui::shell::WindowDialogs::of(&ctx, &craft_ui::runtime::env::WindowKey::main());
+    let host = waraq_ui::shell::WindowDialogs::of(&ctx, &waraq_ui::runtime::env::WindowKey::main());
     let clean = !crate::unsaved::needs_confirmation(&app.session);
     let action = app.updates_rt.updater.as_mut().map(|updater| host.with(|host| updater.run_with_save(host, clean, false)));
     match action {
@@ -97,7 +97,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
         if result_window_shows(updater.status(), pending_prompt) {
             let mut opened = false;
             if host.get::<UpdateCheckDialog>().is_none() {
-                host.open(UpdateCheckDialog::new(materialcraft_engine::VERSION));
+                host.open(UpdateCheckDialog::new(materialwaraq_engine::VERSION));
                 opened = true;
             }
             if let Some(dialog) = host.get_mut::<UpdateCheckDialog>() {
@@ -126,7 +126,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
                 }
             }
         } else if host.get::<UpdateCheckDialog>().is_some() {
-            host.close_by_id(craft_ui::dialog::dialog_id("updateDialog.check"));
+            host.close_by_id(waraq_ui::dialog::dialog_id("updateDialog.check"));
         }
     });
     if check_again {
@@ -136,7 +136,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
 
 /// Installs a fresh updater with a scripted check source and requests a check (`ui.set {updateStatus}`); `available`
 /// offers a release, and the browser build answers an error.
-pub(crate) fn scripted_status(app: &mut MaterialCraftApp, status: &str, version: Option<&str>, message: Option<&str>) -> Result<(), String> {
+pub(crate) fn scripted_status(app: &mut MaterialWaraqApp, status: &str, version: Option<&str>, message: Option<&str>) -> Result<(), String> {
     #[cfg(target_arch = "wasm32")]
     {
         let _ = (app, status, version, message);
@@ -147,9 +147,9 @@ pub(crate) fn scripted_status(app: &mut MaterialCraftApp, status: &str, version:
         use std::sync::mpsc::channel;
         app.updates_rt.held_check = None;
         let version = version.unwrap_or("99.0.0");
-        let release = craft_update::Release {
+        let release = waraq_update::Release {
             tag: format!("v{version}"),
-            version: craft_update::parse_version(version),
+            version: waraq_update::parse_version(version),
             name: format!("MaterialWaraq {version}"),
             html_url: format!("https://github.com/waraq-apps/materialwaraq/releases/tag/v{version}"),
             ..Default::default()
@@ -177,9 +177,9 @@ pub(crate) fn scripted_status(app: &mut MaterialCraftApp, status: &str, version:
             }
             other => return Err(format!("unknown update status `{other}` (idle, checking, upToDate, available, failed)")),
         };
-        let mut updater = Updater::new(&crate::UPDATE_APP, materialcraft_engine::VERSION)
+        let mut updater = Updater::new(&crate::UPDATE_APP, materialwaraq_engine::VERSION)
             .with_translator(translate)
-            .with_pins_path(std::env::temp_dir().join("materialcraft-control-no-pins").join("pins.json"))
+            .with_pins_path(std::env::temp_dir().join("materialwaraq-control-no-pins").join("pins.json"))
             .with_source(source);
         if status == "available" {
             updater.offer(release);
@@ -194,13 +194,13 @@ pub(crate) fn scripted_status(app: &mut MaterialCraftApp, status: &str, version:
 }
 
 /// Whether the update prompt shows; it is the updates source of `Modality::capture`.
-pub(crate) fn prompt_open(app: &MaterialCraftApp) -> bool {
+pub(crate) fn prompt_open(app: &MaterialWaraqApp) -> bool {
     app.updates_rt.updater.as_ref().is_some_and(Updater::prompt_open)
 }
 
 /// Opens the update prompt for a test in another module
 #[cfg(test)]
-pub(crate) fn open_prompt_for_test(app: &mut MaterialCraftApp) {
+pub(crate) fn open_prompt_for_test(app: &mut MaterialWaraqApp) {
     tests::open_prompt(app);
 }
 

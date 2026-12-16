@@ -4,26 +4,26 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use craft_behavior::kurbo::{Point, Size};
-use craft_behavior::{CancelReason, CanvasView, PixelSize};
-use craft_ui::canvas::{
+use waraq_behavior::kurbo::{Point, Size};
+use waraq_behavior::{CancelReason, CanvasView, PixelSize};
+use waraq_ui::canvas::{
     AppPaint, Canvas, CanvasTool, Extent, NavigationOptions, PasteboardColor, RasterDisplay, ToolAction, ToolContext, ToolHost, ToolHostResponse, ToolPath,
     ToolPointer, ViewCommands, ViewTarget, WheelScheme, tool_pass,
 };
-use craft_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
-use craft_ui::display::Text;
-use craft_ui::fonts::FontRef;
-use craft_ui::primitives::{Checker, ContentPainterCx, DocRun, Draw, Revision};
-use craft_ui::runtime::env::{Env, Label};
-use craft_ui::style::{DataColor, StyleCx, rgba_color};
+use waraq_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
+use waraq_ui::display::Text;
+use waraq_ui::fonts::FontRef;
+use waraq_ui::primitives::{Checker, ContentPainterCx, DocRun, Draw, Revision};
+use waraq_ui::runtime::env::{Env, Label};
+use waraq_ui::style::{DataColor, StyleCx, rgba_color};
 use egui::{Align, Align2, Color32, Layout, Pos2, Rect, Shape, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2};
-use materialcraft_engine::View2d;
-use materialcraft_engine::image::Image;
+use materialwaraq_engine::View2d;
+use materialwaraq_engine::image::Image;
 use serde_json::json;
 
 use super::image_source::{Backdrop, ImageSource};
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::data_colors::ViewportInk;
 use crate::i18n::tr;
 use crate::state::ImageCamera;
@@ -42,7 +42,7 @@ const MAX_BACKGROUND_BYTES: u64 = 256 << 20;
 /// How far the physical size may stretch the image, so a degenerate size keeps it visible
 const MAX_PHYSICAL_STRETCH: f32 = 100.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown>) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, shown: Option<&Shown>) {
     let Some(shown) = shown else {
         empty(app, ui);
         return;
@@ -79,7 +79,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown
     // middle pan) moves away from it and ends it. A queued placement would run after that move and undo it.
     let given = if camera.fit {
         let mut fitted = given;
-        let scheme = Env::of(ui).view().get::<craft_behavior::ZoomScheme>();
+        let scheme = Env::of(ui).view().get::<waraq_behavior::ZoomScheme>();
         ViewCommands::FitOnScreen.apply(&mut fitted, &target, None, ppp, &scheme);
         fitted
     } else {
@@ -135,24 +135,24 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown
 }
 
 /// The view with no image: the dark surround and the hint, and nothing kept of the last image
-fn empty(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn empty(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let text = tr("Click a node to show it here");
     let given = CanvasView::new(ui.available_rect_before_wrap(), Point::ZERO, 1.0);
     Canvas::new(tr("2D view")).pasteboard(PasteboardColor::DarkGray).view(Bind::given(given)).show(ui, |ui, body| {
         let paint = AppPaint::new(|painter, view: CanvasView| {
             let ink: ViewportInk = painter.style_cx().token_group();
-            let style = painter.style_cx().tokens.typography.get(craft_theme::TypeRole::Body);
+            let style = painter.style_cx().tokens.typography.get(waraq_theme::TypeRole::Body);
             crate::view_lettering::write(painter, &ink, view.rect.center(), Align2::CENTER_CENTER, text, style, false);
         });
         RasterDisplay::painted(Label::Empty, PixelSize::new(1, 1), paint).show_at(ui, body.rect);
     });
-    if craft_ui::runtime::measure::effect(ui.ctx(), "view2d release") {
+    if waraq_ui::runtime::measure::effect(ui.ctx(), "view2d release") {
         release(app);
     }
 }
 
 /// Drops what the view kept of the last image: the screenshot buffer must not outlive its image.
-fn release(app: &mut MaterialCraftApp) {
+fn release(app: &mut MaterialWaraqApp) {
     let state = &mut app.view2d;
     state.shown = None;
     state.shown_premultiplied = false;
@@ -164,7 +164,7 @@ fn release(app: &mut MaterialCraftApp) {
 
 /// The saved camera after the zoom lock's rule for a new image size: without the lock a manual zoom keeps the image as
 /// large on screen as the last one. The same size as last pass (a second pass of the frame among them) changes nothing.
-fn zoom_lock(app: &mut MaterialCraftApp, size: [u32; 2]) -> ImageCamera {
+fn zoom_lock(app: &mut MaterialWaraqApp, size: [u32; 2]) -> ImageCamera {
     let image = Size::new(f64::from(size[0]), f64::from(size[1]));
     let camera = app.ui.image_camera.sanitized_for(image);
     let Some(previous) = app.view2d.image_size.replace(size) else { return camera };
@@ -184,7 +184,7 @@ fn revision(shown: &Shown, view: &View2d) -> Revision {
 
 /// The display pixels of the shown image, the screenshot buffer `view.screenshot` and the copy read: computed once per
 /// picture revision, the whole image, shared with the picture.
-fn fill_screenshot(app: &mut MaterialCraftApp, shown: &Shown, revision: Revision) -> Arc<Vec<u8>> {
+fn fill_screenshot(app: &mut MaterialWaraqApp, shown: &Shown, revision: Revision) -> Arc<Vec<u8>> {
     if app.view2d.shown_revision == Some(revision)
         && let Some((_, _, pixels)) = &app.view2d.shown
     {
@@ -198,7 +198,7 @@ fn fill_screenshot(app: &mut MaterialCraftApp, shown: &Shown, revision: Revision
 }
 
 /// The view of `image` through the saved camera in `area`, with the physical size's proportions
-pub(super) fn image_view(app: &MaterialCraftApp, area: Rect, image: &Image) -> CanvasView {
+pub(super) fn image_view(app: &MaterialWaraqApp, area: Rect, image: &Image) -> CanvasView {
     app.ui.image_camera.view(area).aspect(f64::from(physical_stretch(app, image)))
 }
 
@@ -209,7 +209,7 @@ fn tile(view: &CanvasView, size: [u32; 2]) -> Rect {
 }
 
 /// How much wider the image is drawn so it has the proportions of the graph's physical size
-fn physical_stretch(app: &MaterialCraftApp, image: &Image) -> f32 {
+fn physical_stretch(app: &MaterialWaraqApp, image: &Image) -> f32 {
     if !app.session.view2d.physical_size {
         return 1.0;
     }
@@ -317,7 +317,7 @@ fn size_line(ui: &mut Ui, rect: Rect, shown: &Shown) {
     let env = Env::of(ui);
     let cx = StyleCx::of_env(ui.ctx(), &env);
     let ink: ViewportInk = cx.token_group();
-    let size = cx.tokens.typography.get(craft_theme::TypeRole::Caption).size;
+    let size = cx.tokens.typography.get(waraq_theme::TypeRole::Caption).size;
     let inset = env.tokens.space.pad.regular;
     let pad = env.tokens.space.pad.control;
     let mut corner = ui.new_child(UiBuilder::new().max_rect(rect.shrink(inset)).layout(Layout::bottom_up(Align::Min)));
@@ -348,7 +348,7 @@ fn pixel(image: &Image, fraction: [f32; 2]) -> [u32; 2] {
 }
 
 /// The decoded background image, read again only when another file is chosen
-fn background(app: &mut MaterialCraftApp) -> Option<Arc<Image>> {
+fn background(app: &mut MaterialWaraqApp) -> Option<Arc<Image>> {
     let Some(path) = app.session.view2d.background.clone() else {
         app.view2d.background = None;
         return None;
@@ -379,7 +379,7 @@ fn load_background(path: &str) -> Result<Image, String> {
     }
 
     let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    materialcraft_engine::formats::decode(&bytes, false).map_err(|error| error.to_string())
+    materialwaraq_engine::formats::decode(&bytes, false).map_err(|error| error.to_string())
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -390,7 +390,7 @@ fn load_background(_: &str) -> Result<Image, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::core::NodeId;
+    use materialwaraq_engine::core::NodeId;
 
     #[cfg(unix)]
     #[test]
@@ -402,11 +402,11 @@ mod tests {
 
     #[test]
     fn an_empty_view_releases_the_previous_image_and_screenshot() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         let bytes = 2048 * 64 * 4;
 
         for index in 0..8u64 {
-            let image = Image::filled(2048, 64, materialcraft_engine::image::Kind::Color, [index as f32 / 8.0; 4]);
+            let image = Image::filled(2048, 64, materialwaraq_engine::image::Kind::Color, [index as f32 / 8.0; 4]);
             let shown = Shown { node: NodeId(0), image, key: index + 1, levels: None, bits: "32" };
             let revision = revision(&shown, &app.session.view2d);
             fill_screenshot(&mut app, &shown, revision);

@@ -1,21 +1,21 @@
 use super::*;
 use crate::explorer::invoke;
 use crate::menus;
-use crate::{MaterialCraftApp, UiState};
+use crate::{MaterialWaraqApp, UiState};
 use serde_json::json;
 
 #[test]
 fn explorer_menus_enable_and_dispatch_by_target() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("folder.create", json!({"name": "Tools"})).unwrap();
     app.run("folder.create", json!({"parent": "Tools", "name": "Math"})).unwrap();
     app.run("folder.create", json!({"parent": "Resources", "name": "Masks"})).unwrap();
     app.run("file.new", json!({"folder": "Tools/Math", "kind": "function", "name": "Helper"})).unwrap();
     app.run("file.new", json!({"folder": "Tools", "template": "empty", "name": "Surface"})).unwrap();
     let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2"/></svg>"#;
-    let mask = materialcraft_engine::file_cmds::add_resource(&mut app.session, "Mask.svg", svg.to_vec(), None).unwrap();
+    let mask = materialwaraq_engine::file_cmds::add_resource(&mut app.session, "Mask.svg", svg.to_vec(), None).unwrap();
     let document = app.session.document_id;
-    let graph = |app: &MaterialCraftApp, name: &str| app.session.pkg.graphs.iter().position(|graph| graph.name.ends_with(name)).unwrap();
+    let graph = |app: &MaterialWaraqApp, name: &str| app.session.pkg.graphs.iter().position(|graph| graph.name.ends_with(name)).unwrap();
     let folder = |path: &str| ExplorerTarget::Folder { document, path: path.into() };
     let helper = ExplorerTarget::Graph { document, index: graph(&app, "Helper") };
     let surface = ExplorerTarget::Graph { document, index: graph(&app, "Surface") };
@@ -50,7 +50,7 @@ fn explorer_menus_enable_and_dispatch_by_target() {
     }
     assert!(offers(&package, "package.close") && offers(&package, "file.save"));
     assert!(offers(&resource, "graph.resource.add") && !offers(&resource, menus::EXPLORER_COMPUTE));
-    assert!(!offers(&ExplorerTarget::Node { document, graph: 0, node: materialcraft_engine::core::NodeId(1) }, "graph.open"));
+    assert!(!offers(&ExplorerTarget::Node { document, graph: 0, node: materialwaraq_engine::core::NodeId(1) }, "graph.open"));
     assert!(!offers(&package, "") && !offers(&package, "no.such.command"));
     // The browser has no folders to show and no package files to open
     assert_eq!(offers(&package, menus::EXPLORER_SHOW_IN_FOLDER), !cfg!(target_arch = "wasm32"));

@@ -2,7 +2,7 @@ use crate::{
     Result, Session, cmd,
     commands::{CommandSpec, bad, has_graph, u64p},
 };
-use materialcraft_core::NodeId;
+use materialwaraq_core::NodeId;
 use serde_json::{Value, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {

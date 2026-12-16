@@ -1,4 +1,4 @@
-use materialcraft_core::{Graph, Package, Value};
+use materialwaraq_core::{Graph, Package, Value};
 
 #[test]
 fn grayscale_image_defaults_are_scalar_in_sbs() {
@@ -9,7 +9,7 @@ fn grayscale_image_defaults_are_scalar_in_sbs() {
     graph.node_mut(colored).unwrap().params.insert("default".into(), Value::Color([0.25, 0.5, 0.75, 0.125]));
     package.graphs.push(graph);
 
-    let bytes = materialcraft_formats::sbs::write_sbs(&package).unwrap();
+    let bytes = materialwaraq_formats::sbs::write_sbs(&package).unwrap();
     let text = String::from_utf8(bytes).unwrap();
     let document = roxmltree::Document::parse(&text).unwrap();
     let defaults: Vec<_> = document

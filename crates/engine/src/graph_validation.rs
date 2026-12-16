@@ -1,8 +1,8 @@
-use materialcraft_core::{FunctionGraph, PatternGraph, Value};
+use materialwaraq_core::{FunctionGraph, PatternGraph, Value};
 
 fn function_structure(graph: &FunctionGraph) -> Result<(), String> {
-    materialcraft_nodes::function::node_types(graph)?;
-    if graph.output.is_some() && materialcraft_nodes::function::output_node(graph).is_none() {
+    materialwaraq_nodes::function::node_types(graph)?;
+    if graph.output.is_some() && materialwaraq_nodes::function::output_node(graph).is_none() {
         return Err("Dot nodes cannot be function outputs".into());
     }
 

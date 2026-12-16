@@ -1,4 +1,4 @@
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 pub fn canonical(value: Value) -> Result<Value, String> {
     Ok(match value {
@@ -9,7 +9,7 @@ pub fn canonical(value: Value) -> Result<Value, String> {
 }
 
 pub fn type_code(value: &Value) -> u32 {
-    materialcraft_core::ValueType::of(value).map_or(0, |value_type| value_type as u32)
+    materialwaraq_core::ValueType::of(value).map_or(0, |value_type| value_type as u32)
 }
 
 pub fn dimensions(value: &Value) -> usize {

@@ -1,4 +1,4 @@
-use materialcraft_engine::core::NodeId;
+use materialwaraq_engine::core::NodeId;
 
 pub(crate) struct GraphParent {
     pub document: u64,
@@ -10,7 +10,7 @@ pub(crate) struct GraphParent {
 }
 
 impl GraphParent {
-    pub(super) fn capture(app: &mut crate::MaterialCraftApp) -> Self {
+    pub(super) fn capture(app: &mut crate::MaterialWaraqApp) -> Self {
         Self {
             document: app.session.document_id,
             graph: app.session.graph,

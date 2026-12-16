@@ -1,5 +1,5 @@
 use crate::snapshot::Snapshot;
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 
 /// Snapshot stacks and gesture boundaries shared by active and inactive documents
 #[derive(Default)]

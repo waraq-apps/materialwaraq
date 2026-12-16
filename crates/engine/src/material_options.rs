@@ -1,7 +1,7 @@
-use craft_texture::Image;
-use materialcraft_core::{BaseParameter, Graph, OutputFormat, SizeMode, Value};
-use materialcraft_eval::{Cooked, Options};
-use materialcraft_nodes::BitmapColorSpace;
+use waraq_texture::Image;
+use materialwaraq_core::{BaseParameter, Graph, OutputFormat, SizeMode, Value};
+use materialwaraq_eval::{Cooked, Options};
+use materialwaraq_nodes::BitmapColorSpace;
 use serde_json::Value as J;
 use std::{borrow::Cow, collections::BTreeMap};
 
@@ -59,13 +59,13 @@ impl MaterialOptions {
                     }
                 } else {
                     let usage = if input.usage == "any" { id } else { &input.usage };
-                    if materialcraft_formats::material::srgb_usage(usage) { BitmapColorSpace::Srgb } else { BitmapColorSpace::Linear }
+                    if materialwaraq_formats::material::srgb_usage(usage) { BitmapColorSpace::Srgb } else { BitmapColorSpace::Linear }
                 };
                 let path = path.as_str().ok_or_else(|| invalid(format!("inputs.{id} must be an image path")))?;
                 let bytes = read(path)?;
-                let image = materialcraft_formats::decode_with_color_space(&bytes, space)?;
+                let image = materialwaraq_formats::decode_with_color_space(&bytes, space)?;
                 if image.integer_sampling()
-                    && let Some(format) = materialcraft_core::png_sample_format(&bytes)
+                    && let Some(format) = materialwaraq_core::png_sample_format(&bytes)
                 {
                     options.input_formats.insert(id.clone(), format);
                 }
@@ -83,7 +83,7 @@ impl MaterialOptions {
             .nodes
             .iter()
             .filter(|node| node.def == "output")
-            .filter(|node| selected.is_none_or(|ids| ids.contains(&materialcraft_eval::identifier(node))))
+            .filter(|node| selected.is_none_or(|ids| ids.contains(&materialwaraq_eval::identifier(node))))
             .map(|node| node.id)
             .collect();
         let mut package = Cow::Borrowed(&session.pkg);
@@ -93,7 +93,7 @@ impl MaterialOptions {
                 ExportSize::LargerSide(_) => {
                     // Size expressions must see the same exposed values as the export cook.
                     graph.inputs.extend(self.values.clone());
-                    materialcraft_eval::graph_output_size(graph, session.environment).map_err(|error| bad("material.cook", error))?.map(u32::ilog2)
+                    materialwaraq_eval::graph_output_size(graph, session.environment).map_err(|error| bad("material.cook", error))?.map(u32::ilog2)
                 }
                 ExportSize::Exact(_) => graph.size,
             };
@@ -119,7 +119,7 @@ impl MaterialOptions {
         options.bitmap_formats.clone_from(&self.input_formats);
         options.overrides.clone_from(&self.values);
 
-        let cooked = materialcraft_eval::cook(&package, index, &options, &session.cache);
+        let cooked = materialwaraq_eval::cook(&package, index, &options, &session.cache);
         if let Some((id, error)) = cooked.nodes.iter().find_map(|(id, r)| Some((id, r.error.as_ref()?))) {
             return Err(bad("material.cook", format!("graph `{}`, node {}: {error}", graph.sbs_path(), id.0)));
         }

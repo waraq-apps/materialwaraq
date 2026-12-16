@@ -1,0 +1,60 @@
+[package]
+name = "materialwaraq"
+description = "MaterialWaraq: an open-source node-based procedural material designer (desktop app)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+default-run = "materialwaraq"
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+materialwaraq-engine = { workspace = true }
+materialwaraq-automation = { workspace = true }
+materialwaraq-ui-egui = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "wayland", "x11", "persistence"] }
+egui = { workspace = true }
+image = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+# A start that never opens a window says why in an error dialog (src/start_failure.rs).
+rfd = { workspace = true }
+# The Nightly session record is written atomically (src/nightly_session.rs).
+waraq-atomic = { workspace = true }
+# Nightly profile isolation, launch protocol, and security fence (src/launch_profile.rs, src/profile_root.rs).
+waraq-nightly = { workspace = true }
+# Agents in the open window: the Waraq Hub's switch and the stale connection file at start.
+waraq-control = { workspace = true, features = ["agents"] }
+
+# The window frame's choice applies before the window exists.
+waraq-window = { workspace = true, features = ["ui"] }
+# Where the settings document lives (`settings_location`).
+waraq-settings = { workspace = true }
+# The control port's requests reach the app through the library channel.
+waraq-automation = { workspace = true }
+# The control server answers for the main window's host. The system fonts draw the scripts the built-in faces
+# lack (Arabic), so the language list can offer them.
+waraq-ui = { workspace = true, features = ["system_fonts"] }
+# The Waraq licence lock: private repository, fetched over SSH on CI. The owner is never locked out.
+waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.0.1", features = ["ui"] }
+
+# The Windows update helper is a copy of this program started with `--finish-update`.
+[target.'cfg(windows)'.dependencies]
+waraq-update = { workspace = true }
+# Safe Win32 wrappers for the Nightly taskbar identity (no `unsafe` in this crate).
+winsafe = { version = "=0.0.29", default-features = false, features = ["user", "shell"] }
+
+# The macOS app menu whose Quit asks before unsaved work is lost.
+[target.'cfg(target_os = "macos")'.dependencies]
+waraq-menu = { workspace = true }
+
+[dev-dependencies]
+# The licence test signs its own tokens with a throw-away key.
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+base64 = "0.22"
+
+[build-dependencies]
+winresource = "0.1"

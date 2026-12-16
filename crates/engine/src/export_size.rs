@@ -14,7 +14,7 @@ impl ExportSize {
         match self {
             ExportSize::LargerSide(pixels) => {
                 let target = log2_pixels(pixels);
-                let bounded = graph_size.map(|side| side.clamp(materialcraft_core::MIN_SIZE_LOG2, materialcraft_core::MAX_SIZE_LOG2));
+                let bounded = graph_size.map(|side| side.clamp(materialwaraq_core::MIN_SIZE_LOG2, materialwaraq_core::MAX_SIZE_LOG2));
                 let larger = bounded[0].max(bounded[1]);
                 bounded.map(|side| (side + target).saturating_sub(larger))
             }
@@ -24,5 +24,5 @@ impl ExportSize {
 }
 
 fn log2_pixels(pixels: u32) -> u32 {
-    pixels.clamp(1 << materialcraft_core::MIN_SIZE_LOG2, 1 << materialcraft_core::MAX_SIZE_LOG2).ilog2()
+    pixels.clamp(1 << materialwaraq_core::MIN_SIZE_LOG2, 1 << materialwaraq_core::MAX_SIZE_LOG2).ilog2()
 }

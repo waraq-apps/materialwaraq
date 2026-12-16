@@ -63,7 +63,7 @@ fn inventory(root: &Path, relative: &Path, files: &mut Vec<String>) -> Result<()
             }
 
             let path = path.to_string_lossy().replace('\\', "/");
-            materialcraft_formats::sbs::library::relative_path(&format!("sbs://{path}"))?;
+            materialwaraq_formats::sbs::library::relative_path(&format!("sbs://{path}"))?;
             files.push(path);
         } else if kind.is_symlink() {
             return Err(format!("symlink refused in package inventory: {}", path.display()).into());
@@ -122,7 +122,7 @@ fn main() -> Result<()> {
         outputs.insert(recipe.path.into(), bytes);
         for notice in resources::notices(key) {
             let path = format!("resources/{notice}");
-            let bytes = materialcraft_formats::sbs::library::read(&format!("sbs://{path}"))?;
+            let bytes = materialwaraq_formats::sbs::library::read(&format!("sbs://{path}"))?;
             outputs.insert(path, bytes);
         }
     }
@@ -157,7 +157,7 @@ fn main() -> Result<()> {
         if let Some(parent) = target.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        materialcraft_formats::write_atomic(&target, bytes)?;
+        materialwaraq_formats::write_atomic(&target, bytes)?;
     }
 
     if read(&destination.join("functions.sbs"))? != baseline {
@@ -170,7 +170,7 @@ fn main() -> Result<()> {
         "validation": "native semantic projection and dependency closure checked; external runtime parity unverified",
         "resources": assets, "packages": reports,
     });
-    materialcraft_formats::write_atomic(Path::new(report), &serde_json::to_vec_pretty(&report_data)?)?;
+    materialwaraq_formats::write_atomic(Path::new(report), &serde_json::to_vec_pretty(&report_data)?)?;
     eprintln!("Converted {} packages and loaded {} resources. Existing functions.sbs unchanged.", reports.len(), assets.len());
     Ok(())
 }

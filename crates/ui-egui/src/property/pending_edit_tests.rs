@@ -1,24 +1,24 @@
 //! Typed text in the Properties panel reaches the target it was typed for (review on #347): attribute text is
 //! committed when its inspector goes away or the window closes, and a function's unapplied JSON stays with its graph.
 
-use crate::{MaterialCraftApp, UiState};
-use craft_ui::shell::embed::CloseDecision;
+use crate::{MaterialWaraqApp, UiState};
+use waraq_ui::shell::embed::CloseDecision;
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, NodeT as _, Queryable};
-use materialcraft_engine::GraphTarget;
-use materialcraft_engine::core::{FunctionGraph, NodeId};
+use materialwaraq_engine::GraphTarget;
+use materialwaraq_engine::core::{FunctionGraph, NodeId};
 use serde_json::json;
 
 /// The Properties panel, run as a frame runs it: the per-frame step, the panel, then the check after drawing.
-fn panel(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn panel(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(egui::vec2(320.0, 1200.0))
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 crate::edit_commit::step_pending_text(app);
                 super::show(app, ui);
                 crate::edit_commit::pending_text_drawn(app, ui.ctx());
@@ -35,7 +35,7 @@ fn is_text_input(role: Role) -> bool {
 }
 
 /// Types `text` into the text field labelled `label`, without leaving it.
-fn type_into(harness: &mut Harness<'static, MaterialCraftApp>, label: &str, text: &str) {
+fn type_into(harness: &mut Harness<'static, MaterialWaraqApp>, label: &str, text: &str) {
     harness.get_all(By::new().label(label)).find(|node| is_text_input(node.accesskit_node().role())).expect("the field").click();
     harness.run();
     harness.event(egui::Event::Text(text.into()));
@@ -44,7 +44,7 @@ fn type_into(harness: &mut Harness<'static, MaterialCraftApp>, label: &str, text
 
 #[test]
 fn a_folder_description_typed_is_kept_when_another_target_is_inspected() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let path = app.run("folder.create", json!({"name": "Stuff"})).unwrap()["folder"].as_str().unwrap().to_owned();
     app.inspected_folder = Some((app.session.document_id, path.clone()));
     let mut harness = panel(app);
@@ -61,7 +61,7 @@ fn a_folder_description_typed_is_kept_when_another_target_is_inspected() {
 
 #[test]
 fn closing_the_window_commits_a_typed_label_and_asks_to_save() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.session.modified = false;
     let mut harness = panel(app);
     type_into(&mut harness, "Label", "Typed");
@@ -73,7 +73,7 @@ fn closing_the_window_commits_a_typed_label_and_asks_to_save() {
 
 #[test]
 fn unapplied_function_json_is_not_shown_in_another_graph() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let active = GraphTarget::active(&app.session);
     let other = GraphTarget { graph: active.graph + 1, ..active };
     app.function_json.insert((other, NodeId(1), "p".into()), "typed in another graph".into());
@@ -85,14 +85,14 @@ fn unapplied_function_json_is_not_shown_in_another_graph() {
 }
 
 /// The function card of parameter `p` of node 1 in the active graph, with its JSON section open.
-fn function_card(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn function_card(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     let function = FunctionGraph::default();
     let mut harness = Harness::builder()
         .with_size(egui::vec2(320.0, 1200.0))
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
-        .build_ui_state(move |ui, app: &mut MaterialCraftApp| super::function_card::show(app, ui, NodeId(1), "p", &function), app);
+        .build_ui_state(move |ui, app: &mut MaterialWaraqApp| super::function_card::show(app, ui, NodeId(1), "p", &function), app);
     harness.run();
     // The section heading and its button both carry the title: open the section through the button.
     harness.get_all(By::new().label("As JSON")).find(|node| node.accesskit_node().role() == Role::Button).expect("the As JSON button").click();
@@ -102,7 +102,7 @@ fn function_card(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
 
 #[test]
 fn editing_and_reverting_function_json_keeps_another_graphs_draft() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let active = GraphTarget::active(&app.session);
     let other = (GraphTarget { graph: active.graph + 1, ..active }, NodeId(1), "p".to_string());
     app.function_json.insert(other.clone(), "typed in another graph".into());
@@ -122,7 +122,7 @@ fn editing_and_reverting_function_json_keeps_another_graphs_draft() {
 
 #[test]
 fn a_field_holding_typed_text_lets_the_window_go_idle() {
-    let app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let mut harness = panel(app);
     // Typing runs the harness until no frame is asked for: a field that asks for every frame never gets there.
     type_into(&mut harness, "Label", "Typed");

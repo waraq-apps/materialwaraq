@@ -2,7 +2,7 @@ use crate::{
     Result, Session, cmd,
     commands::{CommandSpec, bad, has_graph, point, strp, u64p},
 };
-use materialcraft_core::{GraphInstance, Package};
+use materialwaraq_core::{GraphInstance, Package};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -56,7 +56,7 @@ fn reaches(
         for node in &graph.nodes {
             if node.instance.is_none()
                 && node.def == "graph_instance"
-                && let Some(materialcraft_core::Value::Text(name)) = node.params.get("graph")
+                && let Some(materialwaraq_core::Value::Text(name)) = node.params.get("graph")
             {
                 pending.push((file.clone(), name.clone()));
             }
@@ -98,9 +98,9 @@ pub(crate) fn add(session: &mut Session, parameters: &Value) -> Result<Value> {
         return Err(bad(COMMAND, "Function instances require a Function canvas; main instances require a main graph"));
     }
     let (inputs, outputs) = if target.is_some() {
-        materialcraft_nodes::function::graph_ports(graph).map_err(|error| bad(COMMAND, error))?
+        materialwaraq_nodes::function::graph_ports(graph).map_err(|error| bad(COMMAND, error))?
     } else {
-        materialcraft_nodes::graph_interface::graph_ports(graph)
+        materialwaraq_nodes::graph_interface::graph_ports(graph)
     };
     if outputs.is_empty() {
         return Err(bad(COMMAND, "the source graph needs an output before it can be instanced"));
@@ -133,7 +133,7 @@ pub(crate) fn add(session: &mut Session, parameters: &Value) -> Result<Value> {
                 return Err(bad(COMMAND, "function exceeds the 4096-node limit"));
             }
             let id = function.next_id();
-            function.nodes.push(materialcraft_core::FunctionNode {
+            function.nodes.push(materialwaraq_core::FunctionNode {
                 id,
                 missing: None,
                 missing_data: String::new(),
@@ -147,7 +147,7 @@ pub(crate) fn add(session: &mut Session, parameters: &Value) -> Result<Value> {
             });
             target.replace(session, function)?;
             if matches!(target, crate::FunctionGraphTarget::Graph) {
-                session.selection = vec![materialcraft_core::NodeId(u64::from(id))];
+                session.selection = vec![materialwaraq_core::NodeId(u64::from(id))];
             }
             return Ok(json!({"id": id}));
         }
@@ -167,7 +167,7 @@ fn reference(session: &mut Session, parameters: &Value) -> Result<Value> {
         let id = u32::try_from(id).map_err(|_| bad(command, "invalid function node id"))?;
         target.current(session)?.node(id).and_then(|node| node.instance.as_ref())
     } else {
-        session.graph()?.node(materialcraft_core::NodeId(id))?.instance.as_ref()
+        session.graph()?.node(materialwaraq_core::NodeId(id))?.instance.as_ref()
     }
     .ok_or_else(|| bad(command, "the node has no graph reference"))?;
     let source = if instance.package.is_empty() { Some(&session.pkg) } else { session.pkg.dependencies.get(&instance.package).map(AsRef::as_ref) }

@@ -1,5 +1,5 @@
 use crate::{
-    MaterialCraftApp,
+    MaterialWaraqApp,
     docking::Panel,
     function::{FunctionEditor, FunctionTarget},
 };
@@ -7,11 +7,11 @@ use serde_json::json;
 
 use super::graph_parent::GraphParent;
 
-pub(crate) fn can_return(app: &MaterialCraftApp) -> bool {
+pub(crate) fn can_return(app: &MaterialWaraqApp) -> bool {
     app.function_editor.as_ref().is_some_and(|editor| editor.target != FunctionTarget::Graph) || crate::pattern::active(app) || !app.graph_parents.is_empty()
 }
 
-pub(crate) fn parent(app: &mut MaterialCraftApp) {
+pub(crate) fn parent(app: &mut MaterialWaraqApp) {
     if app.function_editor.as_ref().is_some_and(|editor| editor.target != FunctionTarget::Graph) {
         app.function_editor = None;
     } else if crate::pattern::active(app) {
@@ -41,7 +41,7 @@ pub(crate) fn parent(app: &mut MaterialCraftApp) {
     app.ui.dock.focus(Panel::Graph);
 }
 
-pub(crate) fn open_function(app: &mut MaterialCraftApp, node: materialcraft_engine::core::NodeId, target: FunctionTarget) {
+pub(crate) fn open_function(app: &mut MaterialWaraqApp, node: materialwaraq_engine::core::NodeId, target: FunctionTarget) {
     if !matches!(target, FunctionTarget::Pattern { .. }) {
         app.pattern_editor = None;
     }
@@ -49,7 +49,7 @@ pub(crate) fn open_function(app: &mut MaterialCraftApp, node: materialcraft_engi
     app.ui.dock.focus(Panel::Graph);
 }
 
-pub(crate) fn open_instance(app: &mut MaterialCraftApp, graph: usize) {
+pub(crate) fn open_instance(app: &mut MaterialWaraqApp, graph: usize) {
     let parent = GraphParent::capture(app);
     if open_graph(app, graph) {
         app.graph_parents.push(parent);
@@ -57,7 +57,7 @@ pub(crate) fn open_instance(app: &mut MaterialCraftApp, graph: usize) {
     }
 }
 
-pub(crate) fn open_external_instance(app: &mut MaterialCraftApp, result: &serde_json::Value, graph: usize) {
+pub(crate) fn open_external_instance(app: &mut MaterialWaraqApp, result: &serde_json::Value, graph: usize) {
     let parent = GraphParent::capture(app);
     let parents = std::mem::take(&mut app.graph_parents);
     let opened = if let Some(document) = result.get("document").and_then(serde_json::Value::as_u64) {
@@ -76,14 +76,14 @@ pub(crate) fn open_external_instance(app: &mut MaterialCraftApp, result: &serde_
     }
 }
 
-fn open_document_graph(app: &mut MaterialCraftApp, document: u64, graph: usize) -> bool {
+fn open_document_graph(app: &mut MaterialWaraqApp, document: u64, graph: usize) -> bool {
     let parents = std::mem::take(&mut app.graph_parents);
     let opened = (document == app.session.document_id || app.run("package.activate", json!({"document": document})).is_some()) && open_graph(app, graph);
     app.graph_parents = parents;
     opened
 }
 
-fn open_graph(app: &mut MaterialCraftApp, index: usize) -> bool {
+fn open_graph(app: &mut MaterialWaraqApp, index: usize) -> bool {
     let parents = std::mem::take(&mut app.graph_parents);
     let material = app.session.material_preview.clone();
     let opened = app.run("graph.open", json!({"graph": index})).is_some();
@@ -94,7 +94,7 @@ fn open_graph(app: &mut MaterialCraftApp, index: usize) -> bool {
 
 /// The breadcrumb's entries; each value is the number of `parent()` steps back to that level, and the open level
 /// never reports.
-pub(crate) fn crumbs(app: &MaterialCraftApp) -> Vec<craft_ui::contract::Entry<usize>> {
+pub(crate) fn crumbs(app: &MaterialWaraqApp) -> Vec<waraq_ui::contract::Entry<usize>> {
     let mut path: Vec<(String, usize)> = Vec::new();
     let levels =
         usize::from(app.function_editor.as_ref().is_some_and(|editor| editor.target != FunctionTarget::Graph)) + usize::from(crate::pattern::active(app));
@@ -140,7 +140,7 @@ pub(crate) fn crumbs(app: &MaterialCraftApp) -> Vec<craft_ui::contract::Entry<us
                 let descriptor = editor
                     .node
                     .and_then(|id| app.session.graph().ok()?.node(id).ok())
-                    .and_then(|node| materialcraft_engine::nodes::ParameterDescriptor::for_node(&app.session.pkg, node, parameter));
+                    .and_then(|node| materialwaraq_engine::nodes::ParameterDescriptor::for_node(&app.session.pkg, node, parameter));
                 path.push((descriptor.map_or_else(|| parameter.clone(), |descriptor| descriptor.label), 0));
             }
             FunctionTarget::Base(parameter) => path.push((parameter.label().into(), 0)),
@@ -149,11 +149,11 @@ pub(crate) fn crumbs(app: &MaterialCraftApp) -> Vec<craft_ui::contract::Entry<us
         }
     }
     let last = path.len().saturating_sub(1);
-    path.into_iter().enumerate().map(|(index, (label, steps))| craft_ui::contract::Entry::new(if index == last { 0 } else { steps }, label)).collect()
+    path.into_iter().enumerate().map(|(index, (label, steps))| waraq_ui::contract::Entry::new(if index == last { 0 } else { steps }, label)).collect()
 }
 
 /// Returns `steps` levels up.
-pub(crate) fn back(app: &mut MaterialCraftApp, steps: usize) {
+pub(crate) fn back(app: &mut MaterialWaraqApp, steps: usize) {
     for _ in 0..steps {
         if !can_return(app) {
             break;

@@ -2,14 +2,14 @@
 //! only in the agent folders, also by the clicks and shortcuts an agent's input makes, and the
 //! person's own control channel stays as it was.
 
-use craft_control::agents::AgentFolders;
-use materialcraft_ui_egui::agents::AgentScope;
-use materialcraft_ui_egui::control::{handle, handle_agent};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use waraq_control::agents::AgentFolders;
+use materialwaraq_ui_egui::agents::AgentScope;
+use materialwaraq_ui_egui::control::{handle, handle_agent};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::{Value, json};
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn app() -> MaterialWaraqApp {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     app.ui.windows.home = false;
     app
 }
@@ -30,7 +30,7 @@ fn an_agent_opens_and_saves_only_in_its_folders() {
     let scope = scope(folder.path());
     let ctx = egui::Context::default();
     let mut app = app();
-    let agent = |app: &mut MaterialCraftApp, method: &str, params: Value| handle_agent(app, &ctx, method, &params, &scope);
+    let agent = |app: &mut MaterialWaraqApp, method: &str, params: Value| handle_agent(app, &ctx, method, &params, &scope);
 
     // Host paths are refused, through the file tools and through engine commands alike.
     let elsewhere = path_text(&outside.path().join("x.sbs"));
@@ -81,10 +81,10 @@ fn an_agents_shortcuts_and_clicks_dont_save_outside_its_folders() {
     // The agent link's channel marks the window agent-driven while the input an agent queued runs.
     app.agent_input = true;
     assert!(app.agent_driven());
-    materialcraft_ui_egui::menus::invoke(&mut app, &ctx, "file.save");
+    materialwaraq_ui_egui::menus::invoke(&mut app, &ctx, "file.save");
     assert!(!own.exists(), "the agent's shortcut saved outside its folders");
     app.agent_input = false;
-    materialcraft_ui_egui::menus::invoke(&mut app, &ctx, "file.save");
+    materialwaraq_ui_egui::menus::invoke(&mut app, &ctx, "file.save");
     assert!(own.is_file(), "the person's own File > Save stopped working");
 }
 

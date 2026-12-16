@@ -3,31 +3,31 @@
 
 use std::ops::RangeInclusive;
 
-use craft_behavior::value::EditEvents;
-use craft_behavior::{IconId, Value as BoundValue};
-use craft_color_ui::ui::{ColorPopover, PickedColor};
-use craft_theme::Srgba;
-use craft_ui::buttons::{Button, IconButton};
-use craft_ui::choice::{Checkbox, Segmented, SegmentedLayout};
-use craft_ui::contract::{Bind, Entry, FieldLayout, LabelKind, Props as _, Show as _, ShowContainer as _, SideLabel, Sizing};
-use craft_ui::display::{Icon, Shade, Text};
-use craft_ui::form::{Field, SliderField, SliderFieldLayout};
-use craft_ui::layout_components::{Row, Stack};
-use craft_ui::pickers::Select;
-use craft_ui::primitives::IconSpec;
-use craft_ui::style::TypeRole;
-use craft_ui::text::NumberField;
+use waraq_behavior::value::EditEvents;
+use waraq_behavior::{IconId, Value as BoundValue};
+use waraq_color_ui::ui::{ColorPopover, PickedColor};
+use waraq_theme::Srgba;
+use waraq_ui::buttons::{Button, IconButton};
+use waraq_ui::choice::{Checkbox, Segmented, SegmentedLayout};
+use waraq_ui::contract::{Bind, Entry, FieldLayout, LabelKind, Props as _, Show as _, ShowContainer as _, SideLabel, Sizing};
+use waraq_ui::display::{Icon, Shade, Text};
+use waraq_ui::form::{Field, SliderField, SliderFieldLayout};
+use waraq_ui::layout_components::{Row, Stack};
+use waraq_ui::pickers::Select;
+use waraq_ui::primitives::IconSpec;
+use waraq_ui::style::TypeRole;
+use waraq_ui::text::NumberField;
 use egui::Ui;
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::view::{
+use materialwaraq_engine::View3d;
+use materialwaraq_engine::geom::view::{
     Background, HeightTechnique, MaterialParameter, MaterialValue, MeshInfo, PARAMETERS, ParameterKind, PointLight, Projection, Shader,
 };
-use materialcraft_engine::image::{linear_to_srgb, srgb_to_linear};
-use materialcraft_engine::view_cmds::ENVIRONMENTS;
+use materialwaraq_engine::image::{linear_to_srgb, srgb_to_linear};
+use materialwaraq_engine::view_cmds::ENVIRONMENTS;
 use serde_json::{Value, json};
 
 use super::Subject;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::{tr, trf};
 use crate::properties::section;
 
@@ -36,12 +36,12 @@ const TILING_SLIDER_LIMIT: f32 = 16.0;
 const SUBJECTS: [Subject; 5] = [Subject::Material, Subject::Lights, Subject::Camera, Subject::Environment, Subject::Renderer];
 
 /// The panel's title while it shows a part of the 3D view
-pub(crate) fn title(app: &MaterialCraftApp) -> Option<String> {
+pub(crate) fn title(app: &MaterialWaraqApp) -> Option<String> {
     Some(format!("{} - {}", tr(super::inspected(app)?.label()), tr("Properties")))
 }
 
 /// Draw the inspected part of the 3D view. Returns false when the panel shows something else
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) -> bool {
     let Some(subject) = super::inspected(app) else { return false };
 
     // The graphs' Properties container, so the panel keeps one inset whatever it shows; the dock tab names the subject.
@@ -59,7 +59,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
 }
 
 /// The parts of the 3D view to switch between, and a button that gives the panel back to the graph
-fn header(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
+fn header(app: &mut MaterialWaraqApp, ui: &mut Ui, subject: Subject) {
     let entries: Vec<Entry<Subject>> = SUBJECTS.iter().map(|&part| Entry::new(part, tr(part.label()))).collect();
     let mut picked = subject;
     // The switcher stands in the page's column, where it wraps to the panel's width (in a row it keeps one line and
@@ -76,12 +76,12 @@ fn header(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
 
 /// Sends a control's edits as `view.3d` commands, `params` building each from the edited value. Only what the user
 /// edited is sent: a value shown again (a colour through its sRGB round trip) is no edit and renders nothing.
-fn send<T>(app: &mut MaterialCraftApp, events: &EditEvents<T>, params: impl Fn(&T) -> Value) {
+fn send<T>(app: &mut MaterialWaraqApp, events: &EditEvents<T>, params: impl Fn(&T) -> Value) {
     let _ = crate::edit_commit::send(app, events, "view.3d", params);
 }
 
 /// Sends a control's edits of the one `view.3d` setting `parameter`
-fn set<T: serde::Serialize>(app: &mut MaterialCraftApp, parameter: &str, events: &EditEvents<T>) {
+fn set<T: serde::Serialize>(app: &mut MaterialWaraqApp, parameter: &str, events: &EditEvents<T>) {
     send(app, events, |value| json!({parameter: value}));
 }
 
@@ -176,7 +176,7 @@ fn choice<T: BoundValue>(ui: &mut Ui, label: &'static str, current: &T, entries:
         .unwrap_or_default()
 }
 
-fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn camera(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-camera", tr("Camera"), |ui| {
@@ -209,7 +209,7 @@ fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
     });
 }
 
-fn lights(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn lights(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-ambient", tr("Ambient Light"), |ui| {
@@ -223,7 +223,7 @@ fn lights(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The controls of one point light; `parameter` is its name in `view.3d`
-fn point_light(app: &mut MaterialCraftApp, ui: &mut Ui, parameter: &str, light: &PointLight) {
+fn point_light(app: &mut MaterialWaraqApp, ui: &mut Ui, parameter: &str, light: &PointLight) {
     send(app, &checkbox(ui, "Enabled", light.enabled, true), |enabled| json!({parameter: {"enabled": enabled}}));
     send(app, &color_row(ui, "Color", light.color, true), |color| json!({parameter: {"color": color}}));
 
@@ -238,7 +238,7 @@ fn point_light(app: &mut MaterialCraftApp, ui: &mut Ui, parameter: &str, light: 
     }
 }
 
-fn environment(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn environment(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-environment", tr("Environment"), |ui| {
@@ -250,7 +250,7 @@ fn environment(app: &mut MaterialCraftApp, ui: &mut Ui) {
     });
 }
 
-fn renderer(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn renderer(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-renderer", tr("Renderer"), |ui| {
@@ -266,7 +266,7 @@ fn renderer(app: &mut MaterialCraftApp, ui: &mut Ui) {
     section(ui, "view3d-preview", tr("Preview resolution"), |ui| crate::preview_resolution::show(app, ui));
 }
 
-fn material(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn material(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     let shaders = Shader::ALL.iter().map(|&shader| Entry::new(shader, tr(shader.label()))).collect();
@@ -331,7 +331,7 @@ fn material(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// One material parameter: a check box that switches it on and its control. One fed by a graph
 /// output shows that in place of the control, since the image replaces the value
-fn parameter_row(app: &mut MaterialCraftApp, ui: &mut Ui, view: &View3d, parameter: &MaterialParameter, from_graph: bool) {
+fn parameter_row(app: &mut MaterialWaraqApp, ui: &mut Ui, view: &View3d, parameter: &MaterialParameter, from_graph: bool) {
     let enabled = !view.disabled.contains(parameter.id);
     let value = view.value(parameter.id).unwrap_or_else(|| parameter.kind.default());
     let name = trf("Use {group} {label}", &[("group", &tr(parameter.group)), ("label", &tr(parameter.label))]);
@@ -382,17 +382,17 @@ mod tests {
     use egui_kittest::kittest::Queryable;
 
     use super::Subject;
-    use crate::{MaterialCraftApp, UiState};
+    use crate::{MaterialWaraqApp, UiState};
 
     /// The 3D view's Camera page lays out inside the window: its part switcher, values and dropdown labels all show, each
     /// caption above its control.
     #[test]
     fn the_camera_page_fits_its_panel_and_labels_its_dropdowns() {
         let size = egui::vec2(1440.0, 900.0);
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
         crate::view3d::inspect(&mut app, Subject::Camera);
         let mut harness = Harness::builder().with_size(size).build_eframe(|cc| {
-            MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
             app
         });
         harness.run_steps(6);

@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{FunctionGraph, PatternGraph, PatternNodeKind, Value},
     execute, new_session,
@@ -10,7 +10,7 @@ fn positions(session: &Session, kind: &str, owner: u64) -> Vec<[f32; 2]> {
     match kind {
         "function" => graph.function.as_ref().unwrap().nodes.iter().map(|node| node.pos).collect(),
         "pattern" => {
-            let Value::PatternGraph(pattern) = &graph.node(materialcraft_engine::core::NodeId(owner)).unwrap().params["pattern"] else {
+            let Value::PatternGraph(pattern) = &graph.node(materialwaraq_engine::core::NodeId(owner)).unwrap().params["pattern"] else {
                 panic!("missing pattern")
             };
             pattern.nodes.iter().map(|node| node.position).collect()

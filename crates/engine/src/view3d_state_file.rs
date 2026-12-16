@@ -1,4 +1,4 @@
-use materialcraft_geom::view::View3d;
+use materialwaraq_geom::view::View3d;
 use serde::{Deserialize, Serialize};
 
 /// The file extension of a saved 3D view state
@@ -16,7 +16,7 @@ pub(crate) struct View3dStateFile {
 
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 impl View3dStateFile {
-    pub(crate) const FORMAT: &'static str = "materialcraft-3d-view";
+    pub(crate) const FORMAT: &'static str = "materialwaraq-3d-view";
     pub(crate) const VERSION: u32 = 1;
     /// The most a state file may hold: far more than any view, small enough to read at once
     pub(crate) const MAX_BYTES: u64 = 1 << 20;

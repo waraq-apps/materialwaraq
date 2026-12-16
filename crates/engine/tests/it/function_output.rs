@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, NodeId, PatternGraph, PatternNodeKind, Value},
     execute, new_session,
@@ -43,7 +43,7 @@ fn selecting_an_output_checks_the_target_parameter_type() {
         assert_eq!(session.pkg, before);
         assert_eq!(session.history(), history);
         execute(&mut session, "graph.function.edit", &json!({"target": target, "edit": {"action": "output", "id": scalar}})).unwrap();
-        assert!(materialcraft_engine::function_inspection::warnings(session.graph().unwrap()).is_empty());
+        assert!(materialwaraq_engine::function_inspection::warnings(session.graph().unwrap()).is_empty());
     }
 }
 
@@ -66,7 +66,7 @@ fn pattern_luminosity_accepts_scalar_and_float4_but_rejects_other_types() {
             execute(&mut session, "graph.function.set", &json!({"target": target, "function": function})).unwrap();
             execute(&mut session, "graph.function.edit", &json!({"target": target, "edit": {"action": "output", "id": output}})).unwrap();
 
-            assert!(materialcraft_engine::function_inspection::warnings(session.graph().unwrap()).is_empty());
+            assert!(materialwaraq_engine::function_inspection::warnings(session.graph().unwrap()).is_empty());
         }
 
         for value in [Value::Float2([0.5; 2]), Value::Int(1)] {
@@ -84,7 +84,7 @@ fn mismatched_existing_outputs_warn_and_remain_editable() {
     let (mut session, target) = target_session("dynamic");
     let function = FunctionGraph::constant(Value::Float3([0.5; 3]));
     execute(&mut session, "graph.function.set", &json!({"target": target, "function": function})).unwrap();
-    let warnings = materialcraft_engine::function_inspection::warnings(session.graph().unwrap());
+    let warnings = materialwaraq_engine::function_inspection::warnings(session.graph().unwrap());
     assert_eq!(warnings.len(), 1);
     assert!(warnings[0].1[0].contains("Float3"));
     assert!(warnings[0].1[0].contains("expected Float"));
@@ -99,6 +99,6 @@ fn value_processor_outputs_have_no_parameter_type_constraint() {
         let output = function.add_constant(value);
         execute(&mut session, "graph.function.set", &json!({"target": target, "function": function})).unwrap();
         execute(&mut session, "graph.function.edit", &json!({"target": target, "edit": {"action": "output", "id": output}})).unwrap();
-        assert!(materialcraft_engine::function_inspection::warnings(session.graph().unwrap()).is_empty());
+        assert!(materialwaraq_engine::function_inspection::warnings(session.graph().unwrap()).is_empty());
     }
 }

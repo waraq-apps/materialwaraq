@@ -1,5 +1,5 @@
 use crate::{Result, commands::bad};
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 
 pub(crate) fn name(value: &str) -> Result<&str> {
     let value = value.trim();

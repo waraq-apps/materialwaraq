@@ -4,10 +4,10 @@
 //! Home leaves the app usable behind it, so it does not block; the Shortcuts list is a modal dialog on the window's
 //! dialog host and blocks through it
 
-use craft_ui::runtime::env::WindowKey;
-use craft_ui::shell::WindowDialogs;
+use waraq_ui::runtime::env::WindowKey;
+use waraq_ui::shell::WindowDialogs;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 /// The commands that show a file dialog: behind an open one they bring it forward
 #[cfg(not(target_arch = "wasm32"))]
@@ -62,7 +62,7 @@ impl Modality {
     /// Reads the app's own state and the main window's dialog host, both current, so a dialog opened this pass
     /// blocks this pass. A file dialog is reported only when nothing else blocks input. On a context with no runtime
     /// the host is created empty on first use (`WindowDialogs::of`), so that source reads free.
-    pub(crate) fn capture(app: &MaterialCraftApp, ctx: &egui::Context) -> Modality {
+    pub(crate) fn capture(app: &MaterialWaraqApp, ctx: &egui::Context) -> Modality {
         match open_blocker(app) {
             Some(blocker) => Modality::Blocked(blocker),
             None if WindowDialogs::of(ctx, &WindowKey::main()).with(|host| host.shows_modal()) => Modality::Blocked(Blocker::Dialog),
@@ -85,7 +85,7 @@ impl Modality {
     }
 }
 
-fn open_blocker(app: &MaterialCraftApp) -> Option<Blocker> {
+fn open_blocker(app: &MaterialWaraqApp) -> Option<Blocker> {
     let windows = &app.ui.windows;
     // The pending prompt also holds an action waiting for its Save dialog
     if app.unsaved.is_some() {

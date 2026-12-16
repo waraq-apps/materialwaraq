@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, core::NodeId, execute, formats, new_session};
+use materialwaraq_engine::{Session, core::NodeId, execute, formats, new_session};
 use serde_json::{Value, json};
 
 fn run(s: &mut Session, id: &str, params: Value) -> Value {
@@ -14,10 +14,10 @@ fn grouping_noise_preserves_pixels_seed_and_undo() {
         run(&mut s, "graph.format", json!({"format": "f32"}));
         run(&mut s, "graph.seed", json!({"seed": seed}));
         let noise = run(&mut s, "graph.node.add", json!({"def": "pixel_processor"}))["id"].as_u64().unwrap();
-        let mut function = materialcraft_engine::core::FunctionGraph::default();
-        let maximum = function.add_constant(materialcraft_engine::core::Value::Float(1.0));
+        let mut function = materialwaraq_engine::core::FunctionGraph::default();
+        let maximum = function.add_constant(materialwaraq_engine::core::Value::Float(1.0));
         function.output = Some(function.add("rand", &[maximum], None));
-        run(&mut s, "graph.node.param", json!({"id": noise, "param": "function", "value": materialcraft_engine::core::Value::Function(Box::new(function))}));
+        run(&mut s, "graph.node.param", json!({"id": noise, "param": "function", "value": materialwaraq_engine::core::Value::Function(Box::new(function))}));
         run(&mut s, "graph.node.base", json!({"id": noise, "seed": 7}));
         let output = NodeId(run(&mut s, "graph.node.add", json!({"def": "output", "connectFrom": {"node": noise}}))["id"].as_u64().unwrap());
         run(&mut s, "graph.select", json!({"ids": [noise]}));
@@ -61,10 +61,10 @@ fn grouping_noise_preserves_pixels_seed_and_undo() {
 
 #[test]
 fn editing_a_computed_graph_seed_preserves_the_expression_until_a_literal_is_set() {
-    use materialcraft_engine::core::{FunctionGraph, ParameterInheritance};
+    use materialwaraq_engine::core::{FunctionGraph, ParameterInheritance};
     let mut session = new_session();
     let mut function = FunctionGraph::default();
-    function.output = Some(function.add_constant(materialcraft_engine::core::Value::Int(5)));
+    function.output = Some(function.add_constant(materialwaraq_engine::core::Value::Int(5)));
     session.pkg.graphs[0].seed_function = Some(function.clone());
     run(&mut session, "graph.seed", json!({"inheritance": "relativeToParent"}));
     assert_eq!(session.pkg.graphs[0].seed_mode, ParameterInheritance::RelativeToParent);

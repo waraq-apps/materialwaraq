@@ -68,11 +68,11 @@ fn graph_context(session: &mut Session, parameters: &Json) -> Result<Json> {
             "physicalSize" => physical_size = serde_json::from_value(value.clone()).map_err(|error| bad(command, error.to_string()))?,
             "pixelRatio" => {
                 pixel_ratio = serde_json::from_value(value.clone()).map_err(|error| bad(command, error.to_string()))?;
-                pixel_ratio_mode = materialcraft_core::ParameterInheritance::Absolute;
+                pixel_ratio_mode = materialwaraq_core::ParameterInheritance::Absolute;
             }
             "tiling" => {
                 tiling = serde_json::from_value(value.clone()).map_err(|error| bad(command, error.to_string()))?;
-                tiling_mode = materialcraft_core::ParameterInheritance::Absolute;
+                tiling_mode = materialwaraq_core::ParameterInheritance::Absolute;
             }
             _ => return Err(bad(command, format!("unknown graph context field `{name}`"))),
         }

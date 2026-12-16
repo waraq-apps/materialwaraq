@@ -1,8 +1,8 @@
-use materialcraft_core::{PatternGraph, PatternNodeKind, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use materialwaraq_core::{PatternGraph, PatternNodeKind, Value};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
-fn render(depth: usize, roughness: f32, stack: bool, color: Option<[f32; 4]>) -> craft_texture::Image {
+fn render(depth: usize, roughness: f32, stack: bool, color: Option<[f32; 4]>) -> waraq_texture::Image {
     let mut graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
     for index in 0..depth {
         let child = graph.add(PatternNodeKind::Quadrant).unwrap();
@@ -15,7 +15,7 @@ fn render(depth: usize, roughness: f32, stack: bool, color: Option<[f32; 4]>) ->
     render_graph(graph, roughness, 0.125, color.is_some()).unwrap().remove(0)
 }
 
-fn render_graph(graph: PatternGraph, roughness: f32, opacity: f32, color: bool) -> materialcraft_nodes::CookResult {
+fn render_graph(graph: PatternGraph, roughness: f32, opacity: f32, color: bool) -> materialwaraq_nodes::CookResult {
     let definition = find("fx_map").unwrap();
     let params = resolve_params(
         definition,
@@ -29,7 +29,7 @@ fn render_graph(graph: PatternGraph, roughness: f32, opacity: f32, color: bool) 
     );
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 64,
         h: 64,
         seed: 0,

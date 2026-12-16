@@ -1,13 +1,13 @@
 //! The viewport's data colours: one set of values for every theme.
 
-use craft_theme::{Rgba, Tokens};
-use craft_ui::style::TokenGroup;
+use waraq_theme::{Rgba, Tokens};
+use waraq_ui::style::TokenGroup;
 use egui::Color32;
 
 /// The ink of the 2D and 3D viewports: lettering, axes, bounds, selection, light and grid. `accent` follows the
 /// theme's solid accent colour.
 #[derive(Clone, Debug, TokenGroup)]
-#[group(path = "materialcraft.viewport")]
+#[group(path = "materialwaraq.viewport")]
 pub(crate) struct ViewportInk {
     /// Lettering over a picture.
     pub text: Rgba,
@@ -58,8 +58,8 @@ pub(crate) fn color32(rgba: Rgba) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_ui::runtime::env::Env;
-    use craft_ui::style::StyleCx;
+    use waraq_ui::runtime::env::Env;
+    use waraq_ui::style::StyleCx;
 
     #[test]
     fn viewport_lettering_reads_on_the_viewport_in_every_theme() {
@@ -68,13 +68,13 @@ mod tests {
 
         // The runtime carries the root env the hook builds from the prefs; without it every pass reads the default theme.
         let ctx = egui::Context::default();
-        crate::MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
+        crate::MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
 
         let mut keys = Vec::new();
         for (pair, mode) in crate::appearance::brightness_choices() {
             let mut ui_state = crate::UiState::default();
-            ui_state.prefs.appearance = craft_theme::AppChoice::new(Some(pair.clone()), Some(mode), None);
-            let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::sample_session(), ui_state);
+            ui_state.prefs.appearance = waraq_theme::AppChoice::new(Some(pair.clone()), Some(mode), None);
+            let mut app = crate::MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), ui_state);
             eframe::App::raw_input_hook(&mut app, &ctx, &mut egui::RawInput::default());
 
             let (mut ratio, mut key) = (0.0, 0);
@@ -83,7 +83,7 @@ mod tests {
                 let env = Env::of(ui);
                 let cx = StyleCx::of_env(ui.ctx(), &env);
                 key = cx.tokens.key();
-                ratio = craft_theme::contrast_ratio(cx.token_group::<ViewportInk>().text, surround);
+                ratio = waraq_theme::contrast_ratio(cx.token_group::<ViewportInk>().text, surround);
             })
             .textures_delta
             .clear();

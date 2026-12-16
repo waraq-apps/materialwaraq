@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionGraph, PatternGraph, PatternNode, PatternNodeKind, Value};
+use materialwaraq_core::{FunctionGraph, PatternGraph, PatternNode, PatternNodeKind, Value};
 use roxmltree::Node as XmlNode;
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -84,7 +84,7 @@ pub(super) fn write(graph: &PatternGraph, writer: &mut SbsWriter) -> Result<Stri
     for node in &graph.nodes {
         let (_, data) = identifiers.get(&node.id).ok_or("missing pattern uid")?;
         let _ = write!(output, "<paramsGraphData><uid v=\"{data}\"/><type v=\"{}\"/><parameters>", node.kind.native_id());
-        let definition = materialcraft_nodes::pattern::definition(node.kind).ok_or("missing pattern definition")?;
+        let definition = materialwaraq_nodes::pattern::definition(node.kind).ok_or("missing pattern definition")?;
         let mut parameters: BTreeMap<_, _> = definition.params.iter().map(|parameter| (parameter.id.to_string(), parameter.default.clone())).collect();
         parameters.extend(node.parameters.clone());
         if node.kind == PatternNodeKind::Quadrant

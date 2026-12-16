@@ -1,5 +1,5 @@
 use super::{Program, catalog, instruction::Instruction};
-use materialcraft_core::{FunctionGraph, ValueType};
+use materialwaraq_core::{FunctionGraph, ValueType};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub fn compile(graph: &FunctionGraph, seed: u32) -> Result<Program, String> {
@@ -200,7 +200,7 @@ fn compile_nested(graph: &FunctionGraph, seed: u32, depth: usize, remaining: &mu
         let mut value = node.value.clone().or_else(|| catalog::default_value(&node.op));
         // Getters consume one reference marker. Set and Is Defined address the literal name.
         if definition.id.starts_with("get_")
-            && let Some(materialcraft_core::Value::Text(name)) = &mut value
+            && let Some(materialwaraq_core::Value::Text(name)) = &mut value
             && let Some(identifier) = name.strip_prefix('%')
         {
             *name = identifier.to_owned();
@@ -213,7 +213,7 @@ fn compile_nested(graph: &FunctionGraph, seed: u32, depth: usize, remaining: &mu
         if definition.id == "rand"
             && type_code == 256
             && let [range] = inputs.as_slice()
-            && instructions.get(*range).is_some_and(|r| r.type_code == 256 && r.value != Some(materialcraft_core::Value::Float(1.0)))
+            && instructions.get(*range).is_some_and(|r| r.type_code == 256 && r.value != Some(materialwaraq_core::Value::Float(1.0)))
         {
             // Keep the unit sample in a register. A packed or shared range can then reuse its
             // unrounded factors without drawing again, including on each loop iteration.
@@ -262,7 +262,7 @@ pub(super) fn remove_written_arguments<T>(program: &Program, arguments: &mut BTr
             remove_written_arguments(&call.program, arguments);
         }
         if op.definition.id == "set"
-            && let Some(materialcraft_core::Value::Text(name)) = &op.value
+            && let Some(materialwaraq_core::Value::Text(name)) = &op.value
         {
             arguments.remove(name.as_str());
         }
@@ -293,7 +293,7 @@ fn mark_literals(program: &mut Program, mut arguments: BTreeMap<&str, Constant>)
         } else if id.starts_with("const_") {
             Constant::Literal
         } else if id.starts_with("get_")
-            && let Some(materialcraft_core::Value::Text(name)) = &op.value
+            && let Some(materialwaraq_core::Value::Text(name)) = &op.value
         {
             arguments.get(name.as_str()).copied().unwrap_or(Constant::Varying)
         } else if op.depends_only_on_operands() {
@@ -374,8 +374,8 @@ fn loop_members(instructions: &[Instruction], index: usize) -> Vec<usize> {
 }
 
 /// The constant an unconnected input reads: false or zero of the operand type
-fn unconnected(value_type: materialcraft_core::ValueType) -> Result<(&'static super::FunctionDefinition, materialcraft_core::Value), String> {
-    use materialcraft_core::ValueType;
+fn unconnected(value_type: materialwaraq_core::ValueType) -> Result<(&'static super::FunctionDefinition, materialwaraq_core::Value), String> {
+    use materialwaraq_core::ValueType;
 
     let operation = match value_type {
         ValueType::Boolean => "const_bool",

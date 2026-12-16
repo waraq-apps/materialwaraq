@@ -1,7 +1,7 @@
 use super::GRAPH_ITEMS;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::{Image, Kind};
-use materialcraft_core::ComponentUsage;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::ComponentUsage;
 
 pub(super) fn definition() -> NodeDefinition {
     node("input_color", "Input color", GRAPH_ITEMS)

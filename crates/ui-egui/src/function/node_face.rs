@@ -65,7 +65,7 @@ pub(super) fn symbol(operation: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::nodes::function::{FUNCTIONS, default_value};
+    use materialwaraq_engine::nodes::function::{FUNCTIONS, default_value};
 
     #[test]
     fn every_operation_without_a_value_has_its_own_symbol() {

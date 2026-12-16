@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use craft_keymap::{Chord, CommandRef, Keymap, Platform, Scopes};
+use waraq_keymap::{Chord, CommandRef, Keymap, Platform, Scopes};
 use egui::{Event, Key, Modifiers};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::{Harness, Node};
@@ -10,14 +10,14 @@ use serde_json::json;
 use super::*;
 use crate::UiState;
 
-fn sample_app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default())
+fn sample_app() -> MaterialWaraqApp {
+    MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default())
 }
 
 /// The whole window around `app`, with the runtime installed, as the eframe driver runs it (sh.A31).
-fn harness_of(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn harness_of(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(4);
@@ -25,25 +25,25 @@ fn harness_of(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
 }
 
 /// The unsaved-changes prompt as a user opens it: an edit, then Quit.
-fn prompt(app: &mut MaterialCraftApp) {
+fn prompt(app: &mut MaterialWaraqApp) {
     app.run("graph.node.add", json!({"def": "uniform", "at": [0, 0]}));
     crate::unsaved::guard(app, crate::unsaved::Guarded::Quit);
     assert!(app.unsaved.is_some(), "an edited package asks before quitting");
 }
 
 /// A native file dialog asked for and waiting: the host's file service holds the pick unanswered.
-fn file_dialog(app: &mut MaterialCraftApp) {
-    app.host = Arc::new(app.host.with_files(Arc::new(craft_host::ScriptedFiles::held())));
+fn file_dialog(app: &mut MaterialWaraqApp) {
+    app.host = Arc::new(app.host.with_files(Arc::new(waraq_host::ScriptedFiles::held())));
     crate::native_dialogs::ask(app, crate::windows::package_dialog(true, false), crate::native_dialogs::Then::OpenPackage);
 }
 
-fn press(harness: &mut Harness<'static, MaterialCraftApp>, modifiers: Modifiers, key: Key) {
+fn press(harness: &mut Harness<'static, MaterialWaraqApp>, modifiers: Modifiers, key: Key) {
     harness.key_press_modifiers(modifiers, key);
     harness.run_steps(2);
 }
 
 /// A key held down: its press, one repeat, then its release.
-fn hold(harness: &mut Harness<'static, MaterialCraftApp>, modifiers: Modifiers, key: Key) {
+fn hold(harness: &mut Harness<'static, MaterialWaraqApp>, modifiers: Modifiers, key: Key) {
     for repeat in [false, true] {
         harness.event(Event::Key { key, physical_key: None, pressed: true, repeat, modifiers });
         harness.step();
@@ -52,24 +52,24 @@ fn hold(harness: &mut Harness<'static, MaterialCraftApp>, modifiers: Modifiers, 
     harness.run_steps(2);
 }
 
-fn nodes(harness: &Harness<'static, MaterialCraftApp>) -> usize {
+fn nodes(harness: &Harness<'static, MaterialWaraqApp>) -> usize {
     harness.state().session.graph().unwrap().nodes.len()
 }
 
 /// Whether the command board holds `id` (no parameters) as enabled this frame.
-fn board_enabled(harness: &Harness<'static, MaterialCraftApp>, id: &str) -> bool {
+fn board_enabled(harness: &Harness<'static, MaterialWaraqApp>, id: &str) -> bool {
     harness.state().command_states.get(&CommandRef::new(id)).is_some_and(|state| state.is_enabled())
 }
 
 /// The menu row whose name starts with `label`; the name may go on with the row's shortcut text.
-fn row<'h>(harness: &'h Harness<'static, MaterialCraftApp>, label: &'h str) -> Node<'h> {
+fn row<'h>(harness: &'h Harness<'static, MaterialWaraqApp>, label: &'h str) -> Node<'h> {
     harness
         .query_all_by_label_contains(label)
         .find(|node| node.accesskit_node().label().is_some_and(|name| name.starts_with(label)))
         .unwrap_or_else(|| panic!("no row named {label}"))
 }
 
-fn open_file_menu(harness: &mut Harness<'static, MaterialCraftApp>) {
+fn open_file_menu(harness: &mut Harness<'static, MaterialWaraqApp>) {
     harness.get_by_label("File").click();
     harness.run_steps(3);
 }
@@ -90,7 +90,7 @@ fn catalog_shortcuts_parse_and_ids_are_unique() {
 
 #[test]
 fn every_shortcut_is_a_chord_and_the_catalog_wins_a_shared_chord() {
-    let library = materialcraft_engine::NodeLibrary::default();
+    let library = materialwaraq_engine::NodeLibrary::default();
     for platform in [Platform::Mac, Platform::Windows, Platform::Linux] {
         let catalog = crate::commands::catalog(platform, &library.entries(&library.packages), 0);
         let map = Keymap::new(catalog.defs().to_vec(), Scopes::new(), platform);
@@ -135,13 +135,13 @@ fn a_shortcut_needs_exactly_its_modifiers() {
     assert_eq!(nodes(&harness), before, "a held key runs the shortcut again");
 
     // A node key adds one node at the pointer while the material graph canvas has the keys
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let entry = {
         let library = &app.session.library;
         library
             .entries(&library.packages)
             .into_iter()
-            .find(|entry| crate::node_shortcuts::bindable(entry) && matches!(entry.item, materialcraft_engine::LibraryItem::Node { .. }))
+            .find(|entry| crate::node_shortcuts::bindable(entry) && matches!(entry.item, materialwaraq_engine::LibraryItem::Node { .. }))
             .expect("a node entry")
             .id
     };
@@ -171,7 +171,7 @@ fn a_shortcut_needs_exactly_its_modifiers() {
     let state = harness.state_mut();
     state.function_editor = Some(crate::function::FunctionEditor::new(
         state.session.graph,
-        materialcraft_engine::core::NodeId(owner),
+        materialwaraq_engine::core::NodeId(owner),
         crate::function::FunctionTarget::Parameter("function".into()),
     ));
     harness.run_steps(2);
@@ -205,7 +205,7 @@ fn a_shortcut_needs_exactly_its_modifiers() {
 
     // Escape cancels a cook only while one runs. Use an empty graph; this verifies
     // command availability, not the cost of cooking the sample material.
-    let mut harness = harness_of(MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default()));
+    let mut harness = harness_of(MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default()));
     // The board is filled in during the pass, before a cook that ends in it reports idle: wait for a pass that starts idle.
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     let idle = loop {
@@ -239,7 +239,7 @@ fn delete_waits_behind_the_unsaved_prompt() {
     app.run("edit.selectAll", json!({}));
     let wire = app.session.graph().unwrap().connections.first().map(|wire| (wire.to, wire.to_port.clone())).unwrap();
     let mut harness = harness_of(app);
-    harness.state_mut().graph.selected_wires = craft_behavior::Selection::single(crate::graph::wire_id(&wire));
+    harness.state_mut().graph.selected_wires = waraq_behavior::Selection::single(crate::graph::wire_id(&wire));
     harness.run_steps(2);
     let (count, wires) = (nodes(&harness), harness.state().session.graph().unwrap().connections.len());
     press(&mut harness, Modifiers::NONE, Key::Delete);
@@ -290,14 +290,14 @@ fn explorer_menus_name_only_actions_that_exist() {
 }
 
 /// Whether the menu bar holds File ▸ Recent packages as a submenu that opens.
-fn recent_enabled(harness: &Harness<'static, MaterialCraftApp>) -> bool {
+fn recent_enabled(harness: &Harness<'static, MaterialWaraqApp>) -> bool {
     harness
         .state()
         .menu
         .menus
         .iter()
         .flat_map(|menu| &menu.children)
-        .any(|node| matches!(node, craft_menu::Node::Submenu { english: Some(english), enabled: true, .. } if english == "Recent packages"))
+        .any(|node| matches!(node, waraq_menu::Node::Submenu { english: Some(english), enabled: true, .. } if english == "Recent packages"))
 }
 
 #[test]

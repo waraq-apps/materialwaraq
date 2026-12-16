@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionGraph, GraphPort, Package};
+use materialwaraq_core::{FunctionGraph, GraphPort, Package};
 use std::{collections::BTreeMap, sync::Arc};
 
 /// Resolve calls once per document edit, with bounded source expansion
@@ -46,7 +46,7 @@ fn resolve(function: &mut FunctionGraph, local: &Package, sources: &BTreeMap<Str
                 .iter()
                 .map(|parameter| {
                     // An open socket reads its typed zero. Keep the authored value on the source for editing and saving.
-                    let value = match materialcraft_core::ValueType::of(&parameter.default) {
+                    let value = match materialwaraq_core::ValueType::of(&parameter.default) {
                         Some(kind) if parameter.connectable => kind.default_value(),
                         _ => graph.input_value(&parameter.id).unwrap_or(&parameter.default).clone(),
                     };

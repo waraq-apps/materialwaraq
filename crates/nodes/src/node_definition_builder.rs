@@ -1,5 +1,5 @@
 use crate::{Cook, CookContext, CookResult, NodeDefinition, ParameterDefinition, PortDefinition, PortKind};
-use materialcraft_core::{ComponentUsage, Curve, FunctionGraph, Gradient, PatternGraph, Value};
+use materialwaraq_core::{ComponentUsage, Curve, FunctionGraph, Gradient, PatternGraph, Value};
 
 pub(crate) fn no_cook(_: &CookContext) -> CookResult {
     Err("this node is cooked by the graph evaluator".into())

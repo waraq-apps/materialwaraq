@@ -1,4 +1,4 @@
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 use serde_json::json;
 
 #[test]

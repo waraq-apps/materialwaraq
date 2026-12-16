@@ -1,30 +1,30 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use craft_ui::dialog::{Alert, HostedAlert};
-use craft_ui::runtime::env::WindowKey;
-use craft_ui::shell::WindowDialogs;
+use waraq_ui::dialog::{Alert, HostedAlert};
+use waraq_ui::runtime::env::WindowKey;
+use waraq_ui::shell::WindowDialogs;
 
 use super::{Blocker, Modality};
-use crate::{MaterialCraftApp, UiState};
+use crate::{MaterialWaraqApp, UiState};
 
-fn app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default())
+fn app() -> MaterialWaraqApp {
+    MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default())
 }
 
-fn capture(app: &MaterialCraftApp) -> Modality {
+fn capture(app: &MaterialWaraqApp) -> Modality {
     Modality::capture(app, &egui::Context::default())
 }
 
 /// The unsaved-changes prompt as a user opens it: an edit, then Quit.
-fn prompt(app: &mut MaterialCraftApp) {
+fn prompt(app: &mut MaterialWaraqApp) {
     app.run("edit.selectAll", serde_json::json!({}));
     app.run("edit.delete", serde_json::json!({}));
     crate::unsaved::guard(app, crate::unsaved::Guarded::Quit);
 }
 
 /// A native file dialog asked for and waiting.
-fn file_dialog(app: &mut MaterialCraftApp) {
+fn file_dialog(app: &mut MaterialWaraqApp) {
     crate::native_dialogs::ask(app, crate::windows::package_dialog(true, false), crate::native_dialogs::Then::OpenPackage);
 }
 
@@ -36,10 +36,10 @@ fn host_modal(ctx: &egui::Context) {
 }
 
 /// The Expose Parameter dialog as the parameter menu opens it, on a blur's intensity.
-fn expose_parameter(app: &mut MaterialCraftApp) {
+fn expose_parameter(app: &mut MaterialWaraqApp) {
     let added = app.run("graph.node.add", serde_json::json!({"def": "blur"}));
     if let Some(id) = added.and_then(|added| added["id"].as_u64()) {
-        let _ = crate::properties::expose(app, materialcraft_engine::core::NodeId(id), "intensity");
+        let _ = crate::properties::expose(app, materialwaraq_engine::core::NodeId(id), "intensity");
     }
 }
 
@@ -53,7 +53,7 @@ fn home_and_the_shortcuts_list_leave_input_free() {
 
 #[test]
 fn every_blocking_source_blocks() {
-    type Open = fn(&mut MaterialCraftApp);
+    type Open = fn(&mut MaterialWaraqApp);
     let cases: [(&str, Open, Blocker); 10] = [
         ("expose parameter", expose_parameter, Blocker::Dialog),
         ("new graph", |app| app.ui.windows.new_graph = true, Blocker::Dialog),
@@ -144,18 +144,18 @@ impl egui::DroppedFile for Dropped {
 
 #[test]
 fn a_file_dropped_behind_a_prompt_does_not_reach_the_package() {
-    use materialcraft_engine::formats::{Depth, encode};
-    use materialcraft_engine::image::{Image, Kind};
+    use materialwaraq_engine::formats::{Depth, encode};
+    use materialwaraq_engine::image::{Image, Kind};
 
     let mut harness = egui_kittest::Harness::builder().build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app()
     });
     harness.step();
     harness.step();
     let png = encode(&Image::filled(2, 2, Kind::Gray, [0.5; 4]), "png", Depth::U8, false).unwrap();
     // An OS drop lands where the pointer is, and its target takes it once the pass after the drop has resolved it.
-    let drop = |harness: &mut egui_kittest::Harness<'_, MaterialCraftApp>| {
+    let drop = |harness: &mut egui_kittest::Harness<'_, MaterialWaraqApp>| {
         harness.input_mut().events.push(egui::Event::PointerMoved(egui::pos2(400.0, 300.0)));
         harness.step();
         harness.input_mut().dropped_files.push(Arc::new(Dropped("dropped.png".into(), png.clone())));
@@ -188,17 +188,17 @@ fn a_file_dropped_behind_a_prompt_does_not_reach_the_package() {
 /// be delivered after the prompt open at the drop has closed; they stay refused, and a fresh drop then works.
 #[test]
 fn a_drop_received_behind_a_prompt_stays_refused_when_its_files_arrive_later() {
-    use materialcraft_engine::formats::{Depth, encode};
-    use materialcraft_engine::image::{Image, Kind};
+    use materialwaraq_engine::formats::{Depth, encode};
+    use materialwaraq_engine::image::{Image, Kind};
 
     let mut harness = egui_kittest::Harness::builder().build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app()
     });
     harness.step();
     harness.step();
     let png = encode(&Image::filled(2, 2, Kind::Gray, [0.5; 4]), "png", Depth::U8, false).unwrap();
-    let receive = |harness: &mut egui_kittest::Harness<'_, MaterialCraftApp>| {
+    let receive = |harness: &mut egui_kittest::Harness<'_, MaterialWaraqApp>| {
         harness.input_mut().events.push(egui::Event::PointerMoved(egui::pos2(400.0, 300.0)));
         harness.step();
         harness.input_mut().dropped_files.push(Arc::new(Dropped("dropped.png".into(), png.clone())));

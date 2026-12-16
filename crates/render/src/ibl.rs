@@ -7,7 +7,7 @@
 
 use std::f32::consts::{PI, TAU};
 
-use materialcraft_geom::glam::{Vec2, Vec3};
+use materialwaraq_geom::glam::{Vec2, Vec3};
 use rayon::prelude::*;
 
 /// An equirect HDR image (linear RGB).

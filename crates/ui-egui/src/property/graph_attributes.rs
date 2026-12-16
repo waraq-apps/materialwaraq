@@ -1,14 +1,14 @@
 use super::section;
 use crate::edit_commit::commit_only;
-use crate::{MaterialCraftApp, i18n::tr};
-use craft_ui::contract::{Bind, FieldLayout, Props as _, Show as _, ShowContainer as _, Sizing};
-use craft_ui::form::Field;
-use craft_ui::text::TextField;
-use materialcraft_engine::GraphTarget;
+use crate::{MaterialWaraqApp, i18n::tr};
+use waraq_ui::contract::{Bind, FieldLayout, Props as _, Show as _, ShowContainer as _, Sizing};
+use waraq_ui::form::Field;
+use waraq_ui::text::TextField;
+use materialwaraq_engine::GraphTarget;
 use serde_json::json;
 
 /// The attribute fields of a graph: a function graph shows all nine, a material graph its identifier and label.
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui, target: GraphTarget) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui, target: GraphTarget) {
     let Ok(graph) = target.get(&app.session) else { return };
     let function = graph.function.is_some();
     let rows: Vec<(&'static str, &'static str, String)> = [

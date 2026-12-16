@@ -1,6 +1,6 @@
 use crate::NodeResult;
-use craft_texture::Image;
-use materialcraft_core::NodeId;
+use waraq_texture::Image;
+use materialwaraq_core::NodeId;
 use std::collections::BTreeMap;
 
 /// Results of a cook, by node
@@ -19,7 +19,7 @@ impl Cooked {
         self.nodes.get(&id).and_then(|result| result.outputs.get(port)).and_then(crate::NodeOutput::as_image)
     }
 
-    pub fn value(&self, id: NodeId, port: usize) -> Option<&materialcraft_core::Value> {
+    pub fn value(&self, id: NodeId, port: usize) -> Option<&materialwaraq_core::Value> {
         self.nodes.get(&id).and_then(|result| result.outputs.get(port)).and_then(crate::NodeOutput::as_value)
     }
 }

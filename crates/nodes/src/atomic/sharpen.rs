@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use super::input_resize::sampled_input;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::Image;
+use waraq_texture::Image;
 
 pub(super) fn definition() -> NodeDefinition {
     node("sharpen", "Sharpen", ATOMIC)
@@ -15,7 +15,7 @@ pub(super) fn definition() -> NodeDefinition {
 
 fn sharpen(context: &CookContext) -> CookResult {
     let (input, format) = sampled_input(context, 0);
-    let (width, height) = craft_texture::clamp_size(context.w, context.h);
+    let (width, height) = waraq_texture::clamp_size(context.w, context.h);
     let same_size = (width, height) == (input.width(), input.height());
     let intensity = context.f("intensity");
     let tile = context.tiling_axes();

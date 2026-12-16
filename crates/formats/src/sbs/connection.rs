@@ -1,5 +1,5 @@
 use super::warnings::Warnings;
-use materialcraft_core::{Connection, Graph, NodeId};
+use materialwaraq_core::{Connection, Graph, NodeId};
 use std::collections::{HashMap, HashSet, VecDeque};
 
 pub(super) fn connect_all(graph: &mut Graph, wires: Vec<Connection>, warnings: &mut Warnings) {

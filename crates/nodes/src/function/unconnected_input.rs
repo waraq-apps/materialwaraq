@@ -1,4 +1,4 @@
-use materialcraft_core::ValueType;
+use materialwaraq_core::ValueType;
 
 /// Missing operands have their port's type, which can differ from the result.
 pub(super) fn value_type(operation: &str, input_name: &str, inferred_type_code: u32, sibling_type_code: Option<u32>) -> ValueType {

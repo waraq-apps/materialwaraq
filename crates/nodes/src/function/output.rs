@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionGraph, FunctionNode};
+use materialwaraq_core::{FunctionGraph, FunctionNode};
 
 pub fn can_be_output(operation: &str) -> bool {
     operation == "instance" || (operation != "passthrough" && super::definition(operation).is_some())

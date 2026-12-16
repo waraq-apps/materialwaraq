@@ -1,4 +1,4 @@
-use craft_texture::{Image, Kind};
+use waraq_texture::{Image, Kind};
 
 use crate::CookContext;
 

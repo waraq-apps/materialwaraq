@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use serde_json::Value as J;
 
-use materialcraft_core::Graph;
-use materialcraft_formats::Depth;
+use materialwaraq_core::Graph;
+use materialwaraq_formats::Depth;
 
 use crate::commands::{bad, strp, u64p};
 use crate::{ColorSpace, ExportSize, Result, Session};
@@ -45,7 +45,7 @@ impl ExportRequest {
         let graph = s.pkg.graph(graph_index)?;
 
         let format = strp(p, "format").unwrap_or("png").trim_start_matches('.').to_ascii_lowercase();
-        if !materialcraft_formats::EXPORT_FORMATS.iter().any(|(extension, _)| *extension == format) {
+        if !materialwaraq_formats::EXPORT_FORMATS.iter().any(|(extension, _)| *extension == format) {
             return Err(bad(CMD, format!("unknown format `{format}`")));
         }
 
@@ -89,7 +89,7 @@ impl ExportRequest {
 }
 
 fn output_identifiers(graph: &Graph) -> Vec<String> {
-    graph.nodes.iter().filter(|node| node.def == "output").map(materialcraft_eval::identifier).collect()
+    graph.nodes.iter().filter(|node| node.def == "output").map(materialwaraq_eval::identifier).collect()
 }
 
 fn selected_outputs(items: &[J], identifiers: &[String], graph: &str) -> Result<Vec<String>> {
@@ -156,7 +156,7 @@ mod selector_tests {
 
     #[test]
     fn file_export_keeps_numeric_coercion_and_exact_graph_paths() {
-        let mut package = materialcraft_core::Package::new("selectors");
+        let mut package = materialwaraq_core::Package::new("selectors");
         package.graphs.push(Graph::new("1"));
         package.graphs.push(Graph::new("Second"));
         let session = Session::new(package);

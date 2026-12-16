@@ -1,7 +1,7 @@
 use egui::Pos2;
 
 /// A graph port identified by its node and port name.
-pub(crate) type PortKey = (materialcraft_engine::core::NodeId, String);
+pub(crate) type PortKey = (materialwaraq_engine::core::NodeId, String);
 
 /// The wire direction associated with a node search.
 #[derive(Clone, Debug, PartialEq)]
@@ -41,5 +41,5 @@ pub(crate) struct NodeSearch {
     pub(crate) editor: super::editor_target::EditorTarget,
     /// The Function graph a search in the Function editor belongs to (graph, owner node, target), bound on the search's
     /// first pass: another Function graph opened in the editor drops the search, whose wire names this graph's nodes.
-    pub(crate) function: Option<(usize, Option<materialcraft_engine::core::NodeId>, crate::function::FunctionTarget)>,
+    pub(crate) function: Option<(usize, Option<materialwaraq_engine::core::NodeId>, crate::function::FunctionTarget)>,
 }

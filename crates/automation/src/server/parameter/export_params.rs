@@ -17,7 +17,7 @@ pub struct ExportParams {
     /// The larger side or [width, height] in pixels, rounded down to powers of two from 16 to 8192.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "size_schema")]
-    pub size: Option<materialcraft_engine::ExportSize>,
+    pub size: Option<materialwaraq_engine::ExportSize>,
     /// Graph index or full SBS path. Defaults to the open graph.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub graph: Option<serde_json::Value>,

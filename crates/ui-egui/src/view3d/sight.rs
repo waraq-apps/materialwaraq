@@ -1,7 +1,7 @@
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::glam::{Vec2, Vec3};
-use materialcraft_engine::geom::{OrbitCamera, Ray};
-use materialcraft_render::{Scene, Settings};
+use materialwaraq_engine::View3d;
+use materialwaraq_engine::geom::glam::{Vec2, Vec3};
+use materialwaraq_engine::geom::{OrbitCamera, Ray};
+use materialwaraq_render::{Scene, Settings};
 
 /// How near a point may be to the surface in front of it and still count as seen, in scene radii
 const SURFACE_TOLERANCE: f32 = 0.004;
@@ -18,7 +18,7 @@ pub(super) struct Sight<'a> {
 impl<'a> Sight<'a> {
     pub fn of(scene: &'a Scene, view: &View3d, aspect: f32) -> Sight<'a> {
         let aspect = if aspect.is_finite() && aspect > 0.0 { aspect } else { 1.0 };
-        Sight { scene, camera: materialcraft_render::camera(scene, &Settings::for_view(view)), aspect }
+        Sight { scene, camera: materialwaraq_render::camera(scene, &Settings::for_view(view)), aspect }
     }
 
     /// Where a point is on the frame, as fractions of its width and height from the top-left
@@ -57,7 +57,7 @@ impl<'a> Sight<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::geom::view::Projection;
+    use materialwaraq_engine::geom::view::Projection;
 
     #[test]
     fn an_orthographic_point_behind_the_camera_is_not_placed() {

@@ -47,7 +47,7 @@ const RECIPES: &[ResourceRecipe] = &[
         key: "courier_new",
         path: "resources/LiberationMono-Regular.ttf",
         extension: "ttf",
-        description: "Liberation Mono Regular fallback from craft-fonts for missing point-preview fonts.",
+        description: "Liberation Mono Regular fallback from waraq-fonts for missing point-preview fonts.",
     },
     ResourceRecipe {
         key: "DoorFrame",
@@ -75,7 +75,7 @@ fn permutation(length: usize, seed: u64) -> Vec<usize> {
 pub fn load(key: &str) -> Result<Vec<u8>> {
     let recipe = recipe(key)?;
     if !notices(key).is_empty() {
-        return Ok(materialcraft_formats::sbs::library::read(&format!("sbs://{}", recipe.path))?);
+        return Ok(materialwaraq_formats::sbs::library::read(&format!("sbs://{}", recipe.path))?);
     }
 
     if key == "DoorFrame" {

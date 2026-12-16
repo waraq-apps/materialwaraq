@@ -71,7 +71,7 @@ impl SampleGrid {
         if opacities.iter().any(|weight| !weight.is_finite()) {
             return None;
         }
-        let (width, height) = craft_texture::clamp_size(context.w, context.h);
+        let (width, height) = waraq_texture::clamp_size(context.w, context.h);
         let axes = context.tiling_axes();
         let cull_outside = context.b("cull_outside");
         let render = Region::new(context.v4("render_region")).ok()?;

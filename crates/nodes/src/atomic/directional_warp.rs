@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use super::input_resize::sampled_input;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::Image;
+use waraq_texture::Image;
 
 pub(super) fn definition() -> NodeDefinition {
     node("directional_warp", "Directional warp", ATOMIC)
@@ -16,7 +16,7 @@ pub(super) fn definition() -> NodeDefinition {
 }
 
 fn directional_warp(context: &CookContext) -> CookResult {
-    let target = [context.w, context.h].map(|side| side.clamp(1, craft_texture::MAX_SIDE));
+    let target = [context.w, context.h].map(|side| side.clamp(1, waraq_texture::MAX_SIDE));
     let tiling = context.tiling_axes();
     let (image, format) = sampled_input(context, 0);
     let (map, map_format) = sampled_input(context, 1);

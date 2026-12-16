@@ -1,4 +1,4 @@
-use materialcraft_core::{Curve, CurvePoint, Gradient, GradientKey, Node, Value};
+use materialwaraq_core::{Curve, CurvePoint, Gradient, GradientKey, Node, Value};
 use roxmltree::Node as XmlNode;
 use std::collections::BTreeMap;
 use std::fmt::Write;

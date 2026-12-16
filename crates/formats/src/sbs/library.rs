@@ -2,7 +2,7 @@
 
 include!(concat!(env!("OUT_DIR"), "/sbs_assets.rs"));
 
-/// Shared fallback for missing SBS font resources; supplied by the optional craft-fonts build input.
+/// Shared fallback for missing SBS font resources; supplied by the optional waraq-fonts build input.
 pub const FALLBACK_FONT: &str = "sbs://resources/LiberationMono-Regular.ttf";
 
 fn is_shared_font_asset(relative: &str) -> bool {
@@ -11,18 +11,18 @@ fn is_shared_font_asset(relative: &str) -> bool {
 
 /// Validate alias paths before joining a filesystem root. No package may escape the library.
 pub fn relative_path(uri: &str) -> Result<&str, String> {
-    craft_sbs::uri::relative_path(uri)
+    waraq_sbs::uri::relative_path(uri)
 }
 
 /// Resolve a package-relative resource or dependency without leaving the library root.
 pub fn resolve(owner: &str, reference: &str) -> Result<String, String> {
-    craft_sbs::uri::resolve(owner, reference)
+    waraq_sbs::uri::resolve(owner, reference)
 }
 
 /// The native asset root may be configured for installations with a separate data directory.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn root() -> std::path::PathBuf {
-    if let Some(root) = std::env::var_os("MATERIALCRAFT_SBS_DIR") {
+    if let Some(root) = std::env::var_os("MATERIALWARAQ_SBS_DIR") {
         return root.into();
     }
 
@@ -82,15 +82,15 @@ pub fn bundled_package_uri(canonical_root: &std::path::Path, path: &std::path::P
 pub fn read(uri: &str) -> Result<Vec<u8>, String> {
     let relative = relative_path(uri)?;
 
-    // These assets live in craft-fonts, so a source checkout's SBS directory cannot supply them
+    // These assets live in waraq-fonts, so a source checkout's SBS directory cannot supply them
     if is_shared_font_asset(relative) {
-        return read_embedded(relative).map_err(|error| format!("{error}; build with CRAFT_FONTS_DIR containing Liberation Mono Regular"));
+        return read_embedded(relative).map_err(|error| format!("{error}; build with WARAQ_FONTS_DIR containing Liberation Mono Regular"));
     }
 
     #[cfg(not(target_arch = "wasm32"))]
     {
         let root = root();
-        if root.exists() || std::env::var_os("MATERIALCRAFT_SBS_DIR").is_some() {
+        if root.exists() || std::env::var_os("MATERIALWARAQ_SBS_DIR").is_some() {
             let root = root.canonicalize().map_err(|error| error.to_string())?;
             let file = root.join(relative).canonicalize().map_err(|error| format!("Missing library asset {uri}: {error}"))?;
             if !file.starts_with(&root) {

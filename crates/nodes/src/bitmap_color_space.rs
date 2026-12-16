@@ -19,7 +19,7 @@ impl BitmapColorSpace {
     pub fn resource_key(self, name: &str) -> String {
         match self {
             Self::FromFile => format!("\u{1}F{name}"),
-            _ => craft_texture::resource_key(name, self == Self::Linear),
+            _ => waraq_texture::resource_key(name, self == Self::Linear),
         }
     }
 
@@ -27,7 +27,7 @@ impl BitmapColorSpace {
         if let Some(name) = key.strip_prefix("\u{1}F") {
             (name, Self::FromFile)
         } else {
-            let (name, linear) = craft_texture::split_resource_key(key);
+            let (name, linear) = waraq_texture::split_resource_key(key);
             (name, if linear { Self::Linear } else { Self::Srgb })
         }
     }

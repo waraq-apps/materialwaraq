@@ -7,30 +7,30 @@ use std::collections::HashMap;
 
 use std::sync::Arc;
 
-use craft_behavior::dock::SplitSize;
-use craft_behavior::{Axis, DisplayOrder, IconId, ItemSource, Selection, SelectionChange};
-use craft_theme::variant::Tone;
-use craft_theme::{Rgba, Tokens};
-use craft_ui::buttons::IconButton;
-use craft_ui::contract::{
+use waraq_behavior::dock::SplitSize;
+use waraq_behavior::{Axis, DisplayOrder, IconId, ItemSource, Selection, SelectionChange};
+use waraq_theme::variant::Tone;
+use waraq_theme::{Rgba, Tokens};
+use waraq_ui::buttons::IconButton;
+use waraq_ui::contract::{
     ActivateOn, Bind, CollectionEvent, LeadSource, ListDrag, Props as _, SelectMode, Show as _, ShowCollection as _, ShowContainer as _, SizeLimits, Sizing,
     Trigger,
 };
-use craft_ui::docking::tree::FrameRules;
-use craft_ui::docking::{SplitArea, SplitFramesCx as _};
-use craft_ui::layout_components::{Row, Stack};
-use craft_ui::list::{List, ListRow, RowInk, ThumbAspect, ThumbSize};
-use craft_ui::menu::{Menu, MenuItem};
-use craft_ui::primitives::{ContentPainterCx, IconSpec, Priority, TextureState, ThumbPaint, ThumbRequest};
-use craft_ui::runtime::env::Env;
-use craft_ui::style::{DataColor, StyleCx, TokenGroup, rgba_color};
-use craft_ui::text::TextField;
-use craft_ui::tile_grid::{BadgeKind, BadgeSlot, Tile, TileBadge, TileGrid, TileStatus};
+use waraq_ui::docking::tree::FrameRules;
+use waraq_ui::docking::{SplitArea, SplitFramesCx as _};
+use waraq_ui::layout_components::{Row, Stack};
+use waraq_ui::list::{List, ListRow, RowInk, ThumbAspect, ThumbSize};
+use waraq_ui::menu::{Menu, MenuItem};
+use waraq_ui::primitives::{ContentPainterCx, IconSpec, Priority, TextureState, ThumbPaint, ThumbRequest};
+use waraq_ui::runtime::env::Env;
+use waraq_ui::style::{DataColor, StyleCx, TokenGroup, rgba_color};
+use waraq_ui::text::TextField;
+use waraq_ui::tile_grid::{BadgeKind, BadgeSlot, Tile, TileBadge, TileGrid, TileStatus};
 use egui::{Rect, Response, Ui, vec2};
-use materialcraft_engine::node_library::CATEGORIES;
-use materialcraft_engine::{LibraryCanvas, LibraryEntry, LibraryItem};
+use materialwaraq_engine::node_library::CATEGORIES;
+use materialwaraq_engine::{LibraryCanvas, LibraryEntry, LibraryItem};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::function::library::FunctionLibraryDrag;
 mod library_target;
 use crate::graph::{LibraryDrag, node_colors::NodeColors};
@@ -52,7 +52,7 @@ enum LibraryPane {
 
 /// The accent of an entry's tile by category: data colours, one set for every theme.
 #[derive(Clone, Debug, TokenGroup)]
-#[group(path = "materialcraft.library")]
+#[group(path = "materialwaraq.library")]
 pub(crate) struct CategoryColors {
     /// Graph items, atomic and FX-Map nodes, and anything unknown.
     neutral: Rgba,
@@ -164,7 +164,7 @@ fn entry_icon(entry: &LibraryEntry) -> IconId {
 }
 
 /// The library's entries for the open session; the session shares one list until its packages change.
-pub(crate) fn entries(app: &mut MaterialCraftApp) -> Arc<Vec<LibraryEntry>> {
+pub(crate) fn entries(app: &mut MaterialWaraqApp) -> Arc<Vec<LibraryEntry>> {
     app.session.library_entries()
 }
 
@@ -184,7 +184,7 @@ fn pane_minimums(ui: &Ui) -> (f32, f32) {
 /// Draw the shared library tree and search results for the active editor.
 ///
 /// Every pass applies only the events its own widgets reported, so a second pass in a frame adds nothing twice.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let target = Arc::new(LibraryTarget::of(app));
     let all = entries(app);
     search_row(app, ui, &target);
@@ -225,7 +225,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// The search field with the filter, favourite, reload and view buttons, across the panel: the field takes what the
 /// buttons leave.
-fn search_row(app: &mut MaterialCraftApp, ui: &mut Ui, target: &LibraryTarget) {
+fn search_row(app: &mut MaterialWaraqApp, ui: &mut Ui, target: &LibraryTarget) {
     Row::new().fill_width().show(ui, |ui, _| {
         let hint = match target.canvas {
             LibraryCanvas::Function => tr("Search functions"),
@@ -257,7 +257,7 @@ fn search_row(app: &mut MaterialCraftApp, ui: &mut Ui, target: &LibraryTarget) {
 
 /// Expose availability and canvas filters without changing the selected category. A `ui.library.filter` request
 /// opens or closes the menu through its `open` binding; it is cleared once the menu reports closed.
-fn filter_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn filter_menu(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let filtered = !app.ui.library_show_missing || !app.ui.library_show_other;
     let funnel = IconButton::new(IconId::new("funnel")).label(tr("Filter")).tooltip(tr("Filter")).selected(filtered).show(ui).response;
     let request = app.hooks.library_filter;
@@ -281,7 +281,7 @@ fn filter_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Toggle an entry while bounding the saved favorites list.
-fn toggle_favorite(app: &mut MaterialCraftApp, id: &str) {
+fn toggle_favorite(app: &mut MaterialWaraqApp, id: &str) {
     if let Some(index) = app.ui.library_favorites.iter().position(|favorite| favorite == id) {
         app.ui.library_favorites.remove(index);
     } else if app.ui.library_favorites.len() < 512 {
@@ -290,7 +290,7 @@ fn toggle_favorite(app: &mut MaterialCraftApp, id: &str) {
 }
 
 /// Persist the expansion state of one category.
-fn set_open(app: &mut MaterialCraftApp, category: &str, open: bool) {
+fn set_open(app: &mut MaterialWaraqApp, category: &str, open: bool) {
     if open {
         app.ui.library_expanded.insert(category.to_string());
     } else {
@@ -323,7 +323,7 @@ struct CategoryRows(Vec<CategoryRow>);
 
 impl CategoryRows {
     /// The rows for `entries` under the app's expanded set.
-    fn of(app: &MaterialCraftApp, entries: &[LibraryEntry]) -> Self {
+    fn of(app: &MaterialWaraqApp, entries: &[LibraryEntry]) -> Self {
         let row = |label: &str, category: &str, depth: usize, open: Option<bool>, count: usize| CategoryRow {
             category: category.to_string(),
             label: tr(label).to_string(),
@@ -383,7 +383,7 @@ impl DisplayOrder<String> for CategoryRows {
 impl ItemSource<String> for CategoryRows {}
 
 /// Draw known categories first, followed by categories supplied by packages.
-fn category_tree(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &[LibraryEntry]) {
+fn category_tree(app: &mut MaterialWaraqApp, ui: &mut Ui, entries: &[LibraryEntry]) {
     let rows = CategoryRows::of(app, entries);
     let selection = rows.index_of(&app.ui.library_category).map_or_else(Selection::default, |_| Selection::single(app.ui.library_category.clone()));
     let list = List::<String>::new(tr("Library categories")).tree(true).select(SelectMode::Single).selection(Bind::given(selection));
@@ -422,7 +422,7 @@ fn category_tree(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &[LibraryEntr
 }
 
 /// Matching entries ordered by their displayed names in tiles and list views.
-pub(crate) fn visible<'a>(app: &MaterialCraftApp, entries: &'a [LibraryEntry], target: &LibraryTarget) -> Vec<&'a LibraryEntry> {
+pub(crate) fn visible<'a>(app: &MaterialWaraqApp, entries: &'a [LibraryEntry], target: &LibraryTarget) -> Vec<&'a LibraryEntry> {
     let search = app.ui.library_search.trim().to_lowercase();
     let category = app.ui.library_category.as_str();
     let mut visible: Vec<_> = entries
@@ -541,7 +541,7 @@ fn entry_tooltip(target: &LibraryTarget, entry: &LibraryEntry) -> String {
 }
 
 /// Apply the events of the entries collection: selection, and the entry a double click adds.
-fn entry_events<E>(app: &mut MaterialCraftApp, events: Vec<CollectionEvent<String, E>>, rows: &EntryRows<'_>, target: &LibraryTarget) -> Option<LibraryEntry> {
+fn entry_events<E>(app: &mut MaterialWaraqApp, events: Vec<CollectionEvent<String, E>>, rows: &EntryRows<'_>, target: &LibraryTarget) -> Option<LibraryEntry> {
     let mut add = None;
     for event in events {
         match event {
@@ -560,7 +560,7 @@ fn entry_events<E>(app: &mut MaterialCraftApp, events: Vec<CollectionEvent<Strin
 
 /// The context menu of the entry the collection's request names: add it to the graph, or change its star. Both run after the pass.
 fn entry_menu(
-    app: &MaterialCraftApp,
+    app: &MaterialWaraqApp,
     ui: &mut Ui,
     opener: &Response,
     key: Option<&str>,
@@ -584,7 +584,7 @@ fn entry_menu(
 }
 
 /// Draw matching entries and dispatch compatible additions or favorite changes.
-fn items(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry>>, target: &Arc<LibraryTarget>) {
+fn items(app: &mut MaterialWaraqApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry>>, target: &Arc<LibraryTarget>) {
     let list = visible(app, entries, target);
     let rows = EntryRows::new(&list);
     let empty = match app.ui.library_category.as_str() {
@@ -693,7 +693,7 @@ fn items(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry
 }
 
 /// Add `entry` to the open graph: native nodes next to the selection, the rest in the view
-pub(crate) fn add_entry(app: &mut MaterialCraftApp, entry: &LibraryEntry) {
+pub(crate) fn add_entry(app: &mut MaterialWaraqApp, entry: &LibraryEntry) {
     if entry.canvas == LibraryCanvas::Any {
         let target = crate::annotation::target(app);
         crate::annotation::activate(app, target);
@@ -704,11 +704,11 @@ pub(crate) fn add_entry(app: &mut MaterialCraftApp, entry: &LibraryEntry) {
             let selection = if app.session.annotation_selection.is_some() { Vec::new() } else { id.into_iter().collect() };
             if let Some(editor) = &mut app.function_editor {
                 editor.selection = selection.clone();
-                editor.selected_wires = craft_behavior::Selection::default();
+                editor.selected_wires = waraq_behavior::Selection::default();
             }
             if let Some(editor) = &mut app.pattern_editor {
                 editor.selection = selection;
-                editor.selected_wires = craft_behavior::Selection::default();
+                editor.selected_wires = waraq_behavior::Selection::default();
             }
         }
         return;

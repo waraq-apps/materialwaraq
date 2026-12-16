@@ -1,16 +1,16 @@
 use crate::{FormatError, Result, project::ProjectFiles, sbs};
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 use std::cell::Cell;
 
-pub use craft_mcmat::VERSION;
+pub use waraq_mcmat::VERSION;
 pub const MATERIAL_EXT: &str = "mcmat";
 
 pub fn is_material(bytes: &[u8]) -> bool {
-    craft_mcmat::is_material(bytes, craft_mcmat::Limits::default().max_entries)
+    waraq_mcmat::is_material(bytes, waraq_mcmat::Limits::default().max_entries)
 }
 
 pub fn write_material(package: &Package, entry: usize) -> Result<Vec<u8>> {
-    write_material_with_resource_limit(package, entry, craft_mcmat::Limits::default().max_total_bytes)
+    write_material_with_resource_limit(package, entry, waraq_mcmat::Limits::default().max_total_bytes)
 }
 
 /// Limit the aggregate source assets before generating the output archive.
@@ -23,14 +23,14 @@ pub fn write_material_with_resource_limit(package: &Package, entry: usize, maxim
         })?;
     }
 
-    let files = ProjectFiles::build(&snapshot, craft_mcmat::SOURCE_ENTRY, false)?;
+    let files = ProjectFiles::build(&snapshot, waraq_mcmat::SOURCE_ENTRY, false)?;
     let resources = files.files.iter().filter(|(name, _)| **name != files.entry).map(|(name, bytes)| (name.as_str(), bytes.as_slice()));
-    craft_mcmat::write(files.xml()?, resources).map_err(|err| FormatError::BadPackage(err.to_string()))
+    waraq_mcmat::write(files.xml()?, resources).map_err(|err| FormatError::BadPackage(err.to_string()))
 }
 
 pub fn read_material(bytes: &[u8]) -> Result<(Package, usize)> {
-    let limits = craft_mcmat::Limits::default();
-    let material = craft_mcmat::Material::open(bytes, limits).map_err(|err| FormatError::BadPackage(err.to_string()))?;
+    let limits = waraq_mcmat::Limits::default();
+    let material = waraq_mcmat::Material::open(bytes, limits).map_err(|err| FormatError::BadPackage(err.to_string()))?;
 
     let read = read_source(&material, limits.max_total_bytes)?;
     drop(material);
@@ -51,11 +51,11 @@ pub fn read_material(bytes: &[u8]) -> Result<(Package, usize)> {
 }
 
 // Linked aliases and inline SBS assets share one decoded-byte budget
-fn read_source(material: &craft_mcmat::Material, budget: u64) -> Result<sbs::SbsRead> {
+fn read_source(material: &waraq_mcmat::Material, budget: u64) -> Result<sbs::SbsRead> {
     let remaining = Cell::new(budget);
     let over_budget = Cell::new(false);
     let mut read = sbs::SbsDocument::parse(&material.source)?.read_with_resource_budget(
-        craft_mcmat::SOURCE_ENTRY,
+        waraq_mcmat::SOURCE_ENTRY,
         &|name| {
             let data = material.resources.get(name)?;
             let Some(bytes_left) = remaining.get().checked_sub(data.len() as u64) else {
@@ -98,7 +98,7 @@ pub fn srgb_usage(usage: &str) -> bool {
 mod tests {
     use super::*;
     use base64::Engine as _;
-    use materialcraft_core::{Graph, Resource, ResourceBytes, Value};
+    use materialwaraq_core::{Graph, Resource, ResourceBytes, Value};
     use std::io::Write;
 
     fn inline(bytes: &[u8]) -> String {
@@ -112,10 +112,10 @@ mod tests {
         format!("<resource><identifier v=\"{name}\"/><filepath v=\"resources/member.png\"/></resource>")
     }
 
-    fn make_material(content: &str) -> craft_mcmat::Material {
+    fn make_material(content: &str) -> waraq_mcmat::Material {
         let source = format!("<package><content>{content}</content></package>");
-        let bytes = craft_mcmat::write(source.as_bytes(), [("resources/member.png", b"abc".as_slice())]).unwrap();
-        craft_mcmat::Material::open(&bytes, craft_mcmat::Limits::default()).unwrap()
+        let bytes = waraq_mcmat::write(source.as_bytes(), [("resources/member.png", b"abc".as_slice())]).unwrap();
+        waraq_mcmat::Material::open(&bytes, waraq_mcmat::Limits::default()).unwrap()
     }
 
     #[test]

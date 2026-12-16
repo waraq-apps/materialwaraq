@@ -57,7 +57,7 @@ fn relocate_folder(session: &mut Session, old: &str, new: &str) -> Result<Value>
     session.edit("Move or rename folder", |session| relocate_in_package(&mut session.pkg, old, new))
 }
 
-pub(crate) fn relocate_in_package(package: &mut materialcraft_core::Package, old: &str, new: &str) -> Result<Value> {
+pub(crate) fn relocate_in_package(package: &mut materialwaraq_core::Package, old: &str, new: &str) -> Result<Value> {
     folder_path::require(package, old)?;
     folder_path::validate(new)?;
     folder_path::require_mutable_folder(old)?;

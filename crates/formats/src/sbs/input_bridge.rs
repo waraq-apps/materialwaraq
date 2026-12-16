@@ -1,4 +1,4 @@
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 pub(super) struct InputBridge {
     pub identifier: String,

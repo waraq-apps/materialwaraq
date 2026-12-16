@@ -1,19 +1,19 @@
 //! The graph toolbar's command items: its align and quick-node buttons, which a toolbar outside the canvas shows only
 //! while their commands are app commands.
 
-use craft_ui::runtime::commands::{CommandRef, resolve};
+use waraq_ui::runtime::commands::{CommandRef, resolve};
 use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState, menus};
 use serde_json::json;
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness() -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     app.ui.windows.home = false;
     let mut harness = Harness::builder().with_size(vec2(1600.0, 960.0)).with_pixels_per_point(1.0).build_eframe(move |cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(6);
@@ -21,7 +21,7 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
 }
 
 /// Clicks the button named by `command`'s label inside the toolbar named `bar`.
-fn click(harness: &mut Harness<'static, MaterialCraftApp>, bar: &str, command: CommandRef) {
+fn click(harness: &mut Harness<'static, MaterialWaraqApp>, bar: &str, command: CommandRef) {
     let label = resolve(&harness.ctx, command).label.clone();
     harness.get(By::new().role(Role::Toolbar).label(bar)).get(By::new().role(Role::Button).label(&label)).click();
     harness.run_steps(3);

@@ -2,7 +2,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 #[cfg(test)]
-extern crate self as materialcraft_engine;
+extern crate self as materialwaraq_engine;
 
 mod decoded_images;
 mod display_snapshot;
@@ -83,7 +83,7 @@ pub mod wire_cmds;
 pub mod wire_swap;
 
 pub use commands::{CommandSpec, command_specs, execute, find};
-pub use materialcraft_geom::view::View3d;
+pub use materialwaraq_geom::view::View3d;
 pub use session::{CameraPrefs, Session, WARNING_PREFIX};
 mod view3d_commands;
 mod view3d_state_file;
@@ -106,12 +106,12 @@ pub use color_space::ColorSpace;
 pub use export_request::ExportRequest;
 pub use export_size::ExportSize;
 
-pub use craft_texture as image;
-pub use materialcraft_core as core;
-pub use materialcraft_eval as eval;
-pub use materialcraft_formats as formats;
-pub use materialcraft_geom as geom;
-pub use materialcraft_nodes as nodes;
+pub use waraq_texture as image;
+pub use materialwaraq_core as core;
+pub use materialwaraq_eval as eval;
+pub use materialwaraq_formats as formats;
+pub use materialwaraq_geom as geom;
+pub use materialwaraq_nodes as nodes;
 
 mod engine_error;
 pub use engine_error::EngineError;

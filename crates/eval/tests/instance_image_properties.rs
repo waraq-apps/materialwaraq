@@ -1,5 +1,5 @@
-use materialcraft_core::{FunctionGraph, Graph, OutputFormat, Package, ParameterInheritance, Value};
-use materialcraft_eval::{Cache, Options, cook};
+use materialwaraq_core::{FunctionGraph, Graph, OutputFormat, Package, ParameterInheritance, Value};
+use materialwaraq_eval::{Cache, Options, cook};
 use std::sync::Mutex;
 
 #[test]
@@ -9,7 +9,7 @@ fn cached_instances_follow_caps_on_absolute_child_outputs() {
     let mut child = Graph::new("Large output");
     let source = child.add_node("uniform", [0.0; 2]);
     let source_node = child.node_mut(source).unwrap();
-    source_node.base.size_mode = materialcraft_core::SizeMode::Absolute;
+    source_node.base.size_mode = materialwaraq_core::SizeMode::Absolute;
     source_node.base.size = [5; 2];
     let output = child.add_node("output", [0.0; 2]);
     child.node_mut(output).unwrap().params.insert("identifier".into(), Value::Text("image".into()));

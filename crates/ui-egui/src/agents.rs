@@ -2,29 +2,29 @@
 //! Waraq Hub's switch, Settings › AI agents; without it Edit › Preferences › AI Agents › Let
 //! AI agents use this window), the window serves its control channel on loopback for them, with a token kept
 //! in its settings folder, and publishes where in `agent-connection.json` beside it;
-//! `materialcraft-cli mcp` reads that file on every tool call. When the switch turns off, the server
+//! `materialwaraq-cli mcp` reads that file on every tool call. When the switch turns off, the server
 //! stops and the file goes, without a restart. The link, the switch and the AI Agents page are the
-//! framework's (`craft_automation::agents`, `craft_automation::ui::agents`); MaterialWaraq runs the
+//! framework's (`waraq_automation::agents`, `waraq_automation::ui::agents`); MaterialWaraq runs the
 //! requests through its own control methods ([`crate::control`]) and holds them to the agent
 //! folders: the folders set in Edit › Preferences › AI Agents, or
 //! `Documents/Waraq/Agents/MaterialWaraq` for an empty one ([`AgentScope`]).
 //!
-//! `materialcraft --control` manages its own server for the whole run instead; the AI Agents page
+//! `materialwaraq --control` manages its own server for the whole run instead; the AI Agents page
 //! then says the launch options manage the connection.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use craft_automation::ControlChannel;
-use craft_automation::agents::{AgentLink, AgentLinkStatus, AgentSwitch, LinkProblem};
-use craft_control::agents::AgentFolders;
-use craft_ui::patterns::preferences::SettingsDraft;
-use craft_ui::runtime::windows::WindowHost;
-use materialcraft_automation::AuthorizedWorkspace;
-use materialcraft_automation::agents::{APP_NAME, AgentPrefs};
+use waraq_automation::ControlChannel;
+use waraq_automation::agents::{AgentLink, AgentLinkStatus, AgentSwitch, LinkProblem};
+use waraq_control::agents::AgentFolders;
+use waraq_ui::patterns::preferences::SettingsDraft;
+use waraq_ui::runtime::windows::WindowHost;
+use materialwaraq_automation::AuthorizedWorkspace;
+use materialwaraq_automation::agents::{APP_NAME, AgentPrefs};
 use serde_json::{Value, json};
 
-/// Saves the agent settings where `materialcraft-cli mcp` reads them; `Err` says why it couldn't.
+/// Saves the agent settings where `materialwaraq-cli mcp` reads them; `Err` says why it couldn't.
 pub type SaveFn = Box<dyn Fn(&AgentPrefs) -> Result<(), String>>;
 
 /// The key the AI Agents page keeps the agent settings under in its draft.
@@ -35,11 +35,11 @@ const CONSENT_KEY: &str = "connectAgents";
 /// Where the agent link stands, for the AI Agents page without the suite's `AI-MCP` flag: the launch
 /// options manage it, its problem, the port agents connect on, or off.
 fn status_line(ui: &mut egui::Ui, status: &AgentLinkStatus) {
-    use craft_theme::variant::Tone;
-    use craft_ui::contract::Show as _;
-    use craft_ui::display::{Shade, Text};
-    use craft_ui::notices::{Notice, NoticeLayout};
-    use craft_ui::runtime::env::{Env, Label};
+    use waraq_theme::variant::Tone;
+    use waraq_ui::contract::Show as _;
+    use waraq_ui::display::{Shade, Text};
+    use waraq_ui::notices::{Notice, NoticeLayout};
+    use waraq_ui::runtime::env::{Env, Label};
 
     use crate::i18n::{tr, trf};
 
@@ -48,7 +48,7 @@ fn status_line(ui: &mut egui::Ui, status: &AgentLinkStatus) {
     } else if let Some(problem) = &status.problem {
         let line = match problem {
             LinkProblem::NotAllowed => tr("Agents can't connect: Allow Agent Control is off.").to_string(),
-            other => Env::of(ui).words::<craft_automation::ui::agents::AgentsWords>().problem(other, APP_NAME),
+            other => Env::of(ui).words::<waraq_automation::ui::agents::AgentsWords>().problem(other, APP_NAME),
         };
         Notice::new(Tone::Bad, Label::from(line)).layout(NoticeLayout::Inline).show(ui);
     } else if let Some(port) = status.port {
@@ -69,7 +69,7 @@ pub struct AgentScope {
 impl AgentScope {
     /// The scope of `folders`, with nothing written in the settings folder `settings`.
     pub fn new(folders: AgentFolders, settings: Option<&std::path::Path>) -> Result<Self, String> {
-        let workspace = materialcraft_automation::agents::workspace(&folders, settings).map_err(|e| e.to_string())?;
+        let workspace = materialwaraq_automation::agents::workspace(&folders, settings).map_err(|e| e.to_string())?;
         Ok(AgentScope { folders, workspace })
     }
 
@@ -117,7 +117,7 @@ impl Agents {
             save,
             channel: None,
             scope: None,
-            default_folder: materialcraft_automation::agents::waraq_default_folder(),
+            default_folder: materialwaraq_automation::agents::waraq_default_folder(),
             draft: None,
         }
     }
@@ -192,9 +192,9 @@ impl Agents {
     /// ([`AgentPrefs::connect_agents`]), then the shared page's Allow Agent Control (its own setting,
     /// `allowAgentControl`, which refuses agents when off) and Control Port.
     pub(crate) fn page(&mut self, ui: &mut egui::Ui) {
-        use craft_ui::choice::Checkbox;
-        use craft_ui::contract::{Bind, FieldLayout, Props as _, Show as _, ShowContainer as _};
-        use craft_ui::form::Field;
+        use waraq_ui::choice::Checkbox;
+        use waraq_ui::contract::{Bind, FieldLayout, Props as _, Show as _, ShowContainer as _};
+        use waraq_ui::form::Field;
 
         let mcp_flag = self.mcp_flag();
         let status = self.link.as_ref().map_or(&self.launch, AgentLink::status);
@@ -219,7 +219,7 @@ impl Agents {
             // The shared page shows where the link stands only with the flag.
             status_line(ui, status);
         }
-        craft_automation::ui::agents::AgentsPage::new(PAGE, draft, status).mcp_flag(mcp_flag).show(ui);
+        waraq_automation::ui::agents::AgentsPage::new(PAGE, draft, status).mcp_flag(mcp_flag).show(ui);
     }
 
     /// The settings the AI Agents page shows, when they differ from the saved ones.
@@ -282,7 +282,7 @@ impl Agents {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_control::agents::{CONNECTION_FILE, TOKEN_FILE, read_connection};
+    use waraq_control::agents::{CONNECTION_FILE, TOKEN_FILE, read_connection};
     use std::path::Path;
     use std::time::{Duration, Instant};
 
@@ -308,7 +308,7 @@ mod tests {
     /// A connection to the window's agent server, signed in with `token` through the challenge
     /// handshake; `Err` with the refusal when the window doesn't accept the proof.
     fn signed_in(port: u16, token: &str) -> Result<Conn, Value> {
-        use craft_automation::security::{self, ProofRole};
+        use waraq_automation::security::{self, ProofRole};
         let stream = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
         stream.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
         let mut conn = (std::io::BufReader::new(stream.try_clone().unwrap()), stream);
@@ -328,7 +328,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         let ctx = egui::Context::default();
-        crate::MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
+        crate::MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
         let mut on = agents(dir, AgentSwitch::fixed(true, true));
         on.sync(&ctx);
         let (mut channel, scope) = on.take_channel().expect("a channel while the switch allows");
@@ -339,7 +339,7 @@ mod tests {
 
         let token = std::fs::read_to_string(dir.join(TOKEN_FILE)).unwrap().trim().to_string();
         let client = std::thread::spawn(move || {
-            let stranger = signed_in(port, &craft_automation::security::generate_token().unwrap()).expect_err("a wrong token was accepted");
+            let stranger = signed_in(port, &waraq_automation::security::generate_token().unwrap()).expect_err("a wrong token was accepted");
             let mut conn = signed_in(port, &token).expect("the window's own token was refused");
             (stranger, round_trip(&mut conn, json!({"id": 1, "method": "ping", "params": {}})))
         });
@@ -375,8 +375,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         let ctx = egui::Context::default();
-        crate::MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
-        let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        crate::MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
+        let mut app = crate::MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         let mut on = agents(dir, AgentSwitch::fixed(true, true));
         on.sync(&ctx);
         let port = on.status().port.expect("listening while the switch allows");
@@ -405,8 +405,8 @@ mod tests {
     fn commands_fired_by_an_agents_last_input_stay_agent_driven() {
         let (dir, outside) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         let ctx = egui::Context::default();
-        crate::MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
-        let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        crate::MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
+        let mut app = crate::MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
         let mut on = agents(dir.path(), AgentSwitch::fixed(true, true));
         on.sync(&ctx);
         assert!(on.channel_mut().is_some_and(|channel| channel.waiting() == 0), "the agent link holds a channel");
@@ -416,10 +416,10 @@ mod tests {
         std::fs::remove_file(&own).unwrap();
         app.session.modified = true;
         let save = || {
-            craft_ui::runtime::commands::Fired::new(
-                craft_keymap::CommandRef::new("file.save"),
-                craft_ui::runtime::commands::FireSource::Menu,
-                craft_ui::runtime::commands::FirePhase::Press,
+            waraq_ui::runtime::commands::Fired::new(
+                waraq_keymap::CommandRef::new("file.save"),
+                waraq_ui::runtime::commands::FireSource::Menu,
+                waraq_ui::runtime::commands::FirePhase::Press,
                 0.0,
             )
         };
@@ -444,7 +444,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         let ctx = egui::Context::default();
-        crate::MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
+        crate::MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
         let mut off = agents(dir, AgentSwitch::fixed(false, true));
         off.sync(&ctx);
         assert_eq!(off.status().port, None);
@@ -455,14 +455,14 @@ mod tests {
     }
 
     /// Without the suite's `AI-MCP` flag, Let AI agents use this window turns the same agent link on: the
-    /// window listens and publishes its connection for plain `materialcraft-cli mcp`, whatever the
+    /// window listens and publishes its connection for plain `materialwaraq-cli mcp`, whatever the
     /// launcher's switch says, and stops again when it is turned off.
     #[test]
     fn without_the_flag_consent_turns_the_link_on() {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         let ctx = egui::Context::default();
-        crate::MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
+        crate::MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
         let mut consent = AgentPrefs::default();
         consent.connect_agents = true;
         let mut on = agents_with(dir, AgentSwitch::fixed(false, false), consent);

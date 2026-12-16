@@ -4,10 +4,10 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
-use materialcraft_engine::PreviewCook;
-use materialcraft_engine::eval::{Cooked, NodeResult};
+use materialwaraq_engine::PreviewCook;
+use materialwaraq_engine::eval::{Cooked, NodeResult};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 /// Run `f`, turning a panic into an error naming `what`, so one bad node or command can't take
 /// the app (and unsaved work) down
@@ -23,13 +23,13 @@ pub fn guard<T>(what: &str, f: impl FnOnce() -> Result<T, String>) -> Result<T, 
 }
 
 /// Run an engine command; a panic inside it becomes an error reply (the session is kept)
-pub fn execute_guarded(session: &mut materialcraft_engine::Session, id: &str, params: &serde_json::Value) -> Result<serde_json::Value, String> {
-    guard(&format!("command `{id}`"), || materialcraft_engine::execute(session, id, params).map_err(|e| e.to_string()))
+pub fn execute_guarded(session: &mut materialwaraq_engine::Session, id: &str, params: &serde_json::Value) -> Result<serde_json::Value, String> {
+    guard(&format!("command `{id}`"), || materialwaraq_engine::execute(session, id, params).map_err(|e| e.to_string()))
 }
 
 /// A cook that crashed or died: every node of the open graph shows the error instead of stale
 /// previews, and the user sees a toast
-fn report_failure(app: &mut MaterialCraftApp, msg: String) {
+fn report_failure(app: &mut MaterialWaraqApp, msg: String) {
     let ids: Vec<_> = app.session.graph().map(|g| g.nodes.iter().map(|n| n.id).collect()).unwrap_or_default();
     let mut cooked = Cooked::default();
     for id in ids {
@@ -100,12 +100,12 @@ impl Cooker {
     }
 }
 
-pub(crate) fn preview_ready(app: &MaterialCraftApp) -> bool {
+pub(crate) fn preview_ready(app: &MaterialWaraqApp) -> bool {
     !app.session.dirty && !app.cooker.busy() && app.cooker.cancelled_preview_epoch != Some(app.session.cook_epoch)
 }
 
 /// Tools ▸ Cancel rendering: stop the running cook; the next edit cooks again
-pub fn cancel(app: &mut MaterialCraftApp) {
+pub fn cancel(app: &mut MaterialWaraqApp) {
     if !app.cooker.running() {
         return;
     }
@@ -117,7 +117,7 @@ pub fn cancel(app: &mut MaterialCraftApp) {
 }
 
 /// Tools ▸ Suspend engine: stop cooking until it is chosen again, then cook what changed meanwhile
-pub fn toggle_suspended(app: &mut MaterialCraftApp) {
+pub fn toggle_suspended(app: &mut MaterialWaraqApp) {
     app.cooker.suspended = !app.cooker.suspended;
     if app.cooker.suspended {
         app.cooker.stop();
@@ -127,7 +127,7 @@ pub fn toggle_suspended(app: &mut MaterialCraftApp) {
 }
 
 /// Collect a finished cook and start the next one if the graph changed
-pub fn drive(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn drive(app: &mut MaterialWaraqApp, ctx: &egui::Context) {
     if let Some(rx) = &app.cooker.rx {
         match rx.try_recv() {
             Ok(result) => {
@@ -190,7 +190,7 @@ pub fn drive(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn start(app: &mut MaterialCraftApp, now: f64) {
+fn start(app: &mut MaterialWaraqApp, now: f64) {
     let s = &mut app.session;
     s.dirty = false;
     let pkg = s.pkg.clone();
@@ -204,8 +204,8 @@ fn start(app: &mut MaterialCraftApp, now: f64) {
     let (tx, rx) = std::sync::mpsc::channel();
     let flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let thread_flag = flag.clone();
-    use materialcraft_engine::eval::Options;
-    let spawned = std::thread::Builder::new().name("materialcraft-cook".into()).spawn(move || {
+    use materialwaraq_engine::eval::Options;
+    let spawned = std::thread::Builder::new().name("materialwaraq-cook".into()).spawn(move || {
         let mut opts = Options::new(&dec);
         opts.environment = environment;
         opts.max_size = max;
@@ -227,7 +227,7 @@ fn start(app: &mut MaterialCraftApp, now: f64) {
     }
 }
 
-fn cook_here(app: &mut MaterialCraftApp) {
+fn cook_here(app: &mut MaterialWaraqApp) {
     if let Err(msg) = guard("cook", || {
         app.session.cook();
         Ok(())
@@ -238,7 +238,7 @@ fn cook_here(app: &mut MaterialCraftApp) {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn start(app: &mut MaterialCraftApp, _now: f64) {
+fn start(app: &mut MaterialWaraqApp, _now: f64) {
     // shortcut: no threads on the web; the cook runs on the UI thread (the page pauses)
     cook_here(app);
 }

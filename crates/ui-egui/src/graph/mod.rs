@@ -31,7 +31,7 @@ use node_search::NodeSearch;
 pub(crate) use node_kind::{NODE_W, node_header, port_y};
 pub use node_style::{node_label, shows_preview};
 pub use port_hit::PortHit;
-pub type WireRef = (materialcraft_engine::core::NodeId, String);
+pub type WireRef = (materialwaraq_engine::core::NodeId, String);
 
 #[cfg(test)]
 mod canvas_tests;
@@ -54,7 +54,7 @@ pub(crate) mod editor_target;
 
 /// What the graph editors show, as the key of each editor canvas's `focus_on_show`: the document, its open graph and
 /// the canvas that owns the selection. An opened or newly active graph takes the keyboard, as in production.
-pub(crate) fn shown_key(app: &mut crate::MaterialCraftApp, ctx: &egui::Context) -> u64 {
+pub(crate) fn shown_key(app: &mut crate::MaterialWaraqApp, ctx: &egui::Context) -> u64 {
     use std::hash::{Hash as _, Hasher as _};
     if app.ui.prefs.tab_opens_node_search
         && pointer_over_canvas(app, ctx)
@@ -71,7 +71,7 @@ pub(crate) fn shown_key(app: &mut crate::MaterialCraftApp, ctx: &egui::Context) 
 
 /// Whether the pointer rests over the open graph editor's canvas (its rect of the last pass): Tab opens the node
 /// search only there, and elsewhere moves the focus on, as main's canvas did.
-pub(crate) fn pointer_over_canvas(app: &crate::MaterialCraftApp, ctx: &egui::Context) -> bool {
+pub(crate) fn pointer_over_canvas(app: &crate::MaterialWaraqApp, ctx: &egui::Context) -> bool {
     ctx.input(|input| input.pointer.hover_pos()).is_some_and(|pointer| app.graph.view.contains(pointer))
 }
 

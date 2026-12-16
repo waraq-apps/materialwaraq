@@ -1,4 +1,4 @@
-use materialcraft_core::{Frame, Graph, NodeId};
+use materialwaraq_core::{Frame, Graph, NodeId};
 
 #[derive(Clone, Debug, Default)]
 pub struct FrameContents {

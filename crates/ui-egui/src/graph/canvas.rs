@@ -4,32 +4,32 @@ use super::node_colors::NodeColors;
 use super::node_kind::MaterialKind;
 use super::search::SearchEditor;
 use super::{LibraryDrag, PortHit, WireRef, wire_id};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::commands::GRAPH_SCOPE;
 use crate::explorer::ExplorerTarget;
 use crate::graph_drag_payload::GraphDragPayload;
 use crate::i18n::tr;
 use crate::state::{GraphCamera, graph_zoom};
-use craft_behavior::kurbo::{Point, Rect as DocRect, Vec2 as DocVec};
-use craft_behavior::{CanvasView, Selection, keyed};
-use craft_theme::variant::Tone;
-use craft_ui::canvas::{Canvas, NavigationOptions, ViewCommands, ViewRequest, ViewTarget, WheelScheme, canvas_space};
-use craft_ui::canvas_controls::CanvasGrid;
-use craft_ui::contract::{Bind, DropKind, DropPlace, Props as _, Show as _, ShowCollection as _, ShowContainer as _, SpaceAction};
-use craft_ui::display::Text;
-use craft_ui::graph::{
+use waraq_behavior::kurbo::{Point, Rect as DocRect, Vec2 as DocVec};
+use waraq_behavior::{CanvasView, Selection, keyed};
+use waraq_theme::variant::Tone;
+use waraq_ui::canvas::{Canvas, NavigationOptions, ViewCommands, ViewRequest, ViewTarget, WheelScheme, canvas_space};
+use waraq_ui::canvas_controls::CanvasGrid;
+use waraq_ui::contract::{Bind, DropKind, DropPlace, Props as _, Show as _, ShowCollection as _, ShowContainer as _, SpaceAction};
+use waraq_ui::display::Text;
+use waraq_ui::graph::{
     AnnotationRect, Node, NodeGraph, NodeGraphResponse, NodeId as GraphNodeId, NodeKind, NodeTextBounds, PortLabels, PortRef, Wire, wire_controls,
 };
-use craft_ui::runtime::env::{Env, with_env};
-use craft_ui::style::{DataColor, StyleCx, TypeRole, rgba_color};
+use waraq_ui::runtime::env::{Env, with_env};
+use waraq_ui::style::{DataColor, StyleCx, TypeRole, rgba_color};
 use egui::{Pos2, Rect, Ui, pos2, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::NodeId;
-use materialcraft_engine::nodes::PortKind;
+use materialwaraq_engine::core::NodeId;
+use materialwaraq_engine::nodes::PortKind;
 use std::collections::HashMap;
 
 /// The graph panel: toolbar row and canvas
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if ui.rect_contains_pointer(ui.available_rect_before_wrap()) && ui.input(|input| input.pointer.primary_pressed() || input.pointer.secondary_pressed()) {
         app.inspected_graph = None;
         app.inspected_folder = None;
@@ -106,20 +106,20 @@ struct NodeList {
 }
 
 /// The material graph's nodes and wires for this pass, or nothing when no graph is open.
-fn node_list(app: &MaterialCraftApp, ctx: &egui::Context, layers: &AnnotationLayers) -> Option<NodeList> {
+fn node_list(app: &MaterialWaraqApp, ctx: &egui::Context, layers: &AnnotationLayers) -> Option<NodeList> {
     let graph = app.session.graph().ok()?;
-    let index = materialcraft_engine::core::GraphIndex::new(graph);
+    let index = materialwaraq_engine::core::GraphIndex::new(graph);
     let carried = layers.carried();
     let mut list = NodeList::default();
     let mut bounds = Rect::NOTHING;
     for node in &graph.nodes {
-        let (ins, outs) = materialcraft_engine::eval::ports_with_connections(&app.session.pkg, node, index.incoming(node.id).iter().copied());
+        let (ins, outs) = materialwaraq_engine::eval::ports_with_connections(&app.session.pkg, node, index.incoming(node.id).iter().copied());
         let ports = ins.iter().map(|port| (port.id.clone(), port.label.clone(), port.kind, false));
         let ports: Vec<PortInfo> = ports.chain(outs.iter().map(|port| (port.id.clone(), port.label.clone(), port.kind, true))).collect();
         let kind = MaterialKind::new(app, ctx, node, ins, outs);
         let mut pos = node.pos;
         if let Some(by) = app.graph.node_move.filter(|by| by.length() > 0.5 && app.session.selection.contains(&node.id)) {
-            pos = materialcraft_engine::graph_grid::translate(pos, by.into(), app.session.snap_grid(app.ui.prefs.snap_to_grid));
+            pos = materialwaraq_engine::graph_grid::translate(pos, by.into(), app.session.snap_grid(app.ui.prefs.snap_to_grid));
         }
         let mut rect = kind.rect(pos);
         if let Some((_, by)) = carried.filter(|(contents, _)| contents.nodes.contains(&node.id)) {
@@ -184,7 +184,7 @@ fn to_screen(view: &CanvasView, at: Pos2) -> Pos2 {
 /// draws the nodes, wires and annotations and reports the gestures, which `canvas_events` maps onto commands. The
 /// body runs twice when the canvas measures first; only the run with a canvas space (the real one) returns the
 /// graph's response, so the events, the publish and the queue drop happen once per pass.
-fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn canvas(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if app.ui.frame_all || app.graph.framed_graph != Some(app.session.graph) {
         app.ui.frame_all = false;
         app.graph.framed_graph = Some(app.session.graph);
@@ -232,7 +232,7 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let mut shown = None;
     // The editor is an instance of the graph scope around its canvas, as the 2D view is of its own: the graph keys
     // reach the canvas when it has the keyboard, as an opened graph does, and the node graph inside it.
-    let _ = craft_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
+    let _ = waraq_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
         shown = Some(with_env(
             ui,
             |scope| {
@@ -306,7 +306,7 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// Stores what the canvas showed this pass in screen points, for `ui.inspect`, scripted input and the event mapping:
 /// the node cards, each node's ports in its kind's order, the wires' control points and the annotations' rects.
-fn publish(app: &mut MaterialCraftApp, list: &NodeList, view: &CanvasView, annotation_rects: &[AnnotationRect]) {
+fn publish(app: &mut MaterialWaraqApp, list: &NodeList, view: &CanvasView, annotation_rects: &[AnnotationRect]) {
     let screen_rect = |rect: &Rect| Rect::from_two_pos(to_screen(view, rect.min), to_screen(view, rect.max));
     let rects = list.ids.iter().zip(&list.positions).map(|(id, rect)| (*id, screen_rect(rect))).collect();
     let mut ports = Vec::new();
@@ -334,7 +334,7 @@ fn publish(app: &mut MaterialCraftApp, list: &NodeList, view: &CanvasView, annot
 
 /// The failed and missing node counts at the canvas's bottom end corner, failures lowest; captions over the view,
 /// which sense nothing, so every press stays the canvas's.
-fn footer(app: &MaterialCraftApp, ui: &mut Ui, rect: Rect) {
+fn footer(app: &MaterialWaraqApp, ui: &mut Ui, rect: Rect) {
     let (failed, placeholders) = app.session.cook_failures();
     if failed.is_empty() && placeholders == 0 {
         return;

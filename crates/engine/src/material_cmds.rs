@@ -1,9 +1,9 @@
 use crate::commands::{CommandSpec, bad, has_graph, strp};
 use crate::{Result, Session, cmd};
-use materialcraft_core::Graph;
-use materialcraft_formats::material::ImageInput;
+use materialwaraq_core::Graph;
+use materialwaraq_formats::material::ImageInput;
 #[cfg(not(target_arch = "wasm32"))]
-use materialcraft_formats::material::MATERIAL_EXT;
+use materialwaraq_formats::material::MATERIAL_EXT;
 use serde_json::{Value as J, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
@@ -18,13 +18,13 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
             export_material
         ),
         cmd!(
-            "file.sendToTextureCraft",
+            "file.sendToTextureWaraq",
             "Send to TextureWaraq",
             ["File"],
             None,
             "{graph?} exports the graph as a portable material into TextureWaraq's library folder (Documents/TextureWaraq/library), where its shelf lists it",
             has_graph,
-            send_to_texturecraft
+            send_to_texturewaraq
         ),
         cmd!(
             "graph.input.bind",
@@ -42,13 +42,13 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
 /// Publish a self-contained source snapshot after checking the selected outputs can cook.
 pub fn material_bytes(session: &Session, graph: usize) -> Result<Vec<u8>> {
     crate::material_bake::check_publish(session, graph)?;
-    Ok(materialcraft_formats::material::write_material(&session.pkg, graph)?)
+    Ok(materialwaraq_formats::material::write_material(&session.pkg, graph)?)
 }
 
 /// Publish with an additional budget for the combined uncompressed source assets.
 pub fn material_bytes_with_resource_limit(session: &Session, graph: usize, maximum_resource_bytes: u64) -> Result<Vec<u8>> {
     crate::material_bake::check_publish(session, graph)?;
-    Ok(materialcraft_formats::material::write_material_with_resource_limit(&session.pkg, graph, maximum_resource_bytes)?)
+    Ok(materialwaraq_formats::material::write_material_with_resource_limit(&session.pkg, graph, maximum_resource_bytes)?)
 }
 
 pub fn publish_graph(s: &Session, p: &J) -> Result<usize> {
@@ -63,9 +63,9 @@ pub fn publish_graph(s: &Session, p: &J) -> Result<usize> {
 pub fn image_inputs(g: &Graph) -> Vec<ImageInput> {
     let mut out: Vec<ImageInput> = Vec::new();
     for n in g.nodes.iter().filter(|n| matches!(n.def.as_str(), "input_grayscale" | "input_color")) {
-        let identifier = materialcraft_eval::identifier(n);
+        let identifier = materialwaraq_eval::identifier(n);
         if !out.iter().any(|i| i.identifier == identifier) {
-            let usage = if n.params.contains_key("usage") { materialcraft_eval::output_usage(n) } else { "any" };
+            let usage = if n.params.contains_key("usage") { materialwaraq_eval::output_usage(n) } else { "any" };
             out.push(ImageInput { identifier, kind: if n.def == "input_grayscale" { "gray" } else { "color" }.into(), usage: usage.into() });
         }
     }
@@ -78,7 +78,7 @@ fn export_material(s: &mut Session, p: &J) -> Result<J> {
     let path = strp(p, "path").ok_or_else(|| bad(CMD, "`path` is required"))?;
     let path = if path.to_ascii_lowercase().ends_with(&format!(".{MATERIAL_EXT}")) { path.to_string() } else { format!("{path}.{MATERIAL_EXT}") };
     let bytes = material_bytes(s, publish_graph(s, p)?)?;
-    materialcraft_formats::write_atomic(std::path::Path::new(&path), &bytes)?;
+    materialwaraq_formats::write_atomic(std::path::Path::new(&path), &bytes)?;
     s.log(format!("Exported material {path}"));
     Ok(json!({"path": path, "bytes": bytes.len()}))
 }
@@ -90,28 +90,28 @@ fn export_material(_: &mut Session, _: &J) -> Result<J> {
 
 /// TextureWaraq's library folder: `Documents/TextureWaraq/library` in the home folder
 #[cfg(not(target_arch = "wasm32"))]
-pub fn texturecraft_library() -> std::path::PathBuf {
+pub fn texturewaraq_library() -> std::path::PathBuf {
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
     std::path::Path::new(&home).join("Documents").join("TextureWaraq").join("library")
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn send_to_texturecraft(s: &mut Session, p: &J) -> Result<J> {
-    const CMD: &str = "file.sendToTextureCraft";
+fn send_to_texturewaraq(s: &mut Session, p: &J) -> Result<J> {
+    const CMD: &str = "file.sendToTextureWaraq";
     let gi = publish_graph(s, p)?;
     let bytes = material_bytes(s, gi)?;
-    let dir = texturecraft_library();
+    let dir = texturewaraq_library();
     std::fs::create_dir_all(&dir).map_err(|e| bad(CMD, format!("{}: {e}", dir.display())))?;
-    let path = dir.join(format!("{}.{MATERIAL_EXT}", materialcraft_formats::safe_file_name(&s.pkg.graph(gi)?.name)));
-    materialcraft_formats::write_atomic(&path, &bytes)?;
+    let path = dir.join(format!("{}.{MATERIAL_EXT}", materialwaraq_formats::safe_file_name(&s.pkg.graph(gi)?.name)));
+    materialwaraq_formats::write_atomic(&path, &bytes)?;
     let path = path.display().to_string();
     s.log(format!("Sent to TextureWaraq: {path}"));
     Ok(json!({"path": path}))
 }
 
 #[cfg(target_arch = "wasm32")]
-fn send_to_texturecraft(_: &mut Session, _: &J) -> Result<J> {
-    Err(bad("file.sendToTextureCraft", "the browser has no shared library folder: export the material instead"))
+fn send_to_texturewaraq(_: &mut Session, _: &J) -> Result<J> {
+    Err(bad("file.sendToTextureWaraq", "the browser has no shared library folder: export the material instead"))
 }
 
 fn identifier_param(s: &Session, cmd: &str, p: &J) -> Result<String> {
@@ -156,7 +156,7 @@ fn bind(s: &mut Session, p: &J) -> Result<J> {
 #[cfg(not(target_arch = "wasm32"))]
 fn read_image_file(cmd: &str, path: &str) -> Result<(String, Vec<u8>)> {
     let bytes = std::fs::read(path).map_err(|e| bad(cmd, format!("{path}: {e}")))?;
-    materialcraft_formats::decode(&bytes, false)?;
+    materialwaraq_formats::decode(&bytes, false)?;
     let name = std::path::Path::new(path).file_name().and_then(|f| f.to_str()).unwrap_or("input.png").to_string();
     Ok((name, bytes))
 }

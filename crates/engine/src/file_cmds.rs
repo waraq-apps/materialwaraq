@@ -3,8 +3,8 @@ pub use crate::linked_resource::reader as linked_files;
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::{Graph, Package, Resource, ResourceBytes};
-use materialcraft_formats::{Depth, encode, output_name};
+use materialwaraq_core::{Graph, Package, Resource, ResourceBytes};
+use materialwaraq_formats::{Depth, encode, output_name};
 
 use crate::commands::{CommandSpec, always, bad, boolp, has_graph, has_package, strp, u64p};
 use crate::samples::{TEMPLATES, template};
@@ -31,7 +31,7 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
             always,
             open
         ),
-        cmd!("file.save", "Save", ["File"], Some("Ctrl+S"), "{path?} saves .sbs with adjacent resources or an independent .mcraft archive", has_package, save),
+        cmd!("file.save", "Save", ["File"], Some("Ctrl+S"), "{path?} saves .sbs with adjacent resources or an independent .mwaraq archive", has_package, save),
         cmd!("file.saveAs", "Save as...", ["File"], Some("Ctrl+Shift+S"), "{path} saves the package under a new name", has_package, save),
         cmd!(
             "file.export",
@@ -59,13 +59,13 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
 
 fn new_graph(session: &mut Session, parameters: &J) -> Result<J> {
     let kind = match strp(parameters, "kind").unwrap_or("material") {
-        "material" => materialcraft_core::GraphKind::Material,
-        "function" => materialcraft_core::GraphKind::Function,
+        "material" => materialwaraq_core::GraphKind::Material,
+        "function" => materialwaraq_core::GraphKind::Function,
         _ => return Err(bad("file.new", "kind must be material or function")),
     };
 
     let template_id = strp(parameters, "template").unwrap_or("pbr");
-    let label = if kind == materialcraft_core::GraphKind::Function {
+    let label = if kind == materialwaraq_core::GraphKind::Function {
         "Function Graph"
     } else {
         TEMPLATES.iter().find(|entry| entry.0 == template_id).map_or("Graph", |entry| entry.1)
@@ -99,14 +99,14 @@ fn new_graph(session: &mut Session, parameters: &J) -> Result<J> {
     let destination = target.unwrap_or_else(|| new_package.insert(Package::new("Untitled package")));
     let name = crate::folder_path::unique(destination, folder, base);
 
-    let mut graph = if kind == materialcraft_core::GraphKind::Function {
-        let mut graph = materialcraft_core::Graph::new(&name);
-        graph.function = Some(materialcraft_core::FunctionGraph::default());
+    let mut graph = if kind == materialwaraq_core::GraphKind::Function {
+        let mut graph = materialwaraq_core::Graph::new(&name);
+        graph.function = Some(materialwaraq_core::FunctionGraph::default());
         graph
     } else {
         template(template_id, &name, width_log2)?
     };
-    if kind == materialcraft_core::GraphKind::Material {
+    if kind == materialwaraq_core::GraphKind::Material {
         graph.size = [width_log2, height_log2];
     }
     graph.folder = folder.into();
@@ -168,15 +168,22 @@ fn has_extension(path: &str, ext: &str) -> bool {
 }
 
 pub fn package_path(path: &str) -> String {
-    if has_extension(path, materialcraft_formats::sbs::SBS_EXT) || is_mcraft(path) { path.to_string() } else { format!("{path}.sbs") }
+    if has_extension(path, materialwaraq_formats::sbs::SBS_EXT) || is_mwaraq(path) { path.to_string() } else { format!("{path}.sbs") }
 }
 
-pub fn is_mcraft(path: &str) -> bool {
-    has_extension(path, materialcraft_formats::project::EXT)
+pub fn is_legacy_project(path: &str) -> bool {
+    has_extension(path, &["m", "cr", "aft"].concat())
+}
+
+pub fn is_mwaraq(path: &str) -> bool {
+    if is_legacy_project(path) {
+        return true;
+    }
+    has_extension(path, materialwaraq_formats::project::EXT)
 }
 
 pub fn open_bytes(session: &mut Session, bytes: &[u8], name: Option<String>) -> Result<()> {
-    open_bytes_linked(session, bytes, name, &|reference| materialcraft_formats::sbs::library::read(reference).ok())
+    open_bytes_linked(session, bytes, name, &|reference| materialwaraq_formats::sbs::library::read(reference).ok())
 }
 
 pub fn open_bytes_linked(session: &mut Session, bytes: &[u8], name: Option<String>, linked: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<()> {
@@ -203,8 +210,8 @@ fn open_resolved(
         return session.activate_document(id);
     }
 
-    if name.as_deref().is_some_and(|path| has_extension(path, "mcmat")) || materialcraft_formats::material::is_material(bytes) {
-        let (package, entry) = materialcraft_formats::material::read_material(bytes)?;
+    if name.as_deref().is_some_and(|path| has_extension(path, "mcmat")) || materialwaraq_formats::material::is_material(bytes) {
+        let (package, entry) = materialwaraq_formats::material::read_material(bytes)?;
         session.open_package(package, None)?;
         session.graph = entry;
         session.open_material_preview();
@@ -227,13 +234,13 @@ fn open_resolved(
     Ok(())
 }
 
-pub(crate) fn read_package_bytes(bytes: &[u8], name: &str, linked: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<materialcraft_formats::sbs::SbsRead> {
-    // Linked-material cooks can pass SBS XML under a .mcraft name.
-    if materialcraft_formats::project::is_archive(bytes) {
-        return Ok(materialcraft_formats::project::read(bytes, name)?);
+pub(crate) fn read_package_bytes(bytes: &[u8], name: &str, linked: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<materialwaraq_formats::sbs::SbsRead> {
+    // Linked-material cooks can pass SBS XML under a .mwaraq name.
+    if materialwaraq_formats::project::is_archive(bytes) {
+        return Ok(materialwaraq_formats::project::read(bytes, name)?);
     }
 
-    let mut read = materialcraft_formats::sbs::read_sbs(bytes, name, linked)?;
+    let mut read = materialwaraq_formats::sbs::read_sbs(bytes, name, linked)?;
     if !name.is_empty() {
         crate::linked_files::normalize_references(&mut read.pkg, name);
     }
@@ -247,13 +254,13 @@ pub fn save_bytes(session: &Session) -> Result<Vec<u8>> {
 
 pub(crate) fn save_bytes_at(session: &Session, path: Option<&str>) -> Result<Vec<u8>> {
     session.package(session.document_id)?;
-    if let Some(path) = path.filter(|path| is_mcraft(path)) {
+    if let Some(path) = path.filter(|path| is_mwaraq(path)) {
         return Ok(save_files_at(session, path)?.zip()?);
     }
 
     // Byte-only consumers (portable materials and recovery) retain standalone embedded SBS
     // A recovered document still has an import folder for its authored links.
-    Ok(materialcraft_formats::sbs::write_sbs(&package_for_save(session, path.or(session.recovery_origin.as_deref())))?)
+    Ok(materialwaraq_formats::sbs::write_sbs(&package_for_save(session, path.or(session.recovery_origin.as_deref())))?)
 }
 
 fn package_for_save(session: &Session, path: Option<&str>) -> Package {
@@ -285,7 +292,7 @@ fn package_for_save(session: &Session, path: Option<&str>) -> Package {
 fn package_reference(_session: &Session, destination: &str, source: &str) -> String {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        use materialcraft_formats::sbs::library;
+        use materialwaraq_formats::sbs::library;
         use std::path::Path;
 
         if Path::new(source).is_absolute()
@@ -301,7 +308,7 @@ fn package_reference(_session: &Session, destination: &str, source: &str) -> Str
 
 #[cfg(not(target_arch = "wasm32"))]
 fn verified_library_reference(session: &Session, root: &std::path::Path, source: &str) -> Option<String> {
-    use materialcraft_formats::sbs::library;
+    use materialwaraq_formats::sbs::library;
     use std::{collections::BTreeMap, path::Path};
 
     let uri = library::bundled_package_uri(root, Path::new(source))?;
@@ -317,7 +324,7 @@ fn verified_library_reference(session: &Session, root: &std::path::Path, source:
             Some(known) => (**known).clone(),
             None => {
                 let bytes = library::read(package_uri).ok()?;
-                let mut read = materialcraft_formats::sbs::read_sbs(&bytes, package_uri, &linked_files(package_uri)).ok()?;
+                let mut read = materialwaraq_formats::sbs::read_sbs(&bytes, package_uri, &linked_files(package_uri)).ok()?;
                 crate::linked_files::normalize_references(&mut read.pkg, package_uri);
                 read.pkg
             }
@@ -351,29 +358,29 @@ fn verified_library_reference(session: &Session, root: &std::path::Path, source:
     Some(uri)
 }
 
-pub fn save_files_at(session: &Session, path: &str) -> Result<materialcraft_formats::project::ProjectFiles> {
+pub fn save_files_at(session: &Session, path: &str) -> Result<materialwaraq_formats::project::ProjectFiles> {
     let active_package = session.package(session.document_id)?;
     let filename = std::path::Path::new(path).file_name().and_then(|name| name.to_str()).unwrap_or("package.sbs");
-    if is_mcraft(path) {
-        return Ok(materialcraft_formats::project::ProjectFiles::build(active_package, filename, true)?);
+    if is_mwaraq(path) {
+        return Ok(materialwaraq_formats::project::ProjectFiles::build(active_package, filename, true)?);
     }
 
     let package = package_for_save(session, Some(path));
     #[cfg(not(target_arch = "wasm32"))]
-    if materialcraft_formats::sbs::library::contains_file(std::path::Path::new(path)) {
-        return Ok(materialcraft_formats::project::ProjectFiles::build_linked(&package, filename)?);
+    if materialwaraq_formats::sbs::library::contains_file(std::path::Path::new(path)) {
+        return Ok(materialwaraq_formats::project::ProjectFiles::build_linked(&package, filename)?);
     }
 
-    Ok(materialcraft_formats::project::ProjectFiles::build(&package, filename, false)?)
+    Ok(materialwaraq_formats::project::ProjectFiles::build(&package, filename, false)?)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn write_package_at(session: &Session, path: &str) -> Result<usize> {
     let files = save_files_at(session, path)?;
-    if is_mcraft(path) {
+    if is_mwaraq(path) {
         Ok(files.write_archive(std::path::Path::new(path))?)
     } else {
-        materialcraft_formats::project::write_files(std::path::Path::new(path), &files)?;
+        materialwaraq_formats::project::write_files(std::path::Path::new(path), &files)?;
         Ok(files.xml()?.len())
     }
 }
@@ -382,7 +389,7 @@ pub fn write_package_at(session: &Session, path: &str) -> Result<usize> {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn open_file(s: &mut Session, path: &str) -> Result<()> {
     if path.starts_with("sbs://") {
-        let bytes = materialcraft_formats::sbs::library::read(path).map_err(|error| bad("file.open", error))?;
+        let bytes = materialwaraq_formats::sbs::library::read(path).map_err(|error| bad("file.open", error))?;
         return open_bytes_linked(s, &bytes, Some(path.into()), &linked_files(path));
     }
 
@@ -403,7 +410,7 @@ fn open(session: &mut Session, parameters: &J) -> Result<J> {
     let path = strp(parameters, "path")
         .filter(|path| path.starts_with("sbs://"))
         .ok_or_else(|| bad("file.open", "the browser opens local files with the file picker"))?;
-    let bytes = materialcraft_formats::sbs::library::read(path).map_err(|error| bad("file.open", error))?;
+    let bytes = materialwaraq_formats::sbs::library::read(path).map_err(|error| bad("file.open", error))?;
     open_bytes_linked(session, &bytes, Some(path.into()), &linked_files(path))?;
 
     Ok(json!({"name": session.pkg.name, "graphs": session.pkg.graphs.len(), "path": session.path, "warnings": session.load_warnings}))
@@ -451,10 +458,10 @@ pub fn export_outputs(s: &Session, request: &ExportRequest) -> Result<Vec<Export
     encode_outputs(s.pkg.graph(request.graph)?, &cooked, request)
 }
 
-pub(crate) fn encode_outputs(graph: &materialcraft_core::Graph, cooked: &materialcraft_eval::Cooked, request: &ExportRequest) -> Result<Vec<Exported>> {
+pub(crate) fn encode_outputs(graph: &materialwaraq_core::Graph, cooked: &materialwaraq_eval::Cooked, request: &ExportRequest) -> Result<Vec<Exported>> {
     let mut files = Vec::new();
     let mut names = std::collections::HashSet::new();
-    for (id, usage, identifier, image) in materialcraft_eval::outputs(graph, cooked) {
+    for (id, usage, identifier, image) in materialwaraq_eval::outputs(graph, cooked) {
         let Some(image) = image.filter(|_| request.includes(&identifier)) else { continue };
 
         let file = format!("{}.{}", output_name(&request.pattern, &graph.name, &identifier, usage), request.format);
@@ -463,12 +470,12 @@ pub(crate) fn encode_outputs(graph: &materialcraft_core::Graph, cooked: &materia
         }
 
         let node = graph.node(id)?;
-        let output_format = if node.base.format == materialcraft_core::OutputFormat::Inherit { graph.format } else { node.base.format };
+        let output_format = if node.base.format == materialwaraq_core::OutputFormat::Inherit { graph.format } else { node.base.format };
         let depth = request.depth.unwrap_or_else(|| Depth::from_format(output_format));
 
         // Keep grayscale float exports scene-linear unless the caller picks a color space
         let srgb = request.color_space(&identifier, usage).encodes_srgb()
-            && !(image.kind() == craft_texture::Kind::Gray
+            && !(image.kind() == waraq_texture::Kind::Gray
                 && matches!(request.format.as_str(), "exr" | "hdr")
                 && !request.color_spaces.contains_key(&identifier));
         let bytes = encode(image, &request.format, depth, srgb)?;
@@ -503,7 +510,7 @@ fn export(s: &mut Session, p: &J) -> Result<J> {
     let mut written = Vec::new();
     for exported in files {
         let path = folder.join(&exported.file);
-        materialcraft_formats::write_atomic(&path, &exported.bytes)?;
+        materialwaraq_formats::write_atomic(&path, &exported.bytes)?;
         written.push(path.display().to_string());
     }
     s.log(format!("Exported {} files to {dir}", written.len()));
@@ -526,9 +533,9 @@ pub fn add_resource_into(s: &mut Session, file: &str, bytes: Vec<u8>, name: Opti
     crate::folder_path::require_resource_folder(&s.pkg, folder)?;
     let extension = file.rsplit_once('.').map_or("", |(_, extension)| extension);
     validate_resource_extension(file, extension.eq_ignore_ascii_case("svg"))?;
-    materialcraft_formats::decode(&bytes, false)?;
+    materialwaraq_formats::decode(&bytes, false)?;
     s.edit("Import resource", |s| {
-        let file_name = materialcraft_formats::safe_file_name(file);
+        let file_name = materialwaraq_formats::safe_file_name(file);
         let base = name.unwrap_or_else(|| file_name.rsplit_once('.').map_or(file_name.as_str(), |(stem, _)| stem));
         crate::folder_path::name(base)?;
         let name = resource_name(&s.pkg, folder, base);
@@ -562,7 +569,7 @@ pub(crate) fn resource_name(package: &Package, folder: &str, base: &str) -> Stri
 
 /// Add `bytes` to `pkg` as a resource named `name` (or after `file`), made unique; returns the name
 pub(crate) fn push_resource(pkg: &mut Package, file: &str, bytes: Vec<u8>, name: Option<&str>) -> String {
-    let file = materialcraft_formats::safe_file_name(file);
+    let file = materialwaraq_formats::safe_file_name(file);
     let stem = name.map(str::to_string).unwrap_or_else(|| file.rsplit_once('.').map_or(file.clone(), |(a, _)| a.to_string()));
     let mut name = stem.clone();
     let mut i = 1;
@@ -596,7 +603,7 @@ fn import_bitmap(session: &mut Session, parameters: &J) -> Result<J> {
 
 pub fn validate_resource_extension(file: &str, vector: bool) -> Result<()> {
     let extension = file.rsplit_once('.').map_or("", |(_, extension)| extension).to_ascii_lowercase();
-    let supported = if vector { materialcraft_formats::VECTOR_EXTENSIONS } else { materialcraft_formats::BITMAP_EXTENSIONS };
+    let supported = if vector { materialwaraq_formats::VECTOR_EXTENSIONS } else { materialwaraq_formats::BITMAP_EXTENSIONS };
     if !supported.contains(&extension.as_str()) {
         return Err(bad(
             if vector { "file.importVector" } else { "file.importBitmap" },

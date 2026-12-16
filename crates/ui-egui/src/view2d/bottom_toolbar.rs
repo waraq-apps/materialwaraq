@@ -1,20 +1,20 @@
 //! The toolbar below the image: how the pixels are shown on the left, tiling and zoom on the right
 
-use craft_behavior::IconId;
-use craft_behavior::kurbo::Size;
-use craft_ui::bars::{Bar, BarKind};
-use craft_ui::buttons::{Button, IconButton, ToggleButton};
-use craft_ui::canvas::{ViewCommands, ViewTarget};
-use craft_ui::contract::{Bind, PopupKind, Props as _, Show as _, ShowContainer as _, Trigger};
-use craft_ui::menu::{Menu, MenuItem};
-use craft_ui::primitives::IconSpec;
-use craft_ui::runtime::env::Env;
-use craft_ui::text::ZoomField;
+use waraq_behavior::IconId;
+use waraq_behavior::kurbo::Size;
+use waraq_ui::bars::{Bar, BarKind};
+use waraq_ui::buttons::{Button, IconButton, ToggleButton};
+use waraq_ui::canvas::{ViewCommands, ViewTarget};
+use waraq_ui::contract::{Bind, PopupKind, Props as _, Show as _, ShowContainer as _, Trigger};
+use waraq_ui::menu::{Menu, MenuItem};
+use waraq_ui::primitives::IconSpec;
+use waraq_ui::runtime::env::Env;
+use waraq_ui::text::ZoomField;
 use egui::{Rect, Ui, vec2};
 use serde_json::json;
 
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 use crate::state::ImageCamera;
 
@@ -30,7 +30,7 @@ enum Act {
     /// Apply a view command to the shown image's view.
     Zoom(ViewCommands),
     /// Take the zoom field's view.
-    Field(craft_behavior::CanvasView),
+    Field(waraq_behavior::CanvasView),
     /// Fit again, until the view moves.
     Fit,
 }
@@ -48,7 +48,7 @@ fn setting(ui: &mut Ui, acts: &mut Vec<Act>, glyph: &'static str, name: &'static
     }
 }
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown>) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, shown: Option<&Shown>) {
     let settings = app.session.view2d.clone();
     let channel = settings.channel.clone();
     // Zoom In, Zoom Out and 1:1 keep the view's centre, so any rect with area places it; the canvas puts it in its own.
@@ -73,7 +73,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown
     );
 
     let ppp = ui.ctx().pixels_per_point();
-    let scheme = Env::of(ui).view().get::<craft_behavior::ZoomScheme>();
+    let scheme = Env::of(ui).view().get::<waraq_behavior::ZoomScheme>();
     for act in body_acts.into_iter().chain(trailing_acts) {
         match act {
             Act::View(parameters) => {
@@ -94,7 +94,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown
 fn channel_menu(ui: &mut Ui, acts: &mut Vec<Act>, current: &str) {
     let label = CHANNELS.iter().find(|(id, ..)| *id == current).map_or("RGB", |(_, label, _)| label);
     let opener = Button::new(tr(label))
-        .trailing_icon(craft_ui::controls::disclosure::DisclosureGlyph::menu_button())
+        .trailing_icon(waraq_ui::controls::disclosure::DisclosureGlyph::menu_button())
         .popup(PopupKind::Menu)
         .selected(current != "rgba")
         .tooltip(tr("Channels shown"))
@@ -115,7 +115,7 @@ fn channel_menu(ui: &mut Ui, acts: &mut Vec<Act>, current: &str) {
 }
 
 /// In reading order: tiling, sizing, Fit, 1:1, Zoom out, the zoom field, Zoom in and the zoom lock at the end
-fn zoom_controls(ui: &mut Ui, acts: &mut Vec<Act>, settings: &materialcraft_engine::View2d, image: Option<(craft_behavior::CanvasView, Size)>, fit: bool) {
+fn zoom_controls(ui: &mut Ui, acts: &mut Vec<Act>, settings: &materialwaraq_engine::View2d, image: Option<(waraq_behavior::CanvasView, Size)>, fit: bool) {
     let has_image = image.is_some();
     setting(ui, acts, "grid_small", "Repeat the image to check its tiling", "tiled", settings.tiled, true);
     setting(ui, acts, "ruler", "Show the image in the proportions of the graph's physical size", "physicalSize", settings.physical_size, true);

@@ -1,12 +1,12 @@
 //! SVG resources, drawn to a linear-light image. Parsing and drawing go through the shared
-//! `craft-svg` (`tree` and `tree-render`): its preflight bounds the bytes (SVGZ included), entity
+//! `waraq-svg` (`tree` and `tree-render`): its preflight bounds the bytes (SVGZ included), entity
 //! expansion, attributes and nesting before usvg sees the document, its image resolver never
 //! reads linked files and bounds embedded images, and its draw check refuses a drawing whose
 //! layers, filters or patterns would allocate past the budget instead of aborting.
 
 use crate::{FormatError, Result};
-use craft_svg::tree::{self, ImageResolver, Limits, draw, usvg};
-use craft_texture::{Image, Kind, MAX_SIDE, srgb_to_linear};
+use waraq_svg::tree::{self, ImageResolver, Limits, draw, usvg};
+use waraq_texture::{Image, Kind, MAX_SIDE, srgb_to_linear};
 
 /// Largest SVG file (unpacked when SVGZ).
 const MAX_BYTES: usize = 16 << 20;
@@ -124,7 +124,7 @@ mod tests {
         const ENTITY_VALUE_BYTES: usize = 1024;
 
         let large_value = "a".repeat(ENTITY_VALUE_BYTES);
-        let references = "&large;".repeat(craft_svg::guard::MAX_ENTITY_EXPANSION / ENTITY_VALUE_BYTES + 1);
+        let references = "&large;".repeat(waraq_svg::guard::MAX_ENTITY_EXPANSION / ENTITY_VALUE_BYTES + 1);
         let document = format!(
             r#"<!DOCTYPE svg [<!ENTITY bait "<!--"><!ENTITY large "{large_value}">]><svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" id="{references}"/>"#
         );

@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{Graph, NodeId, OutputFormat, Package, Value},
     execute, file_cmds, formats,
@@ -35,7 +35,7 @@ fn source_edits_update_instances_and_dirty_dependents_before_saving() {
     let (source, value) = source();
     let mut session = Session::new(source);
     session.selection = vec![value];
-    session.path = Some(std::env::temp_dir().join("materialcraft-instance-source.sbs").to_string_lossy().into_owned());
+    session.path = Some(std::env::temp_dir().join("materialwaraq-instance-source.sbs").to_string_lossy().into_owned());
     let mut target = Package::new("Target file");
     target.graphs.push(float_graph("Target"));
     let target_id = open(&mut session, &target, "target.sbs");
@@ -93,7 +93,7 @@ fn failed_edit_groups_do_not_publish_source_changes() {
     let (source, value) = source();
     let mut session = Session::new(source);
     session.selection = vec![value];
-    session.path = Some(std::env::temp_dir().join("materialcraft-group-source.sbs").to_string_lossy().into_owned());
+    session.path = Some(std::env::temp_dir().join("materialwaraq-group-source.sbs").to_string_lossy().into_owned());
     let mut target = Package::new("Target");
     target.graphs.push(float_graph("Target"));
     let target_id = open(&mut session, &target, "group-target.sbs");
@@ -128,7 +128,7 @@ fn failed_edit_groups_do_not_publish_source_changes() {
 
 #[test]
 fn save_all_includes_dependents_changed_by_the_pending_group() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-save-all-linked-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-save-all-linked-{}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let (source, value) = source();
     let mut session = Session::new(source);
@@ -171,7 +171,7 @@ fn updates_propagate_through_three_packages_and_cycles_are_rejected() {
     let (source, value) = source();
     let mut session = Session::new(source);
     session.selection = vec![value];
-    session.path = Some(std::env::temp_dir().join("materialcraft-transitive-source.sbs").to_string_lossy().into_owned());
+    session.path = Some(std::env::temp_dir().join("materialwaraq-transitive-source.sbs").to_string_lossy().into_owned());
     let mut target = Package::new("Target");
     target.graphs.push(float_graph("Target"));
     let middle = open(&mut session, &target, "transitive-middle.sbs");
@@ -205,7 +205,7 @@ fn updates_propagate_through_three_packages_and_cycles_are_rejected() {
 
 #[test]
 fn closing_a_modified_source_discards_its_unsaved_changes_in_dependents() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-linked-discard-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-linked-discard-{}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let source_path = directory.join("source.sbs");
     let (source, value) = source();
@@ -245,7 +245,7 @@ fn named_value_inputs_and_outputs_keep_their_type_across_files() {
     graph.connect(input, "output", output, "input").unwrap();
     source.graphs.push(graph);
     let mut session = Session::new(source);
-    session.path = Some(std::env::temp_dir().join("materialcraft-value-source.sbs").to_string_lossy().into_owned());
+    session.path = Some(std::env::temp_dir().join("materialwaraq-value-source.sbs").to_string_lossy().into_owned());
     let mut target = Package::new("Target");
     target.graphs.push(float_graph("Target"));
     open(&mut session, &target, "value-target.sbs");
@@ -259,7 +259,7 @@ fn named_value_inputs_and_outputs_keep_their_type_across_files() {
     assert!(cooked.error.is_none(), "{:?}", cooked.error);
     assert_eq!(cooked.outputs[0].as_value(), Some(&Value::Float(0.75)));
     assert_eq!(session.output_ports(instance), ["result"]);
-    assert!(!materialcraft_engine::MaterialSource { graph: session.graph, node: instance, port: "result".into() }.is_image(&session.pkg));
+    assert!(!materialwaraq_engine::MaterialSource { graph: session.graph, node: instance, port: "result".into() }.is_image(&session.pkg));
 
     let mut local = session.open_packages().into_iter().find(|entry| entry.0 == 0).unwrap().1.clone();
     let mut caller = session.graph().unwrap().clone();
@@ -282,7 +282,7 @@ fn named_value_inputs_and_outputs_keep_their_type_across_files() {
 fn removing_a_source_output_does_not_erase_connected_instance_wires_on_save() {
     let (source, _) = source();
     let mut session = Session::new(source);
-    session.path = Some(std::env::temp_dir().join("materialcraft-port-source.sbs").to_string_lossy().into_owned());
+    session.path = Some(std::env::temp_dir().join("materialwaraq-port-source.sbs").to_string_lossy().into_owned());
     let source_output = session.graph().unwrap().nodes.iter().find(|node| node.def == "output").unwrap().id;
     let mut target = Package::new("Target");
     target.graphs.push(float_graph("Target"));
@@ -332,7 +332,7 @@ fn extracting_a_selection_cannot_create_an_instance_without_outputs() {
 
 #[test]
 fn saved_dependencies_reopen_without_source_files_in_explorer_and_missing_sources_keep_wires() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-linked-roundtrip-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-linked-roundtrip-{}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let source_path = directory.join("source.sbs");
     let target_path = directory.join("target.sbs");
@@ -392,7 +392,7 @@ fn assert_instance_color(session: &mut Session, instance: NodeId, expected: [f32
 #[test]
 fn instance_defaults_follow_current_source_inputs_before_and_after_save() {
     for linked in [false, true] {
-        let directory = std::env::temp_dir().join(format!("materialcraft-current-inputs-{}-{linked}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("materialwaraq-current-inputs-{}-{linked}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let source_path = directory.join("source.sbs");
         let target_path = directory.join("target.sbs");

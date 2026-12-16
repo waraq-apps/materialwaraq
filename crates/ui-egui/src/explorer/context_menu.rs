@@ -1,10 +1,10 @@
 use super::ExplorerTarget;
 use crate::i18n::tr;
 use crate::menus::{self, Row};
-use craft_keymap::CommandRef;
-use craft_menu::{Item, Node};
-use craft_ui::contract::ShowContainer as _;
-use craft_ui::menu::Menu;
+use waraq_keymap::CommandRef;
+use waraq_menu::{Item, Node};
+use waraq_ui::contract::ShowContainer as _;
+use waraq_ui::menu::Menu;
 use serde_json::{Value, json};
 
 #[cfg(test)]
@@ -125,7 +125,7 @@ fn kind(target: &ExplorerTarget) -> &'static str {
 pub(super) fn show(ui: &mut egui::Ui, opener: &egui::Response, target: &ExplorerTarget, path: Option<&str>) {
     let rows = nodes(target, path);
     if !rows.is_empty() {
-        let _ = Menu::context(tr(kind(target)), opener).show(ui, |ui, _| craft_menu::context::rows(ui, &rows));
+        let _ = Menu::context(tr(kind(target)), opener).show(ui, |ui, _| waraq_menu::context::rows(ui, &rows));
     }
 }
 

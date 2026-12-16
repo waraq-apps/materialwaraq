@@ -4,23 +4,23 @@
 use super::PatternEditor;
 use super::kind::FxMapKind;
 use super::pattern_editor::{PatternWire, wires};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::graph::annotations;
 use crate::graph::{LibraryDrag, PortHit, wire_id};
 use crate::i18n::tr;
-use craft_behavior::canvas::CanvasView;
-use craft_behavior::kurbo::{Point, Rect as DocRect, Vec2 as DocVec};
-use craft_behavior::value::EditEvent;
-use craft_behavior::{Selection, SelectionModel as _, keyed};
-use craft_ui::canvas::{Canvas, NavigationOptions, ViewCommands, ViewRequest, ViewTarget, WheelScheme, canvas_space};
-use craft_ui::canvas_controls::CanvasGrid;
-use craft_ui::contract::{Bind, CollectionEvent, DropAt, DropKind, DropPayload, DropPlace, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
-use craft_ui::graph::{AnnotationEvent, AnnotationRect, Node, NodeEvent, NodeGraph, NodeId, NodeKind, PortLabels, PortRef, PortSide, Wire, wire_controls};
-use craft_ui::runtime::env::with_env;
+use waraq_behavior::canvas::CanvasView;
+use waraq_behavior::kurbo::{Point, Rect as DocRect, Vec2 as DocVec};
+use waraq_behavior::value::EditEvent;
+use waraq_behavior::{Selection, SelectionModel as _, keyed};
+use waraq_ui::canvas::{Canvas, NavigationOptions, ViewCommands, ViewRequest, ViewTarget, WheelScheme, canvas_space};
+use waraq_ui::canvas_controls::CanvasGrid;
+use waraq_ui::contract::{Bind, CollectionEvent, DropAt, DropKind, DropPayload, DropPlace, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
+use waraq_ui::graph::{AnnotationEvent, AnnotationRect, Node, NodeEvent, NodeGraph, NodeId, NodeKind, PortLabels, PortRef, PortSide, Wire, wire_controls};
+use waraq_ui::runtime::env::with_env;
 use egui::{Pos2, Rect, Ui, Vec2, pos2, vec2};
-use materialcraft_engine::PatternEdit;
-use materialcraft_engine::core::NodeId as GraphNodeId;
-use materialcraft_engine::nodes::PortKind;
+use materialwaraq_engine::PatternEdit;
+use materialwaraq_engine::core::NodeId as GraphNodeId;
+use materialwaraq_engine::nodes::PortKind;
 use serde_json::json;
 
 /// How far above a frame a fit reaches, so the frame's title shows.
@@ -56,7 +56,7 @@ fn given_selection(selection: &[u32], ids: &[u32]) -> Selection<NodeId> {
 /// drag start and a release once, in the pass that took that input, the given node selection is rebuilt from
 /// `editor.selection` each pass, and the queued view commands are taken, so a second pass in a frame applies nothing
 /// again.
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let Some(mut editor) = app.pattern_editor.take() else { return };
 
     if let Some(graph) = editor.current(app) {
@@ -68,7 +68,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
     app.pattern_editor = Some(editor);
 }
 
-fn canvas(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui) {
+fn canvas(app: &mut MaterialWaraqApp, editor: &mut PatternEditor, ui: &mut Ui) {
     if editor.current(app).is_none() {
         return;
     }
@@ -117,7 +117,7 @@ fn canvas(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui) {
             if let Some(by) = moving
                 && editor.selection.contains(&node.id)
             {
-                pos = materialcraft_engine::graph_grid::translate(pos, by.into(), app.session.snap_grid(snap));
+                pos = materialwaraq_engine::graph_grid::translate(pos, by.into(), app.session.snap_grid(snap));
             }
             let rect = kind.rect(pos);
             match &carried {
@@ -165,7 +165,7 @@ fn canvas(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui) {
     let mut shown = None;
     // The editor is an instance of the graph scope around its canvas, as the 2D view is of its own: the graph keys
     // reach the canvas when it has the keyboard, as an opened graph does, and the node graph inside it.
-    let _ = craft_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
+    let _ = waraq_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
         shown = Some(with_env(
             ui,
             |scope| {
@@ -186,7 +186,7 @@ fn canvas(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui) {
                         let mut nodes = NodeGraph::new(&rects, &kind_refs, &graph_wires)
                             .label(tr("FX-Map nodes"))
                             .command_scope(crate::commands::GRAPH_SCOPE)
-                            .space(craft_ui::contract::SpaceAction::None)
+                            .space(waraq_ui::contract::SpaceAction::None)
                             .keeps_tab(tab_search)
                             .allow_empty(true)
                             .selection(Bind::given(given.clone()))
@@ -266,7 +266,7 @@ fn canvas(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui) {
 
 /// A node move: the update previews the offset, the commit moves the selection by it; a press with no drag moves
 /// nothing, as the offset stays under half a unit.
-fn moved(app: &mut MaterialCraftApp, editor: &mut PatternEditor, edit: &EditEvent<Vec2>, snap: bool) {
+fn moved(app: &mut MaterialWaraqApp, editor: &mut PatternEditor, edit: &EditEvent<Vec2>, snap: bool) {
     match edit {
         EditEvent::Update { value, .. } => app.graph.node_move = Some(*value),
         EditEvent::Commit { after: by, .. } | EditEvent::Set { after: by, .. } => {
@@ -282,7 +282,7 @@ fn moved(app: &mut MaterialCraftApp, editor: &mut PatternEditor, edit: &EditEven
 
 /// A library entry dropped at graph point `at`: the new node is selected, unless the entry is an annotation, which
 /// holds the selection alone.
-fn dropped(app: &mut MaterialCraftApp, editor: &mut PatternEditor, payload: &DropPayload, at: Pos2, snap: bool) {
+fn dropped(app: &mut MaterialWaraqApp, editor: &mut PatternEditor, payload: &DropPayload, at: Pos2, snap: bool) {
     let Some(entry) = payload.get::<LibraryDrag>() else { return };
     let Some(result) = app.run("library.add", json!({"entry": entry.0, "at": [at.x, at.y], "snapToGrid": snap})) else { return };
     let new_id = result.get("result").and_then(|result| result.get("id")).and_then(serde_json::Value::as_u64).and_then(|id| u32::try_from(id).ok());
@@ -292,7 +292,7 @@ fn dropped(app: &mut MaterialCraftApp, editor: &mut PatternEditor, payload: &Dro
 
 /// Stores what the pass drew, in screen points, for `ui.inspect` and scripted input.
 fn publish(
-    app: &mut MaterialCraftApp,
+    app: &mut MaterialWaraqApp,
     positions: &std::collections::HashMap<u32, usize>,
     kinds: &[FxMapKind],
     ids: &[u32],

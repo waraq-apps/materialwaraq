@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, NodeId, Value},
     execute,
@@ -153,7 +153,7 @@ fn the_grid_size_sets_what_snapping_rounds_to() {
 
 #[test]
 fn fx_map_starts_with_a_quadrant_and_grows_image_inputs_as_connected() {
-    use materialcraft_engine::core::PatternNodeKind;
+    use materialwaraq_engine::core::PatternNodeKind;
 
     let mut session = new_session();
     session.preview_size = Some(16);
@@ -268,11 +268,11 @@ fn terminal_outputs_cook_and_round_trip_without_source_pins() {
 
 #[test]
 fn processors_sample_dynamic_image_inputs_after_sbs_round_trip() {
-    use materialcraft_engine::core::FunctionGraph;
+    use materialwaraq_engine::core::FunctionGraph;
 
     for definition in ["pixel_processor", "value_processor"] {
         let mut session = new_session();
-        session.graph_mut().unwrap().format = materialcraft_engine::core::OutputFormat::F32;
+        session.graph_mut().unwrap().format = materialwaraq_engine::core::OutputFormat::F32;
         session.preview_size = Some(16);
         let source = add(&mut session, "uniform");
         execute(&mut session, "graph.node.param", &json!({"id": source.0, "param": "color", "value": [0.5, 0.5, 0.5, 1.0]})).unwrap();
@@ -354,11 +354,11 @@ fn a_duplicate_snapped_to_a_wide_grid_does_not_cover_its_source() {
     let copy = NodeId(duplicated["ids"][0].as_u64().unwrap());
     assert_eq!(session.graph().unwrap().node(copy).unwrap().pos, [128.0, 128.0]);
 
-    let mut pattern = materialcraft_engine::core::PatternGraph::with_root(materialcraft_engine::core::PatternNodeKind::Quadrant);
+    let mut pattern = materialwaraq_engine::core::PatternGraph::with_root(materialwaraq_engine::core::PatternNodeKind::Quadrant);
     let source = pattern.nodes[0].id;
     pattern.nodes[0].position = [0.0, 0.0];
     let (mut selection, mut clipboard) = (vec![source], Vec::new());
-    materialcraft_engine::graph_edit::run(&mut pattern, &mut selection, &mut clipboard, "edit.duplicate", [0.0; 2], Some(128)).unwrap();
+    materialwaraq_engine::graph_edit::run(&mut pattern, &mut selection, &mut clipboard, "edit.duplicate", [0.0; 2], Some(128)).unwrap();
     let copy = pattern.nodes.iter().find(|node| node.id == selection[0]).unwrap();
     assert_eq!(copy.position, [128.0, 128.0]);
 }

@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionNode, Graph, GraphPort};
+use materialwaraq_core::{FunctionNode, Graph, GraphPort};
 
 pub fn input_identifiers(node: &FunctionNode) -> impl Iterator<Item = &str> {
     node.instance
@@ -24,7 +24,7 @@ pub fn graph_ports(graph: &Graph) -> Result<(Vec<GraphPort>, Vec<GraphPort>), St
     let function = graph.function.as_ref().ok_or("the source must be a Function Graph")?;
     let types = super::node_types(function)?;
     let result_type = super::output_node(function).and_then(|output| types.get(&output.id)).copied().unwrap_or(graph.function_type);
-    if materialcraft_core::ValueType::from_code(result_type).is_none() {
+    if materialwaraq_core::ValueType::from_code(result_type).is_none() {
         return Err("the source graph needs an output before it can be instanced".into());
     }
 

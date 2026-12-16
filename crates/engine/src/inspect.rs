@@ -29,20 +29,20 @@ pub fn session(session: &Session, requested_graph: Option<usize>) -> J {
             "inputImagesFromFile": graph.input_images_from_file,
             "nodes": graph.nodes.iter().map(|node| {
                 let entry = cooked.and_then(|cooked| cooked.nodes.get(&node.id));
-                let (inputs, outputs) = materialcraft_eval::ports(&session.pkg, graph, node);
+                let (inputs, outputs) = materialwaraq_eval::ports(&session.pkg, graph, node);
                 let node_cooked = entry.map(|entry| json!({
                         "error": entry.error, "ms": entry.ms, "cached": entry.cached,
                         "base": entry.base, "baseValues": entry.base_values, "parameters": entry.parameters,
-                        "value": entry.outputs.first().and_then(materialcraft_eval::NodeOutput::as_value),
-                        "size": entry.outputs.first().and_then(materialcraft_eval::NodeOutput::as_image).map(|image| [image.width(), image.height()]),
-                        "kind": entry.outputs.first().and_then(materialcraft_eval::NodeOutput::as_image).map(|image| if image.is_gray() { "gray" } else { "color" }),
-                        "mean": entry.outputs.first().and_then(materialcraft_eval::NodeOutput::as_image).map(|image| image.mean()),
+                        "value": entry.outputs.first().and_then(materialwaraq_eval::NodeOutput::as_value),
+                        "size": entry.outputs.first().and_then(materialwaraq_eval::NodeOutput::as_image).map(|image| [image.width(), image.height()]),
+                        "kind": entry.outputs.first().and_then(materialwaraq_eval::NodeOutput::as_image).map(|image| if image.is_gray() { "gray" } else { "color" }),
+                        "mean": entry.outputs.first().and_then(materialwaraq_eval::NodeOutput::as_image).map(|image| image.mean()),
                     }));
                 json!({
                     "id": node.id.0,
                     "def": node.def,
                     "instance": node.instance,
-                    "label": if node.label.is_empty() { materialcraft_nodes::find(&node.def).map_or(node.def.as_str(), |definition| definition.label).to_string() } else { node.label.clone() },
+                    "label": if node.label.is_empty() { materialwaraq_nodes::find(&node.def).map_or(node.def.as_str(), |definition| definition.label).to_string() } else { node.label.clone() },
                     "pos": node.pos,
                     "params": node.params,
                     "bindings": node.bindings,
@@ -63,7 +63,7 @@ pub fn session(session: &Session, requested_graph: Option<usize>) -> J {
         result["physicalSize"] = json!(graph.physical_size);
         if let Some(function) = &graph.output_size_function {
             result["outputSizeFunction"] = json!(function);
-            match materialcraft_eval::graph_output_size(graph, session.environment) {
+            match materialwaraq_eval::graph_output_size(graph, session.environment) {
                 Ok(size) => result["size"] = json!(size),
                 Err(error) => result["sizeError"] = json!(error),
             }

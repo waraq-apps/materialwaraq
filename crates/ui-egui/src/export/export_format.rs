@@ -13,7 +13,7 @@ const PLANNED: &[(&str, &str)] = &[("dds", "DirectDraw Surface")];
 impl ExportFormat {
     /// The engine's export formats, then the planned ones
     pub fn all() -> impl Iterator<Item = ExportFormat> {
-        let available = materialcraft_engine::formats::EXPORT_FORMATS.iter().map(|&(extension, label)| ExportFormat { extension, label, available: true });
+        let available = materialwaraq_engine::formats::EXPORT_FORMATS.iter().map(|&(extension, label)| ExportFormat { extension, label, available: true });
         let planned = PLANNED.iter().map(|&(extension, label)| ExportFormat { extension, label, available: false });
         available.chain(planned)
     }

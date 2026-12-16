@@ -1,11 +1,11 @@
 //! Autosave of a modified package: the framework timer decides when a backup is due, and one Host job writes it.
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 /// The autosave schedule of the open package and the one backup write in flight.
 pub(crate) struct State {
     /// When a backup is due, from the document's revision and modified flag.
-    timer: craft_platform::autosave::Autosave,
+    timer: waraq_platform::autosave::Autosave,
     /// This run's id: two windows on one package keep separate backups.
     workspace: u64,
     /// The revision the backup in flight holds.
@@ -20,7 +20,7 @@ const JOB_POLL: std::time::Duration = std::time::Duration::from_millis(250);
 impl Default for State {
     fn default() -> Self {
         State {
-            timer: craft_platform::autosave::Autosave::new(None),
+            timer: waraq_platform::autosave::Autosave::new(None),
             workspace: std::hash::BuildHasher::hash_one(&std::hash::RandomState::new(), ()),
             revision: 0,
             job: None,
@@ -40,7 +40,7 @@ impl State {
 /// Once per frame: finishes the backup whose job answered, then, every `prefs.autosave_minutes` (0 turns autosave
 /// off), writes a modified package's backup on one Host job. A slow disk never holds two package snapshots: while a
 /// backup is in flight the timer is not asked again. A failed backup's text goes to the status bar, not a toast.
-pub(crate) fn tick(app: &mut MaterialCraftApp, now: std::time::Instant) {
+pub(crate) fn tick(app: &mut MaterialWaraqApp, now: std::time::Instant) {
     let state = &mut app.autosave;
     if let Some((document, answer)) = &state.job {
         let result = match answer.try_recv() {
@@ -58,7 +58,7 @@ pub(crate) fn tick(app: &mut MaterialCraftApp, now: std::time::Instant) {
     let state = &mut app.autosave;
     let minutes = app.ui.prefs.autosave_minutes;
     state.timer.set_interval((minutes > 0).then(|| std::time::Duration::from_secs(u64::from(minutes) * 60)));
-    let document = craft_platform::autosave::AutosaveDoc { id: app.session.document_id, revision: app.session.revision(), dirty: app.session.modified };
+    let document = waraq_platform::autosave::AutosaveDoc { id: app.session.document_id, revision: app.session.revision(), dirty: app.session.modified };
     // `due.discard` is not acted on: the backups stay after a save, as the versions folder keeps them (S-H7).
     let due = state.timer.due(now, [document]);
     if !due.save.contains(&document.id) {
@@ -71,7 +71,7 @@ pub(crate) fn tick(app: &mut MaterialCraftApp, now: std::time::Instant) {
     state.revision = document.revision;
     state.job = Some((document.id, answer));
     app.host.jobs().spawn(
-        "materialcraft-autosave",
+        "materialwaraq-autosave",
         Box::new(move || {
             // The kind only: the error text can name the user's folders.
             let result = crate::autosave_versions::save(&folder, &package, keep).map_err(|error| error.kind().to_string());

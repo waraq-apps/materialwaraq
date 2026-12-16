@@ -1,7 +1,7 @@
 //! Copy reachable SBS definitions with local, collision-free identities.
 use std::collections::{BTreeMap, BTreeSet};
 
-use materialcraft_core::{Graph, GraphIndex, Package, Value};
+use materialwaraq_core::{Graph, GraphIndex, Package, Value};
 
 use crate::{FormatError, Result};
 
@@ -105,7 +105,7 @@ impl<'a> SnapshotBuilder<'a> {
             instance.package.clear();
         }
         for node in &mut graph.nodes {
-            if node.def == materialcraft_core::MISSING_NODE {
+            if node.def == materialwaraq_core::MISSING_NODE {
                 return Err(bad(format!("unsupported node `{}` in `{path}`", node.label)));
             }
 

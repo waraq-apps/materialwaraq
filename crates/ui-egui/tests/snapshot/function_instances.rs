@@ -1,11 +1,11 @@
-use super::{By, Harness, MaterialCraftApp, Queryable, UiState, double_click, harness, json, save, settle, vec2};
-use materialcraft_engine::{
+use super::{By, Harness, MaterialWaraqApp, Queryable, UiState, double_click, harness, json, save, settle, vec2};
+use materialwaraq_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, Graph, NodeId, Package, Value},
     file_cmds, formats,
 };
 
-fn drag(harness: &mut Harness<'static, MaterialCraftApp>, name: &str) {
+fn drag(harness: &mut Harness<'static, MaterialWaraqApp>, name: &str) {
     let start = harness.get(By::new().role(egui::accesskit::Role::TreeItem).label(name)).rect().center();
     let end = harness.state().graph.view.center();
     harness.event(egui::Event::PointerMoved(start));
@@ -48,8 +48,8 @@ fn function_instances_drop_into_compatible_canvases_and_return_from_their_source
         )
         .unwrap();
         let target_document = session.document_id;
-        let mut app = MaterialCraftApp::headless(session, UiState::default());
-        app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+        let mut app = MaterialWaraqApp::headless(session, UiState::default());
+        app.ui.dock.close(materialwaraq_ui_egui::docking::Panel::Library);
         let owner = if matches!(kind, "pixel_processor" | "value_processor" | "fx_map") {
             Some(NodeId(app.run("graph.node.add", json!({"def": kind})).unwrap()["id"].as_u64().unwrap()))
         } else {

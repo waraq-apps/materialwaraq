@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use craft_ui::canvas::{HandTool, NavigationOptions};
-use craft_ui::primitives::Revision;
+use waraq_ui::canvas::{HandTool, NavigationOptions};
+use waraq_ui::primitives::Revision;
 use egui::Pos2;
-use materialcraft_engine::image::Image;
+use materialwaraq_engine::image::Image;
 
 use super::histogram::Histogram;
 

@@ -3,7 +3,7 @@ use super::{
     sbs_writer::SbsWriter,
     xml::{child_element, child_value, children_named, xml_escape},
 };
-use materialcraft_core::{GraphInstance, GraphPort, Value};
+use materialwaraq_core::{GraphInstance, GraphPort, Value};
 use roxmltree::Node as XmlNode;
 use std::fmt::Write;
 
@@ -11,7 +11,7 @@ pub(super) fn read(element: XmlNode<'_, '_>, value: Option<&Value>, type_code: u
     let Some(Value::Text(reference)) = value else { return Err("function instance has no source reference".into()) };
     let (package, graph) = source_reference(element, reference)?;
 
-    let inputs: Vec<_> = child_element(element, "materialcraftInterface")
+    let inputs: Vec<_> = child_element(element, "materialwaraqInterface")
         .into_iter()
         .flat_map(|interface| children_named(interface, "input"))
         .take(4097)
@@ -72,10 +72,10 @@ pub(super) fn write(instance: &GraphInstance, writer: &mut SbsWriter) -> String 
         xml_escape(&reference)
     );
     // Cache the editable interface so a missing source cannot erase unconnected pins
-    xml.push_str("<materialcraftInterface>");
+    xml.push_str("<materialwaraqInterface>");
     for port in &instance.inputs {
         let _ = write!(xml, "<input><identifier v=\"{}\"/><type v=\"{}\"/></input>", xml_escape(&port.identifier), port.type_code);
     }
-    xml.push_str("</materialcraftInterface>");
+    xml.push_str("</materialwaraqInterface>");
     xml
 }

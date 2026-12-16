@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionGraph, Graph, Package, Value};
+use materialwaraq_core::{FunctionGraph, Graph, Package, Value};
 
 #[test]
 fn function_loop_limit_uses_scalar_integer_data() {
@@ -12,7 +12,7 @@ fn function_loop_limit_uses_scalar_integer_data() {
     let mut package = Package::new("Original function data");
     package.graphs.push(graph);
 
-    let bytes = materialcraft_formats::sbs::write_sbs(&package).unwrap();
+    let bytes = materialwaraq_formats::sbs::write_sbs(&package).unwrap();
     let text = String::from_utf8(bytes).unwrap();
     let document = roxmltree::Document::parse(&text).unwrap();
     let loop_node = document

@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 pub enum Backend {
     /// An in-process session
     Headless(Arc<Mutex<Headless>>),
-    /// The running desktop app, over its control channel (`materialcraft --control`; deprecated)
+    /// The running desktop app, over its control channel (`materialwaraq --control`; deprecated)
     Bridge(Arc<BridgeClient>),
     /// The open window while agents may use it, otherwise a headless session ([`crate::live`])
     Live(Arc<Live>),

@@ -11,10 +11,10 @@ use super::sbs_value::{constant_xml, exposed_type_code, input_default_xml};
 use super::type_code;
 use super::xml::{format_float, is_parameters_element, xml_escape};
 use crate::{FormatError, Result};
-use materialcraft_core::{
+use materialwaraq_core::{
     BaseParameter, ComponentUsage, Connection, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, MISSING_NODE, Node, NodeId, Package, Value, missing_ports,
 };
-use materialcraft_nodes::find;
+use materialwaraq_nodes::find;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
@@ -94,7 +94,7 @@ impl SbsWriter {
             let _ = write!(out, "<compNode><uid v=\"{uid}\"/><GUILayout><gpos v=\"{} {} 0\"/></GUILayout>", format_float(x), format_float(y));
 
             if node.disabled {
-                out.push_str("<materialcraftDisabled v=\"1\"/>");
+                out.push_str("<materialwaraqDisabled v=\"1\"/>");
             }
 
             if !node.input_values.is_empty() {
@@ -153,7 +153,7 @@ impl SbsWriter {
 
         out.push_str("</compNodes><baseParameters>");
         let (size_mode, size) = graph.output_size_setting();
-        let base = materialcraft_core::BaseParameters {
+        let base = materialwaraq_core::BaseParameters {
             size_mode,
             size,
             seed: graph.seed,
@@ -163,7 +163,7 @@ impl SbsWriter {
                 .filter_map(|(parameter, function)| function.clone().map(|function| (parameter, function)))
                 .collect(),
             format: graph.format,
-            format_mode: materialcraft_core::ParameterInheritance::Absolute,
+            format_mode: materialwaraq_core::ParameterInheritance::Absolute,
             pixel_ratio: graph.pixel_ratio,
             pixel_ratio_mode: graph.pixel_ratio_mode,
             tiling: graph.tiling,
@@ -240,11 +240,11 @@ impl SbsWriter {
                 exposed_type_code(&exposed.default)
             );
             if let Some(current) = graph.inputs.get(&exposed.id).and_then(constant_xml) {
-                let _ = write!(out, "<materialcraftValue>{current}</materialcraftValue>");
+                let _ = write!(out, "<materialwaraqValue>{current}</materialwaraqValue>");
                 // SBS consumers use the current value as the declared default. Retain the
                 // authored reset value separately for our project and portable-material round trip.
                 if let Some(authored) = input_default_xml(&exposed.default) {
-                    let _ = write!(out, "<materialcraftDefault>{authored}</materialcraftDefault>");
+                    let _ = write!(out, "<materialwaraqDefault>{authored}</materialwaraqDefault>");
                 }
             }
             super::parameter_widget::write(out, exposed);

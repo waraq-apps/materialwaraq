@@ -1,17 +1,17 @@
 //! The 2D view's toolbars, panels and pointer input change what the view shows.
-use craft_behavior::CanvasView;
-use craft_behavior::kurbo::Point;
+use waraq_behavior::CanvasView;
+use waraq_behavior::kurbo::Point;
 use egui::{Event, Modifiers, PointerButton, Pos2, Rect, vec2};
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::state::ImageCamera;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, view2d};
+use materialwaraq_ui_egui::state::ImageCamera;
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState, view2d};
 use serde_json::json;
 
 const GRAPH_SIZE: u32 = 256;
 
 /// An app whose 2D view shows a uniform node, gray or color, with two graph outputs behind it
-fn app(color: bool) -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn app(color: bool) -> MaterialWaraqApp {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("file.new", json!({"template": "empty", "size": GRAPH_SIZE})).unwrap();
     let node = add(&mut app, json!({"def": "uniform", "params": {"color_mode": color}}));
     add(&mut app, json!({"def": "output", "params": {"identifier": "basecolor"}, "connectFrom": {"node": node}}));
@@ -21,24 +21,24 @@ fn app(color: bool) -> MaterialCraftApp {
     app
 }
 
-fn add(app: &mut MaterialCraftApp, node: serde_json::Value) -> u64 {
+fn add(app: &mut MaterialWaraqApp, node: serde_json::Value) -> u64 {
     app.run("graph.node.add", node).unwrap()["id"].as_u64().unwrap()
 }
 
 /// The component harness (sh.A31) drawing the 2D view alone in a `width` by 640 window
-fn harness_sized(app: MaterialCraftApp, width: f32) -> Harness<'static, MaterialCraftApp> {
+fn harness_sized(app: MaterialWaraqApp, width: f32) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(vec2(width, 640.0))
         .with_step_dt(1.0 / 60.0)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| view2d::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut MaterialWaraqApp| view2d::show(app, ui), app);
     harness.run();
     harness
 }
 
-fn harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn harness(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     harness_sized(app, 900.0)
 }
 
@@ -60,7 +60,7 @@ fn fit_can_show_an_image_wider_than_the_manual_zoom_limit() {
 
 /// Presses "Copy image to the clipboard", replaces the displayed buffer with `pixels` while the button is held, and
 /// releases it: the copy reads the buffer at the click
-fn copy_with(harness: &mut Harness<'static, MaterialCraftApp>, pixels: (u32, u32, Vec<u8>)) {
+fn copy_with(harness: &mut Harness<'static, MaterialWaraqApp>, pixels: (u32, u32, Vec<u8>)) {
     let position = harness.get_by_role_and_label(egui::accesskit::Role::Button, "Copy image to the clipboard").rect().center();
     harness.event(Event::PointerMoved(position));
     harness.event(Event::PointerButton { pos: position, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
@@ -72,7 +72,7 @@ fn copy_with(harness: &mut Harness<'static, MaterialCraftApp>, pixels: (u32, u32
 }
 
 /// The first pixel of the image the pass offered to egui's clipboard
-fn copied_pixel(harness: &Harness<'static, MaterialCraftApp>) -> Option<egui::Color32> {
+fn copied_pixel(harness: &Harness<'static, MaterialWaraqApp>) -> Option<egui::Color32> {
     harness.output().platform_output.commands.iter().find_map(|command| match command {
         egui::OutputCommand::CopyImage(image) => image.pixels.first().copied(),
         _ => None,
@@ -103,22 +103,22 @@ fn copy_button_rejects_an_invalid_display_buffer_before_the_clipboard_write() {
     assert!(harness.state().toasts.iter().any(|toast| toast.error && toast.text.contains("displayed RGBA")));
 }
 
-fn click(harness: &mut Harness<'static, MaterialCraftApp>, label: &str) {
+fn click(harness: &mut Harness<'static, MaterialWaraqApp>, label: &str) {
     harness.get_by_role_and_label(egui::accesskit::Role::Button, label).click();
     harness.run();
 }
 
-fn image_area(harness: &Harness<'static, MaterialCraftApp>) -> Rect {
+fn image_area(harness: &Harness<'static, MaterialWaraqApp>) -> Rect {
     harness.get_by_label("2D view").rect()
 }
 
-fn press(harness: &mut Harness<'static, MaterialCraftApp>, button: PointerButton, position: Pos2, pressed: bool) {
+fn press(harness: &mut Harness<'static, MaterialWaraqApp>, button: PointerButton, position: Pos2, pressed: bool) {
     harness.event(Event::PointerButton { pos: position, button, pressed, modifiers: Modifiers::NONE });
     harness.run();
 }
 
 /// Press `button` at `from`, move to `to` and release there
-fn drag(harness: &mut Harness<'static, MaterialCraftApp>, button: PointerButton, from: Pos2, to: Pos2) {
+fn drag(harness: &mut Harness<'static, MaterialWaraqApp>, button: PointerButton, from: Pos2, to: Pos2) {
     harness.hover_at(from);
     harness.run();
     press(harness, button, from, true);

@@ -1,19 +1,19 @@
 //! Command rows for the FX-Map canvas menu.
 
-use craft_menu::{CommandRef, Item, Node};
-use craft_ui::contract::overlay::Anchor;
-use craft_ui::contract::{Bind, CollectionEvent, ShowContainer as _, Trigger};
-use craft_ui::graph::{AnnotationEvent, NodeGraphResponse};
-use craft_ui::menu::Menu;
+use waraq_menu::{CommandRef, Item, Node};
+use waraq_ui::contract::overlay::Anchor;
+use waraq_ui::contract::{Bind, CollectionEvent, ShowContainer as _, Trigger};
+use waraq_ui::graph::{AnnotationEvent, NodeGraphResponse};
+use waraq_ui::menu::Menu;
 use egui::{Pos2, Ui};
-use materialcraft_engine::{SelectionTarget, core::PatternNodeKind};
+use materialwaraq_engine::{SelectionTarget, core::PatternNodeKind};
 use serde_json::json;
 
 use super::PatternEditor;
 use crate::graph::{add_node_menu, edit_menu, wire_actions};
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{MaterialWaraqApp, i18n::tr};
 
-pub(super) fn show(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui, graph: &NodeGraphResponse<()>, pointer: Option<Pos2>) {
+pub(super) fn show(app: &mut MaterialWaraqApp, editor: &mut PatternEditor, ui: &mut Ui, graph: &NodeGraphResponse<()>, pointer: Option<Pos2>) {
     let requested = graph
         .collection
         .events
@@ -30,17 +30,17 @@ pub(super) fn show(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &
             })
         });
     let anchor = requested
-        .or_else(|| pointer.map(|_| editor.view.to_screen(craft_behavior::kurbo::Point::new(f64::from(editor.menu_at.x), f64::from(editor.menu_at.y)))));
+        .or_else(|| pointer.map(|_| editor.view.to_screen(waraq_behavior::kurbo::Point::new(f64::from(editor.menu_at.x), f64::from(editor.menu_at.y)))));
     let rows = rows(app, editor);
     let opener = &graph.collection.response;
     let Some(anchor) = anchor else { return };
     let menu = Menu::context(tr("FX-Map"), opener).opened_by(opener, Trigger::Manual).anchor(Anchor::Point(anchor));
     let _ = menu.open(Bind::bound(&mut editor.menu_open)).show(ui, |ui, _| {
-        craft_menu::context::rows_with_icons(ui, &rows, crate::graph::add_node_menu::node_icon);
+        waraq_menu::context::rows_with_icons(ui, &rows, crate::graph::add_node_menu::node_icon);
     });
 }
 
-fn rows(app: &MaterialCraftApp, editor: &PatternEditor) -> Vec<Node> {
+fn rows(app: &MaterialWaraqApp, editor: &PatternEditor) -> Vec<Node> {
     let at = [editor.menu_at.x, editor.menu_at.y];
     let item = |command: &str, params: serde_json::Value, label: &str| Node::Item(Item::new(CommandRef::with_params(command, params), tr(label)));
     let kinds = PatternNodeKind::ALL.into_iter().filter(|kind| *kind != PatternNodeKind::Dot).map(|kind| (kind.native_id(), kind.label(), "FX-Map"));

@@ -7,7 +7,7 @@ pub(super) fn definition() -> NodeDefinition {
         .atomic()
         .generator()
         .any_in("input0", "Input image 0")
-        .function("function", "Per pixel function", materialcraft_core::FunctionGraph::default())
+        .function("function", "Per pixel function", materialwaraq_core::FunctionGraph::default())
         .boolean("color_mode", "Color output", true)
         .any_out()
         .cook(crate::function::pixel_processor)

@@ -4,7 +4,7 @@
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::{Connection, NodeId};
+use materialwaraq_core::{Connection, NodeId};
 
 use crate::commands::{CommandSpec, bad, has_graph, point, strp, u64p};
 use crate::{Result, Session, cmd};

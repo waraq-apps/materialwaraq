@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, Graph, NodeId, OutputFormat, Package, ParameterInheritance, Value},
     execute,
@@ -248,12 +248,12 @@ fn nested_graph_instances_inherit_host_values_and_invalidate_their_cache() {
 fn function_instance(name: &str, type_code: u32) -> FunctionGraph {
     let mut function = FunctionGraph::default();
     let id = function.add("instance", &[], None);
-    function.nodes[0].instance = Some(materialcraft_engine::core::GraphInstance {
+    function.nodes[0].instance = Some(materialwaraq_engine::core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: name.into(),
         inputs: Vec::new(),
-        outputs: vec![materialcraft_engine::core::GraphPort { identifier: "output".into(), type_code }],
+        outputs: vec![materialwaraq_engine::core::GraphPort { identifier: "output".into(), type_code }],
         defaults: Default::default(),
     });
     function.output = Some(id);

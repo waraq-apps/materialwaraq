@@ -1,6 +1,6 @@
 use super::GRAPH_ITEMS;
 use crate::{CookContext, CookResult, NodeDefinition, PortKind, node};
-use craft_texture::{Image, Kind};
+use waraq_texture::{Image, Kind};
 
 pub(super) fn definition() -> NodeDefinition {
     node("output", "Output", GRAPH_ITEMS)

@@ -1,5 +1,5 @@
 use crate::function::pixel_sqrt;
-use craft_texture::{Image, Kind};
+use waraq_texture::{Image, Kind};
 use rayon::prelude::*;
 
 type Site = [u16; 2];

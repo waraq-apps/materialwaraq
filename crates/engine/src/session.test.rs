@@ -1,13 +1,13 @@
-use craft_texture::{Image, Kind, resource_key};
-use materialcraft_core::{Package, Resource};
-use materialcraft_formats::{Depth, encode};
+use waraq_texture::{Image, Kind, resource_key};
+use materialwaraq_core::{Package, Resource};
+use materialwaraq_formats::{Depth, encode};
 
 use crate::session::Session;
 
 fn normal_map_session() -> Session {
     let mut pkg = Package::new("T");
     let png = encode(&Image::filled(4, 4, Kind::Color, [0.5, 0.5, 1.0, 1.0]), "png", Depth::U8, false).unwrap();
-    pkg.resources.push(Resource::new("n", "n.png", materialcraft_core::ResourceBytes::new(png)));
+    pkg.resources.push(Resource::new("n", "n.png", materialwaraq_core::ResourceBytes::new(png)));
     Session::new(pkg)
 }
 
@@ -23,8 +23,8 @@ fn the_resource_decoder_reads_data_maps_as_stored() {
     assert!((data.get(0, 0, false)[2] - 1.0).abs() < 0.01);
 }
 
-fn stamp_package() -> (Package, materialcraft_core::NodeId, [materialcraft_core::NodeId; 2]) {
-    use materialcraft_core::{Graph, OutputFormat, PatternGraph, PatternNodeKind, ResourceBytes, SizeMode, Value};
+fn stamp_package() -> (Package, materialwaraq_core::NodeId, [materialwaraq_core::NodeId; 2]) {
+    use materialwaraq_core::{Graph, OutputFormat, PatternGraph, PatternNodeKind, ResourceBytes, SizeMode, Value};
 
     let image = Image::gray(128, 128, |x, y| ((13 * x + 7 * y + 3 * x * y) % 253) as f32 / 255.0);
     let bytes = ResourceBytes::new(encode(&image, "png", Depth::U8, false).unwrap());
@@ -65,7 +65,7 @@ fn preview_stamps_reuse_sampling_levels_independently() {
     let mut session = Session::new(package);
     let base = 0x3f01_4181;
     let mip = 0x3f01_8182;
-    let pixels = |cook: &materialcraft_eval::Cooked| {
+    let pixels = |cook: &materialwaraq_eval::Cooked| {
         stamps.map(|id| {
             assert_eq!(cook.nodes[&id].error, None);
             cook.image(id, 0).unwrap().get_gray(9, 8, false).to_bits()
@@ -95,7 +95,7 @@ fn preview_stamps_reuse_sampling_levels_independently() {
 
 #[test]
 fn changing_one_instances_precision_updates_its_fixed_precision_stamp() {
-    use materialcraft_core::{Graph, OutputFormat, Value};
+    use materialwaraq_core::{Graph, OutputFormat, Value};
 
     let (mut package, source, stamps) = stamp_package();
     let child = &mut package.graphs[0];
@@ -118,7 +118,7 @@ fn changing_one_instances_precision_updates_its_fixed_precision_stamp() {
     });
     package.graphs.insert(0, parent);
     let mut session = Session::new(package);
-    let pixels = |cooked: &materialcraft_eval::Cooked| {
+    let pixels = |cooked: &materialwaraq_eval::Cooked| {
         instances.map(|id| {
             assert_eq!(cooked.nodes[&id].error, None);
             cooked.image(id, 0).unwrap().get_gray(9, 8, false).to_bits()
@@ -134,7 +134,7 @@ fn changing_one_instances_precision_updates_its_fixed_precision_stamp() {
 
 #[test]
 fn bitmap_nodes_read_default_colors_from_the_file_and_keep_explicit_data_reads() {
-    use materialcraft_core::{Graph, OutputFormat, ResourceBytes, Value};
+    use materialwaraq_core::{Graph, OutputFormat, ResourceBytes, Value};
 
     let field = Image::filled(16, 16, Kind::Color, [64.0, 128.0, 192.0, 97.0].map(|v| v / 255.0));
     let png = encode(&field, "png", Depth::U8, false).unwrap();
@@ -363,7 +363,7 @@ fn the_saved_package_is_the_one_before_the_unsaved_edits() {
     let mut s = crate::new_session();
     let id = crate::execute(&mut s, "graph.node.add", &serde_json::json!({"def": "blur"})).unwrap()["id"].as_u64().unwrap();
     s.modified = false;
-    let intensity = |pkg: &Package| pkg.graphs[0].node(materialcraft_core::NodeId(id)).unwrap().params.get("intensity").cloned();
+    let intensity = |pkg: &Package| pkg.graphs[0].node(materialwaraq_core::NodeId(id)).unwrap().params.get("intensity").cloned();
     let saved = intensity(s.saved_package().unwrap());
     crate::execute(&mut s, "graph.node.param", &serde_json::json!({"id": id, "param": "intensity", "value": 7.0})).unwrap();
     assert!(s.modified);
@@ -379,7 +379,7 @@ fn the_saved_package_is_the_one_before_the_unsaved_edits() {
 fn cancel_edit_rolls_back_a_gesture_with_its_modified_flag() {
     let mut s = crate::new_session();
     s.pkg.graphs[0].seed = 3;
-    s.pkg.graphs[0].seed_function = Some(materialcraft_core::FunctionGraph::default());
+    s.pkg.graphs[0].seed_function = Some(materialwaraq_core::FunctionGraph::default());
     s.modified = false;
     s.finish_edit();
     let history = s.history();

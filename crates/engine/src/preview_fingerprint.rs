@@ -17,7 +17,7 @@ impl NodeLibrary {
     pub fn preview_fingerprint(&self, package: &str, graph: &str, cancel: &AtomicBool) -> Option<[u8; 32]> {
         self.packages.get(package)?.graph_by_name(graph)?;
         let mut hash = Sha256::new();
-        serde_json::to_writer(&mut hash, &("materialcraft-library-preview-v1", package, graph)).ok()?;
+        serde_json::to_writer(&mut hash, &("materialwaraq-library-preview-v1", package, graph)).ok()?;
         let mut pending = BTreeSet::from([package]);
         let mut visited = BTreeSet::new();
         while let Some(path) = pending.pop_first() {

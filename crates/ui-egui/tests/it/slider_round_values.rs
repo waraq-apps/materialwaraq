@@ -4,8 +4,8 @@ use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_engine::core::{NodeId, Value};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_engine::core::{NodeId, Value};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 
 /// The step the Properties slider gives an angle, in degrees (one decimal).
@@ -16,8 +16,8 @@ const FINE_STEP: f32 = 0.001;
 /// the round one, and small enough that, with the calibration's error, it stays inside the step the drag snaps to.
 const AIM_OFFSET_STEPS: f32 = 0.1;
 
-fn harness(ppp: f32, definition: &str) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(ppp: f32, definition: &str) -> (Harness<'static, MaterialWaraqApp>, NodeId) {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let id = NodeId(app.run("graph.node.add", json!({"def":definition})).unwrap()["id"].as_u64().unwrap());
     app.session.reset_history();
     let mut h = Harness::builder()
@@ -25,10 +25,10 @@ fn harness(ppp: f32, definition: &str) -> (Harness<'static, MaterialCraftApp>, N
         .with_pixels_per_point(ppp)
         .with_step_dt(1.0 / 60.0)
         .with_context_setup(|ctx: &egui::Context| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -39,20 +39,20 @@ fn harness(ppp: f32, definition: &str) -> (Harness<'static, MaterialCraftApp>, N
 }
 
 /// The `index`th slider named `label` among the node's own parameters: Pixel size in Base parameters has X and Y too.
-fn slider(h: &Harness<'static, MaterialCraftApp>, label: &str, index: usize) -> Rect {
+fn slider(h: &Harness<'static, MaterialWaraqApp>, label: &str, index: usize) -> Rect {
     let specific = h.get(By::new().role(egui::accesskit::Role::Group).label("Specific parameters"));
     specific.get_all(By::new().role(egui::accesskit::Role::Slider).label(label)).nth(index).unwrap().rect()
 }
 
 /// Scrolls the Properties panel until the slider shows: the node's own parameters start below the Base parameters.
-fn reveal(h: &mut Harness<'static, MaterialCraftApp>, label: &str) {
+fn reveal(h: &mut Harness<'static, MaterialWaraqApp>, label: &str) {
     let specific = h.get(By::new().role(egui::accesskit::Role::Group).label("Specific parameters"));
     specific.get_all(By::new().role(egui::accesskit::Role::Slider).label(label)).next().unwrap().scroll_to_me();
     h.run_steps(4);
 }
 
 /// Presses on the slider's track at `from` (a share of its width), drags to `x` and releases there.
-fn drag(h: &mut Harness<'static, MaterialCraftApp>, label: &str, index: usize, from: f32, x: f32) {
+fn drag(h: &mut Harness<'static, MaterialWaraqApp>, label: &str, index: usize, from: f32, x: f32) {
     let rect = slider(h, label, index);
     let start = pos2(rect.left() + rect.width() * from, rect.center().y);
     let target = pos2(x, rect.center().y);
@@ -75,12 +75,12 @@ fn drag(h: &mut Harness<'static, MaterialCraftApp>, label: &str, index: usize, f
 /// drag released a quarter width right of the centre, which lands on `probe()`. The aim is `AIM_OFFSET_STEPS` of
 /// `step` off the value, or past the end for an end of the range. Returns the probe's value.
 fn drag_to(
-    h: &mut Harness<'static, MaterialCraftApp>,
+    h: &mut Harness<'static, MaterialWaraqApp>,
     label: &str,
     value: f32,
     half_span: f32,
     step: f32,
-    probe: impl Fn(&Harness<'static, MaterialCraftApp>) -> f32,
+    probe: impl Fn(&Harness<'static, MaterialWaraqApp>) -> f32,
 ) -> f32 {
     reveal(h, label);
     // The slider's track travel insets each end by half the thumb, so measure its value scale with a probe drag.
@@ -96,7 +96,7 @@ fn drag_to(
 }
 
 /// The angle in degrees.
-fn angle(h: &Harness<'static, MaterialCraftApp>, id: NodeId) -> f32 {
+fn angle(h: &Harness<'static, MaterialWaraqApp>, id: NodeId) -> f32 {
     match h.state().session.graph().unwrap().node(id).unwrap().params.get("angle") {
         Some(Value::Float(v)) => *v * 360.0,
         None => 0.0,
@@ -104,7 +104,7 @@ fn angle(h: &Harness<'static, MaterialCraftApp>, id: NodeId) -> f32 {
     }
 }
 
-fn offset(h: &Harness<'static, MaterialCraftApp>, id: NodeId) -> [f32; 2] {
+fn offset(h: &Harness<'static, MaterialWaraqApp>, id: NodeId) -> [f32; 2] {
     match h.state().session.graph().unwrap().node(id).unwrap().params.get("offset") {
         Some(Value::Float2(v)) => *v,
         None => [0.0, 0.0],

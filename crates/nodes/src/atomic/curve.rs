@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node, texture_sampler};
-use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::{Curve, OutputFormat};
+use waraq_texture::{Image, Kind, Limits};
+use materialwaraq_core::{Curve, OutputFormat};
 
 const TABLE_WIDTH: usize = 1024;
 

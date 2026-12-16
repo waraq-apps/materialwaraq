@@ -14,22 +14,22 @@ mod view3d_page;
 
 use std::ops::RangeInclusive;
 
-use craft_ui::contract::{Bind, Show as _};
-use craft_ui::form::{SliderField, SliderFieldLayout};
-use craft_ui::patterns::preferences::{PageSpec, PrefValue, PreferencesDraft, PreferencesMode, PreferencesModel, PreferencesWindow};
+use waraq_ui::contract::{Bind, Show as _};
+use waraq_ui::form::{SliderField, SliderFieldLayout};
+use waraq_ui::patterns::preferences::{PageSpec, PrefValue, PreferencesDraft, PreferencesMode, PreferencesModel, PreferencesWindow};
 use egui::Ui;
 
 pub(crate) use preferences_page::PAGES;
 pub(crate) use preferences_state::{Draft, State};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 use crate::state::Prefs;
 
 /// The Preferences window, shown on every pass while `ui.windows.preferences` is set: staged mode, where `apply`
 /// writes `ui.prefs` and `ui.shortcut_overrides`. The draft is made when the window opens and dropped when it closes.
 // The integration tests drive the window through this function with the component harness.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if app.ui.preferences.draft.is_none() {
         app.ui.preferences.draft = Some(Draft::of(&app.ui.prefs, &app.ui.shortcut_overrides));
     }
@@ -51,7 +51,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Drops the open window's staged edits, the AI Agents page's included, as closing the window does.
-pub(crate) fn discard(app: &mut MaterialCraftApp) {
+pub(crate) fn discard(app: &mut MaterialWaraqApp) {
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(agents) = app.agents.as_mut() {
         agents.discard_draft();
@@ -85,13 +85,13 @@ impl Texts {
 
 /// The window's model for one call of `show`: the rows read and write the draft at `app.ui.preferences.draft`.
 pub(crate) struct PrefsDraft<'a> {
-    app: &'a mut MaterialCraftApp,
+    app: &'a mut MaterialWaraqApp,
     // Row text includes preview names and an autosave folder path made at run time.
     texts: Texts,
 }
 
 impl<'a> PrefsDraft<'a> {
-    fn new(app: &'a mut MaterialCraftApp) -> PrefsDraft<'a> {
+    fn new(app: &'a mut MaterialWaraqApp) -> PrefsDraft<'a> {
         PrefsDraft { app, texts: Texts::new() }
     }
 
@@ -215,7 +215,7 @@ pub(super) fn slider(ui: &mut Ui, label: &str, value: &mut f64, range: RangeIncl
 }
 
 /// Edits the default 3D view through `edit`. Only an actual change makes a saved default out of the built-in one.
-pub(super) fn edit_view(prefs: &mut Prefs, edit: impl FnOnce(&mut materialcraft_engine::View3d)) {
+pub(super) fn edit_view(prefs: &mut Prefs, edit: impl FnOnce(&mut materialwaraq_engine::View3d)) {
     let mut view = prefs.default_view3d.clone().unwrap_or_default();
     let before = view.clone();
     edit(&mut view);
@@ -231,12 +231,12 @@ pub(super) fn whole<T: TryFrom<i64>>(value: i64, range: RangeInclusive<i64>) -> 
 
 /// Whether Preferences shows the AI Agents page: on the desktop, wherever the window keeps agent settings
 #[cfg(not(target_arch = "wasm32"))]
-fn agents_page_shown(app: &MaterialCraftApp) -> bool {
+fn agents_page_shown(app: &MaterialWaraqApp) -> bool {
     app.agents.is_some()
 }
 
 #[cfg(target_arch = "wasm32")]
-fn agents_page_shown(_: &MaterialCraftApp) -> bool {
+fn agents_page_shown(_: &MaterialWaraqApp) -> bool {
     false
 }
 
@@ -244,34 +244,34 @@ fn agents_page_shown(_: &MaterialCraftApp) -> bool {
 /// the control port, the agent folders and what happens while MaterialWaraq is closed; without it Let AI agents use this window,
 /// Allow Agent Control and the control port)
 #[cfg(not(target_arch = "wasm32"))]
-fn agents_page(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn agents_page(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if let Some(agents) = app.agents.as_mut() {
         agents.page(ui);
     }
 }
 
 #[cfg(target_arch = "wasm32")]
-fn agents_page(_: &mut MaterialCraftApp, _: &mut Ui) {}
+fn agents_page(_: &mut MaterialWaraqApp, _: &mut Ui) {}
 
 /// Whether the AI Agents page holds edits that are not saved yet.
 #[cfg(not(target_arch = "wasm32"))]
-fn agent_settings_edited(app: &MaterialCraftApp) -> bool {
+fn agent_settings_edited(app: &MaterialWaraqApp) -> bool {
     app.agents.as_ref().is_some_and(|agents| agents.edited().is_some())
 }
 
 #[cfg(target_arch = "wasm32")]
-fn agent_settings_edited(_: &MaterialCraftApp) -> bool {
+fn agent_settings_edited(_: &MaterialWaraqApp) -> bool {
     false
 }
 
-/// Apply or OK: the agent settings saved where `materialcraft-cli mcp` reads them and applied to the agent link; `Err`
+/// Apply or OK: the agent settings saved where `materialwaraq-cli mcp` reads them and applied to the agent link; `Err`
 /// when they were not saved. Only the person changes them: while an agent drives the window (its clicks may have
 /// reached this button) nothing is saved, and a window started with `--control` (whose client may click it too) never
 /// changes Let AI agents use this window, so no client grants itself agent access that outlives its run. Either way
 /// the settings in use stay, the edits stay on the page and the window stays open with the reason, so the person can
 /// press it again.
 #[cfg(not(target_arch = "wasm32"))]
-fn apply_agent_settings(app: &mut MaterialCraftApp) -> Result<(), String> {
+fn apply_agent_settings(app: &mut MaterialWaraqApp) -> Result<(), String> {
     let driven = app.agent_driven();
     let Some(agents) = app.agents.as_mut() else { return Ok(()) };
     let Some(next) = agents.edited() else { return Ok(()) };
@@ -287,18 +287,18 @@ fn apply_agent_settings(app: &mut MaterialCraftApp) -> Result<(), String> {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn apply_agent_settings(_: &mut MaterialCraftApp) -> Result<(), String> {
+fn apply_agent_settings(_: &mut MaterialWaraqApp) -> Result<(), String> {
     Ok(())
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use craft_automation::agents::AgentSwitch;
-    use materialcraft_automation::agents::{AgentPrefs, read_settings, write_settings};
+    use waraq_automation::agents::AgentSwitch;
+    use materialwaraq_automation::agents::{AgentPrefs, read_settings, write_settings};
 
-    fn app_with_agents(dir: &std::path::Path, control: bool) -> MaterialCraftApp {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    fn app_with_agents(dir: &std::path::Path, control: bool) -> MaterialWaraqApp {
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
         let save_dir = dir.to_path_buf();
         let save: crate::agents::SaveFn = Box::new(move |settings| write_settings(&save_dir, settings));
         let agents =
@@ -308,7 +308,7 @@ mod tests {
     }
 
     /// Ticks Let AI agents use this window on the AI Agents page and presses Apply.
-    fn tick_allow_and_apply(app: &mut MaterialCraftApp) -> bool {
+    fn tick_allow_and_apply(app: &mut MaterialWaraqApp) -> bool {
         let Some(agents) = app.agents.as_mut() else { return false };
         let mut shown = agents.settings().clone();
         shown.connect_agents = true;

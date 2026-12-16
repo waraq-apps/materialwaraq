@@ -1,6 +1,6 @@
-use craft_texture::{Image, Kind};
-use materialcraft_core::{FunctionGraph, PatternGraph, PatternNodeKind, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::{FunctionGraph, PatternGraph, PatternNodeKind, Value};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
 fn cook(def: &str, mut values: BTreeMap<String, Value>, inputs: &[Option<Image>]) -> Image {
@@ -15,7 +15,7 @@ fn cook(def: &str, mut values: BTreeMap<String, Value>, inputs: &[Option<Image>]
     let params = resolve_params(definition, &values);
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 64,
         h: 64,
         seed: 0,

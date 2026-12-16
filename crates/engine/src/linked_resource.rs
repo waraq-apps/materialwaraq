@@ -42,20 +42,20 @@ pub fn reader(path: &str) -> impl Fn(&str) -> Option<Vec<u8>> + use<> {
         std::fs::canonicalize(parent).ok()
     };
     #[cfg(not(target_arch = "wasm32"))]
-    let allowed_root = if materialcraft_formats::sbs::library::contains_file(std::path::Path::new(path)) {
-        materialcraft_formats::sbs::library::root().canonicalize().ok()
+    let allowed_root = if materialwaraq_formats::sbs::library::contains_file(std::path::Path::new(path)) {
+        materialwaraq_formats::sbs::library::root().canonicalize().ok()
     } else {
         folder.clone()
     };
 
     move |reference: &str| {
         if reference.starts_with("sbs://") {
-            return materialcraft_formats::sbs::library::read(reference).ok();
+            return materialwaraq_formats::sbs::library::read(reference).ok();
         }
 
         if owner.starts_with("sbs://") {
-            let uri = materialcraft_formats::sbs::library::resolve(&owner, reference).ok()?;
-            return materialcraft_formats::sbs::library::read(&uri).ok();
+            let uri = materialwaraq_formats::sbs::library::resolve(&owner, reference).ok()?;
+            return materialwaraq_formats::sbs::library::read(&uri).ok();
         }
 
         #[cfg(not(target_arch = "wasm32"))]

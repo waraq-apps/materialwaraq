@@ -4,7 +4,7 @@ use super::{
     raster::MIN_STAMP_SIZE,
     tile_runs::COPIES_PER_BATCH,
 };
-use materialcraft_core::{PatternNode, PatternNodeKind};
+use materialwaraq_core::{PatternNode, PatternNodeKind};
 
 // With draws on the last three levels, 21 consecutive stamps belong to each
 // depth-six parent. Paired squares identify the order of these parent ranges

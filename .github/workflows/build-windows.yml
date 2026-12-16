@@ -23,8 +23,8 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-  # storytold/craft-i18n (Apache-2.0): Arabic words of the shared interface components.
-  CRAFT_I18N_REF: 979cdb18f4833cf0a59459042df9f210878167b9
+  # waraq-apps/waraq-i18n (Apache-2.0): Arabic words of the shared interface components.
+  WARAQ_I18N_REF: 98c3548810f8c6303a4db6eeb4fa04a3248d6762
 
 jobs:
   tests:
@@ -39,9 +39,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: storytold/craft-i18n
-          ref: ${{ env.CRAFT_I18N_REF }}
-          path: craft-i18n
+          repository: waraq-apps/waraq-i18n
+          ref: ${{ env.WARAQ_I18N_REF }}
+          path: waraq-i18n
           persist-credentials: false
       - name: Let git fetch the private licence library over SSH
         shell: bash
@@ -60,9 +60,9 @@ jobs:
       - name: Arabic and English renders
         shell: pwsh
         run: |
-          $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
+          $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
           $env:WARAQ_RENDER_DIR = "$PWD\waraq-render"
-          cargo test -p materialcraft-ui-egui --lib waraq_arabic -- --ignored --test-threads=1
+          cargo test -p materialwaraq-ui-egui --lib waraq_arabic -- --ignored --test-threads=1
           if ($LASTEXITCODE -ne 0) { throw "Arabic render failed" }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -74,11 +74,11 @@ jobs:
       - name: Workspace tests
         shell: pwsh
         run: |
-          $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
+          $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
           # The ui-egui crate's kittest/wgpu tests need a real GPU: on the runner's software GPU each
           # takes minutes and the step hit the 150-minute timeout. Its Arabic/English render test
           # (above) runs on the same software GPU and is the screen check; every other crate is tested.
-          cargo test --workspace --exclude materialcraft-web --exclude materialcraft-ui-egui --no-fail-fast
+          cargo test --workspace --exclude materialwaraq-web --exclude materialwaraq-ui-egui --no-fail-fast
           if ($LASTEXITCODE -ne 0) { throw "tests failed" }
 
   build:
@@ -98,9 +98,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: storytold/craft-i18n
-          ref: ${{ env.CRAFT_I18N_REF }}
-          path: craft-i18n
+          repository: waraq-apps/waraq-i18n
+          ref: ${{ env.WARAQ_I18N_REF }}
+          path: waraq-i18n
           persist-credentials: false
       - name: Let git fetch the private licence library over SSH
         shell: bash
@@ -121,15 +121,20 @@ jobs:
       - name: Build (release, static CRT)
         shell: pwsh
         env:
-          MATERIALCRAFT_BUILD_CHANNEL: stable
-          MATERIALCRAFT_REQUIRE_WINRES: "1"
-          MATERIALCRAFT_BUILD_SHA: ${{ github.sha }}
+          MATERIALWARAQ_BUILD_CHANNEL: stable
+          MATERIALWARAQ_REQUIRE_WINRES: "1"
+          MATERIALWARAQ_BUILD_SHA: ${{ github.sha }}
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
         run: |
-          $env:CRAFT_I18N_DIR = "$PWD\craft-i18n"
-          $env:MATERIALCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-          cargo build --release -p materialcraft -p materialcraft-cli --target x86_64-pc-windows-msvc
+          $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
+          $env:MATERIALWARAQ_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          cargo build --release -p materialwaraq -p materialwaraq-cli --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: Cargo.lock
+          retention-days: 7
       - name: Package portable zip
         id: pack
         shell: pwsh
@@ -148,23 +153,23 @@ jobs:
             $pe = [BitConverter]::ToInt32($bytes, 0x3C)
             return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
           }
-          foreach ($check in @(@('materialcraft.exe', 2), @('materialcraft-cli.exe', 3))) {
+          foreach ($check in @(@('materialwaraq.exe', 2), @('materialwaraq-cli.exe', 3))) {
             $h = Get-PeHeader (Join-Path $Bin $check[0])
             if ($h.Machine -ne 0x8664) { throw "$($check[0]) is not x64" }
             if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
           }
-          $info = (Get-Item (Join-Path $Bin 'materialcraft.exe')).VersionInfo
+          $info = (Get-Item (Join-Path $Bin 'materialwaraq.exe')).VersionInfo
           Write-Output "ProductName: $($info.ProductName)  FileDescription: $($info.FileDescription)"
           if ($info.ProductName -ne 'MaterialWaraq') { throw "unexpected ProductName $($info.ProductName)" }
           $Name = "MaterialWaraq-$Version-windows-x64-portable"
           $Dir = Join-Path 'dist' $Name
           New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-          Copy-Item (Join-Path $Bin 'materialcraft.exe') (Join-Path $Dir 'MaterialWaraq.exe')
-          Copy-Item (Join-Path $Bin 'materialcraft-cli.exe') (Join-Path $Dir 'materialwaraq-cli.exe')
+          Copy-Item (Join-Path $Bin 'materialwaraq.exe') (Join-Path $Dir 'MaterialWaraq.exe')
+          Copy-Item (Join-Path $Bin 'materialwaraq-cli.exe') (Join-Path $Dir 'materialwaraq-cli.exe')
           foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
           Copy-Item assets/fonts/OFL-*.txt $Dir
           & (Join-Path $Dir 'materialwaraq-cli.exe') --version
-          if ($LASTEXITCODE -ne 0) { throw 'materialcraft-cli --version failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'materialwaraq-cli --version failed' }
           $Zip = "dist\$Name.zip"
           Compress-Archive -Path $Dir -DestinationPath $Zip
           $Sha = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
@@ -176,39 +181,11 @@ jobs:
           "version=$Version" >> $env:GITHUB_OUTPUT
           "sha=$Sha" >> $env:GITHUB_OUTPUT
           "size=$Size" >> $env:GITHUB_OUTPUT
-      - name: Gate - no Craft names in what ships
-        shell: pwsh
+      - name: Gate - no old names in the source or in the shipped programs
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          $dir = Get-ChildItem dist -Directory | Select-Object -First 1
-          $bad = 0
-          # Text files of the zip: only the licence files (LICENSE-*, NOTICE) may keep the original names.
-          foreach ($f in Get-ChildItem $dir.FullName -File | Where-Object { $_.Name -notmatch '^(LICENSE-|NOTICE$|OFL-)' -and $_.Extension -in '.md','.txt' }) {
-            $hits = Select-String -Path $f.FullName -Pattern 'craft|storyteller|storytold' -CaseSensitive:$false
-            if ($hits) { $hits | ForEach-Object { Write-Output "$($f.Name): $($_.Line)" }; $bad++ }
-          }
-          # Version resource of both programs.
-          foreach ($e in 'MaterialWaraq.exe', 'materialwaraq-cli.exe') {
-            $v = (Get-Item (Join-Path $dir.FullName $e)).VersionInfo
-            $text = @($v.ProductName, $v.FileDescription, $v.CompanyName, $v.LegalCopyright, $v.OriginalFilename, $v.InternalName) -join ' | '
-            Write-Output "$e : $text"
-            if ($text -match 'craft|storyteller|storytold') { Write-Output "Craft name in $e version resource"; $bad++ }
-          }
-          # Strings inside the program: the shared pinned library still embeds some (launcher/update code
-          # that this build never reaches). Listed here, not failing, until the app moves to waraq-libs.
-          # The render test above FAILS if any drawn label names Craft.
-          $bytes = [System.IO.File]::ReadAllBytes((Join-Path $dir.FullName 'MaterialWaraq.exe'))
-          $ascii = [System.Text.Encoding]::Latin1.GetString($bytes)
-          $wide = [System.Text.Encoding]::Unicode.GetString($bytes)
-          $seen = @{}
-          foreach ($raw in $ascii, $wide) {
-            foreach ($m in [regex]::Matches($raw, '[\x20-\x7e]{0,60}(?i:artcraft|storyteller|getartcraft)[\x20-\x7e]{0,60}')) {
-              $t = $m.Value
-              if ($t -match '[/\\]|\.rs|crates|github\.com|registry|cargo') { continue }
-              if (-not $seen.ContainsKey($t)) { $seen[$t] = 1; Write-Output "LIBRARY-STRING (shared pinned library, not reachable in the UI): $t" }
-            }
-          }
-          if ($bad -gt 0) { throw "Craft names found in what ships" }
+          bash tools/no-craft.sh
+          bash tools/no-craft.sh --bin dist/*/*.exe
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}

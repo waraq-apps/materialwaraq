@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-engine"
-description = "MaterialCraft session, command registry, inspection and sample materials"
+name = "materialwaraq-engine"
+description = "MaterialWaraq session, command registry, inspection and sample materials"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,13 +9,13 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-craft-materialx = { workspace = true }
-materialcraft-core = { workspace = true }
-craft-texture = { workspace = true }
-materialcraft-nodes = { workspace = true }
-materialcraft-eval = { workspace = true }
-materialcraft-formats = { workspace = true }
-materialcraft-geom = { workspace = true }
+waraq-materialx = { workspace = true }
+materialwaraq-core = { workspace = true }
+waraq-texture = { workspace = true }
+materialwaraq-nodes = { workspace = true }
+materialwaraq-eval = { workspace = true }
+materialwaraq-formats = { workspace = true }
+materialwaraq-geom = { workspace = true }
 image = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

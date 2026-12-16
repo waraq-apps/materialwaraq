@@ -1,6 +1,6 @@
 //! Waraq: renders the real interface in Arabic to PNG files for a human to look at (joined letters, right-to-left
 //! order, mixed text and digits, lam-alef, diacritics). The language is process-wide, so the test is `ignore`d and CI
-//! runs it alone: `cargo test -p materialcraft-ui-egui --lib waraq_arabic -- --ignored --test-threads=1`.
+//! runs it alone: `cargo test -p materialwaraq-ui-egui --lib waraq_arabic -- --ignored --test-threads=1`.
 
 use std::path::PathBuf;
 
@@ -8,7 +8,7 @@ use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
 use crate::i18n::{self, tr};
-use crate::{MaterialCraftApp, UiState};
+use crate::{MaterialWaraqApp, UiState};
 
 const SIZE: egui::Vec2 = egui::vec2(1440.0, 900.0);
 
@@ -23,13 +23,13 @@ fn save<S>(harness: &mut Harness<'_, S>, name: &str) {
     image.save(out_dir().join(format!("{name}.png"))).expect("png saved");
 }
 
-fn app(language: &str, setup: impl FnOnce(&mut MaterialCraftApp)) -> Harness<'static, MaterialCraftApp> {
+fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'static, MaterialWaraqApp> {
     let mut ui = UiState::default();
     ui.prefs.language = language.to_owned();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), ui);
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), ui);
     setup(&mut app);
     let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).wgpu().build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(12);
@@ -69,8 +69,8 @@ fn waraq_arabic_screens() {
             "وثيقة معدلة، مناقصة، أقلام، لا، الإلزامي، الآن، مبلّغ",
             "مُحَمَّدٌ رَسُولُ اللَّهِ، السَّلَامُ عَلَيْكُمْ",
             "الإصدار 0.5.0 من MaterialWaraq جاهز في 2026",
-            "حفظ الملف brick wall.mcraft (1024 بكسل) 75%",
-            "نسخة معدّلة من MaterialCraft من إنتاج storytold، برخصة Apache-2.0.",
+            "حفظ الملف brick wall.mwaraq (1024 بكسل) 75%",
+            "لا إله إلا الله، الأرقام ١٢٣ و 456.",
             "English UI text: The quick brown fox 0123456789",
         ] {
             ui.label(egui::RichText::new(line).size(22.0));

@@ -1,4 +1,4 @@
-//! Where the Help menu's links go: the Waraq website, the Craft wiki and this app's repository
+//! Where the Help menu's links go: the Waraq website, the Waraq wiki and this app's repository
 
 /// Help menu ids and the pages they open
 pub(crate) const HELP_LINKS: &[(&str, &str)] = &[

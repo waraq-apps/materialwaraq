@@ -1,4 +1,4 @@
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 
 #[test]
 fn native_folder_descriptions_survive_xml_round_trip() {
@@ -33,7 +33,7 @@ fn empty_nested_folders_survive_sbs_round_trip() {
 
 #[test]
 fn nested_resource_paths_are_preserved_without_duplicate_groups() {
-    use materialcraft_core::{Graph, Package, Resource, ResourceBytes, Value};
+    use materialwaraq_core::{Graph, Package, Resource, ResourceBytes, Value};
     let mut package = Package::new("Resources");
     let mut resource = Resource::new("Mask", "mask.png", ResourceBytes::new(vec![1, 2, 3]));
     resource.folder = "Tools/Images".into();
@@ -63,7 +63,7 @@ fn nested_resource_paths_are_preserved_without_duplicate_groups() {
 
 #[test]
 fn empty_packages_round_trip_without_invented_graphs() {
-    let package = materialcraft_core::Package::new("Empty");
+    let package = materialwaraq_core::Package::new("Empty");
     let read = read_sbs(&write_sbs(&package).unwrap(), "empty.sbs", &|_| None).unwrap();
     assert!(read.pkg.graphs.is_empty());
     assert!(read.warnings.is_empty());

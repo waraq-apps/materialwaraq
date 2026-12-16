@@ -2,9 +2,9 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 //! MaterialWaraq automation: the headless session ([`Headless`]), the MCP server
-//! ([`MaterialCraftMcp`]), the JSON-lines server ([`rpc`]) and the client of the app's control
+//! ([`MaterialWaraqMcp`]), the JSON-lines server ([`rpc`]) and the client of the app's control
 //! channel ([`BridgeClient`]). [`agents`] and [`live`]: agents in the open window through the
-//! Waraq Hub's switch; plain `materialcraft-cli mcp` finds the window by itself.
+//! Waraq Hub's switch; plain `materialwaraq-cli mcp` finds the window by itself.
 
 pub mod agents;
 pub mod bridge;
@@ -24,7 +24,7 @@ pub use filesystem::Filesystem;
 pub use headless::Headless;
 pub use render_options::RenderOptions;
 pub use rendered::Rendered;
-pub use server::{Backend, MaterialCraftMcp};
+pub use server::{Backend, MaterialWaraqMcp};
 pub use workspace::AuthorizedWorkspace;
 
 mod automation_error;

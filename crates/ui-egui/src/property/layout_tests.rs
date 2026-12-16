@@ -1,27 +1,27 @@
 //! Guards the Properties panel's one layout across graph types (review on #347): every graph type's rows keep the same
 //! inset from the panel's edges, and every slider spans the same width with its number at the same end.
 
-use crate::{MaterialCraftApp, UiState};
+use crate::{MaterialWaraqApp, UiState};
 use egui::Rect;
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_engine::core::{FunctionGraph, NodeId, PatternGraph, PatternNodeKind, Value};
+use materialwaraq_engine::core::{FunctionGraph, NodeId, PatternGraph, PatternNodeKind, Value};
 use serde_json::json;
 
 /// The panel's width, as narrow as a docked Properties panel usually is.
 const WIDTH: f32 = 320.0;
 
 /// The Properties panel showing what `app` inspects. Set `MC_SNAPSHOT_DIR` to also render it to `<dir>/<name>.png`.
-fn panel(app: MaterialCraftApp, name: &str) -> Harness<'static, MaterialCraftApp> {
+fn panel(app: MaterialWaraqApp, name: &str) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(egui::vec2(WIDTH, 1600.0))
         .with_pixels_per_point(1.0)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .wgpu()
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| super::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut MaterialWaraqApp| super::show(app, ui), app);
     harness.run();
     if let Some(dir) = std::env::var_os("MC_SNAPSHOT_DIR") {
         let image = harness.render().expect("render");
@@ -31,23 +31,23 @@ fn panel(app: MaterialCraftApp, name: &str) -> Harness<'static, MaterialCraftApp
 }
 
 /// A material graph's Transformation 2D node: vector, matrix, choice, integer and colour rows, and the base parameters.
-fn material_node() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn material_node() -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let id = app.run("graph.node.add", json!({"def": "transformation"})).unwrap()["id"].as_u64().unwrap();
     app.run("graph.select", json!({"ids": [id]})).unwrap();
     panel(app, "material-node")
 }
 
 /// A material graph with no node selected: the graph's own properties.
-fn material_graph() -> Harness<'static, MaterialCraftApp> {
-    let app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn material_graph() -> Harness<'static, MaterialWaraqApp> {
+    let app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     assert!(app.session.selection.is_empty(), "a new session selects no node");
     panel(app, "material-graph")
 }
 
 /// An FX-Map's Quadrant node.
-fn fx_map() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn fx_map() -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let owner = NodeId(app.run("graph.node.add", json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
     let graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
     let root = graph.nodes[0].id;
@@ -59,8 +59,8 @@ fn fx_map() -> Harness<'static, MaterialCraftApp> {
 }
 
 /// A function graph's float constant.
-fn function_node() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn function_node() -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("file.new", json!({"kind": "function"})).unwrap();
     let mut graph = FunctionGraph::default();
     let id = graph.add_constant(Value::Float(0.5));
@@ -72,12 +72,12 @@ fn function_node() -> Harness<'static, MaterialCraftApp> {
 }
 
 /// The rects of the nodes of `role`.
-fn rects(harness: &Harness<'static, MaterialCraftApp>, role: Role) -> Vec<Rect> {
+fn rects(harness: &Harness<'static, MaterialWaraqApp>, role: Role) -> Vec<Rect> {
     harness.query_all(By::new().role(role)).map(|node| node.rect()).collect()
 }
 
 /// Each slider's track with the number on its line after it.
-fn sliders(harness: &Harness<'static, MaterialCraftApp>) -> Vec<(Rect, Rect)> {
+fn sliders(harness: &Harness<'static, MaterialWaraqApp>) -> Vec<(Rect, Rect)> {
     let numbers = rects(harness, Role::SpinButton);
     rects(harness, Role::Slider)
         .into_iter()
@@ -92,7 +92,7 @@ fn sliders(harness: &Harness<'static, MaterialCraftApp>) -> Vec<(Rect, Rect)> {
 }
 
 /// The left of the leftmost and the right of the rightmost editable control: the panel's inner edges.
-fn insets(harness: &Harness<'static, MaterialCraftApp>) -> (f32, f32) {
+fn insets(harness: &Harness<'static, MaterialWaraqApp>) -> (f32, f32) {
     let controls: Vec<Rect> = [Role::Slider, Role::SpinButton, Role::ComboBox, Role::TextInput].into_iter().flat_map(|role| rects(harness, role)).collect();
     assert!(!controls.is_empty(), "the panel shows controls");
     let left = controls.iter().map(|rect| rect.left()).fold(f32::INFINITY, f32::min);

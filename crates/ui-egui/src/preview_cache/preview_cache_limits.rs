@@ -1,4 +1,4 @@
-use materialcraft_engine::LibraryCachePrefs;
+use materialwaraq_engine::LibraryCachePrefs;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct PreviewCacheLimits {

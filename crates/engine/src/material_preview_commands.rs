@@ -1,4 +1,4 @@
-use materialcraft_core::{MaterialChannel, NodeId};
+use materialwaraq_core::{MaterialChannel, NodeId};
 use serde_json::{Value, json};
 
 use crate::commands::{CommandSpec, always, bad, boolp, has_graph, u64p};
@@ -78,7 +78,7 @@ fn assign(session: &mut Session, parameters: &Value) -> Result<Value> {
     let ports = if source_node.def == "output" {
         vec!["output".to_string()]
     } else {
-        materialcraft_eval::ports(&session.pkg, source_graph, source_node).1.into_iter().map(|port| port.id).collect()
+        materialwaraq_eval::ports(&session.pkg, source_graph, source_node).1.into_iter().map(|port| port.id).collect()
     };
     let port = match parameters.get("port") {
         None => ports.first(),

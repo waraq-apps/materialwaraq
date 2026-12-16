@@ -1,15 +1,15 @@
 #[cfg(any(target_arch = "wasm32", test))]
-use craft_ui::choice::{Radio, RadioGroup};
+use waraq_ui::choice::{Radio, RadioGroup};
 #[cfg(any(target_arch = "wasm32", test))]
-use craft_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
+use waraq_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
 #[cfg(any(target_arch = "wasm32", test))]
-use craft_ui::layout_components::Stack;
+use waraq_ui::layout_components::Stack;
 #[cfg(any(target_arch = "wasm32", test))]
-use craft_ui::patterns::form_dialogs::FormDialog;
+use waraq_ui::patterns::form_dialogs::FormDialog;
 #[cfg(any(target_arch = "wasm32", test))]
-use craft_ui::text::TextField;
+use waraq_ui::text::TextField;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// A browser save request retains its package while other documents are opened or closed
@@ -31,18 +31,18 @@ struct SaveForm {
 }
 
 impl PackageSave {
-    pub(crate) fn request(app: &mut MaterialCraftApp, copy: bool) {
+    pub(crate) fn request(app: &mut MaterialWaraqApp, copy: bool) {
         // Replacing this dialog would let an unrelated save release the held close action
         if crate::unsaved::saving(app) {
             return;
         }
 
-        let archive = app.session.path.as_deref().is_some_and(materialcraft_engine::file_cmds::is_mcraft);
+        let archive = app.session.path.as_deref().is_some_and(materialwaraq_engine::file_cmds::is_mwaraq);
         app.ui.windows.package_save = Some(Self { document: app.session.document_id, name: app.session.pkg.name.clone(), archive, copy, before_action: false });
     }
 
     #[cfg(any(target_arch = "wasm32", test))]
-    pub(crate) fn save(app: &mut MaterialCraftApp) {
+    pub(crate) fn save(app: &mut MaterialWaraqApp) {
         if let Some(path) = app.session.path.clone() {
             Self::download(app, &path, false, false);
         } else {
@@ -51,7 +51,7 @@ impl PackageSave {
     }
 
     /// The unsaved-changes prompt's Save for the active package: the held action waits until the download answers
-    pub(crate) fn save_then(app: &mut MaterialCraftApp) {
+    pub(crate) fn save_then(app: &mut MaterialWaraqApp) {
         if let Some(path) = app.session.path.clone() {
             crate::unsaved::wait_for_save(app);
             Self::download(app, &path, false, true);
@@ -65,7 +65,7 @@ impl PackageSave {
     }
 
     #[cfg(any(target_arch = "wasm32", test))]
-    pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+    pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
         let Some(request) = &app.ui.windows.package_save else { return };
 
         let mut form = SaveForm { name: request.name.clone(), archive: request.archive };
@@ -74,7 +74,7 @@ impl PackageSave {
             RadioGroup::new(tr("Format"), Bind::bound(&mut form.archive)).show(ui, |ui, _| {
                 Stack::new().show(ui, |ui, _| {
                     Radio::new(false).label(tr("SBS XML Package (*.sbs)")).detail(tr("Downloads the SBS and resources together in a ZIP.")).show(ui);
-                    Radio::new(true).label(tr("MaterialWaraq Project (*.mcraft)")).show(ui);
+                    Radio::new(true).label(tr("MaterialWaraq Project (*.mwaraq)")).show(ui);
                 });
             });
             true
@@ -91,12 +91,12 @@ impl PackageSave {
     }
 
     #[cfg(any(target_arch = "wasm32", test))]
-    fn finish(app: &mut MaterialCraftApp, accept: bool) {
+    fn finish(app: &mut MaterialWaraqApp, accept: bool) {
         let Some(request) = app.ui.windows.package_save.take() else { return };
 
         if accept && app.run("package.activate", serde_json::json!({"document": request.document})).is_some() {
-            let extension = if request.archive { "mcraft" } else { "sbs" };
-            let path = format!("{}.{extension}", materialcraft_engine::formats::safe_file_name(&request.name));
+            let extension = if request.archive { "mwaraq" } else { "sbs" };
+            let path = format!("{}.{extension}", materialwaraq_engine::formats::safe_file_name(&request.name));
             Self::download(app, &path, request.copy, request.before_action);
         } else if request.before_action {
             crate::unsaved::finish_save_dialog(app, false);
@@ -105,12 +105,12 @@ impl PackageSave {
 
     /// Hand the package to the browser as `path` (an SBS package as a ZIP with its resources); the answer arrives in
     /// `native_dialogs::poll`, which calls [`PackageSave::downloaded`] on success
-    fn download(app: &mut MaterialCraftApp, path: &str, copy: bool, before_action: bool) {
+    fn download(app: &mut MaterialWaraqApp, path: &str, copy: bool, before_action: bool) {
         // Text still held in a graph or folder field belongs in the bytes
         crate::edit_commit::flush_pending_text(app);
-        let archive = materialcraft_engine::file_cmds::is_mcraft(path);
+        let archive = materialwaraq_engine::file_cmds::is_mwaraq(path);
         let name = if archive { path.to_string() } else { format!("{}_sbs.zip", path.strip_suffix(".sbs").unwrap_or(path)) };
-        let bytes = materialcraft_engine::file_cmds::save_files_at(&app.session, path)
+        let bytes = materialwaraq_engine::file_cmds::save_files_at(&app.session, path)
             .map_err(|error| error.to_string())
             .and_then(|files| files.zip().map_err(|error| error.to_string()));
 
@@ -131,7 +131,7 @@ impl PackageSave {
                     path: path.to_string(),
                     saved: Box::new(app.session.pkg.clone()),
                 };
-                crate::native_dialogs::save(app, craft_host::PickRequest::save("document").file_name(name), bytes, then);
+                crate::native_dialogs::save(app, waraq_host::PickRequest::save("document").file_name(name), bytes, then);
             }
         }
     }
@@ -140,7 +140,7 @@ impl PackageSave {
     /// unsaved changes unless it differs from `saved`, the package the bytes were made from (its resolved linked packages
     /// aside). The package itself is compared, so edits to other packages meanwhile do not count and edits to this one, typed text included, do.
     // Package saves use the same host file service on every target.
-    pub(crate) fn downloaded(app: &mut MaterialCraftApp, document: u64, copy: bool, path: &str, saved: &materialcraft_engine::core::Package) {
+    pub(crate) fn downloaded(app: &mut MaterialWaraqApp, document: u64, copy: bool, path: &str, saved: &materialwaraq_engine::core::Package) {
         if copy {
             return;
         }

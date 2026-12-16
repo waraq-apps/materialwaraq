@@ -1,5 +1,5 @@
 use super::*;
-use materialcraft_core::OutputFormat;
+use materialwaraq_core::OutputFormat;
 
 fn select_iteration(graph: &mut FunctionGraph, number: u32, iteration: i32, gain: f32, otherwise: u32) -> u32 {
     let expected = graph.add_constant(Value::Float(iteration as f32));

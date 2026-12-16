@@ -1,20 +1,20 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use craft_host::{FileFilter, PickKind, ScriptedFiles};
-use craft_ui::shell::embed::CloseDecision;
+use waraq_host::{FileFilter, PickKind, ScriptedFiles};
+use waraq_ui::shell::embed::CloseDecision;
 use egui_kittest::kittest::Queryable as _;
 
 use super::*;
 use crate::UiState;
 use crate::unsaved::Guarded;
 
-fn app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default())
+fn app() -> MaterialWaraqApp {
+    MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default())
 }
 
 /// An app whose file service keeps each pick open until the test answers it
-fn scripted() -> (MaterialCraftApp, Arc<ScriptedFiles>) {
+fn scripted() -> (MaterialWaraqApp, Arc<ScriptedFiles>) {
     let files = Arc::new(ScriptedFiles::held());
     let mut app = app();
     app.host = Arc::new(app.host.with_files(files.clone()));
@@ -37,7 +37,7 @@ fn exported_log_keeps_events_and_strips_raw_document_details() {
 }
 
 /// Answer every open pick with `picked`, apply the answers as a frame does, and return what was asked
-fn answer_all(app: &mut MaterialCraftApp, files: &ScriptedFiles, picked: Picked) -> Vec<PickRequest> {
+fn answer_all(app: &mut MaterialWaraqApp, files: &ScriptedFiles, picked: Picked) -> Vec<PickRequest> {
     while files.answer(picked.clone()).is_some() {}
     poll(app);
     files.requests()
@@ -75,17 +75,17 @@ fn package_dialogs_keep_both_project_formats() {
 }
 
 #[test]
-fn archive_save_dialog_keeps_the_mcraft_default() {
+fn archive_save_dialog_keeps_the_mwaraq_default() {
     for command in ["file.saveAs", "file.saveCopyAs"] {
         let (mut app, files) = scripted();
-        app.session.path = Some("project.mcraft".into());
+        app.session.path = Some("project.mwaraq".into());
 
         crate::windows::file_action(&mut app, command);
         let asked = answer_all(&mut app, &files, Picked::Cancelled);
 
         let [request] = asked.as_slice() else { panic!("{asked:?}") };
-        assert!(request.file_name.as_deref().is_some_and(|name| name.ends_with(".mcraft")), "{command}: {:?}", request.file_name);
-        assert_eq!(request.filters.first().map(|filter| filter.extensions.clone()), Some(vec!["mcraft".to_string()]), "{command}");
+        assert!(request.file_name.as_deref().is_some_and(|name| name.ends_with(".mwaraq")), "{command}: {:?}", request.file_name);
+        assert_eq!(request.filters.first().map(|filter| filter.extensions.clone()), Some(vec!["mwaraq".to_string()]), "{command}");
     }
 }
 
@@ -106,9 +106,9 @@ fn a_picked_archive_saves_and_reopens_with_resources() {
         let (mut app, files) = scripted();
         let image = png(&format!("archive-{copy}.png"));
         app.run("file.importBitmap", json!({"path": image})).unwrap();
-        app.session.path = Some("original.mcraft".into());
+        app.session.path = Some("original.mwaraq".into());
         let original = app.session.pkg.clone();
-        let path = temp(&format!("archive-{copy}.mcraft"));
+        let path = temp(&format!("archive-{copy}.mwaraq"));
 
         crate::windows::file_action(&mut app, if copy { "file.saveCopyAs" } else { "file.saveAs" });
         answer_all(&mut app, &files, saved(&path));
@@ -116,7 +116,7 @@ fn a_picked_archive_saves_and_reopens_with_resources() {
         assert!(path.exists());
         assert_eq!(app.session.modified, copy);
         if copy {
-            assert_eq!(app.session.path.as_deref(), Some("original.mcraft"));
+            assert_eq!(app.session.path.as_deref(), Some("original.mwaraq"));
             assert!(app.ui.recent.is_empty());
         }
 
@@ -230,10 +230,10 @@ fn save_goes_straight_to_a_path_the_package_has() {
     std::fs::remove_file(path).ok();
 }
 
-type Shell = egui_kittest::Harness<'static, MaterialCraftApp>;
+type Shell = egui_kittest::Harness<'static, MaterialWaraqApp>;
 
 /// A modified package without a path, asking to quit, in an app whose file service keeps each pick open for the test
-fn modified_app_asking_to_quit() -> (MaterialCraftApp, Arc<ScriptedFiles>) {
+fn modified_app_asking_to_quit() -> (MaterialWaraqApp, Arc<ScriptedFiles>) {
     let (mut app, files) = scripted();
     app.session.modified = true;
     app.session.path = None;
@@ -244,13 +244,13 @@ fn modified_app_asking_to_quit() -> (MaterialCraftApp, Arc<ScriptedFiles>) {
 
 /// Draw the unsaved-changes prompt and answer it with its Save button
 // The prompt is drawn alone so its Save button is unambiguous; the whole window also has toolbar and File menu Save buttons.
-fn answer_prompt_with_save(app: MaterialCraftApp) -> Shell {
+fn answer_prompt_with_save(app: MaterialWaraqApp) -> Shell {
     let mut harness = egui_kittest::Harness::builder()
         .with_size(egui::vec2(700.0, 350.0))
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| crate::unsaved::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut MaterialWaraqApp| crate::unsaved::show(app, ui), app);
     harness.run();
     harness.get_by_label("Save").click();
     harness.run();
@@ -275,7 +275,7 @@ fn the_prompts_save_with_a_path_saves_and_runs_the_action_at_once() {
 fn the_app_shows_a_requested_dialog_and_applies_its_answer() {
     let (app, files) = scripted();
     let mut harness = egui_kittest::Harness::builder().build_eframe(move |cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.step();
@@ -319,8 +319,8 @@ fn export_material_opens_the_export_window_on_the_mcmat_tab() {
 }
 
 fn png(name: &str) -> PathBuf {
-    use materialcraft_engine::formats::{Depth, encode};
-    let image = Image::filled(4, 4, materialcraft_engine::image::Kind::Gray, [0.7; 4]);
+    use materialwaraq_engine::formats::{Depth, encode};
+    let image = Image::filled(4, 4, materialwaraq_engine::image::Kind::Gray, [0.7; 4]);
     let path = temp(name);
     std::fs::write(&path, encode(&image, "png", Depth::U16, false).unwrap()).unwrap();
     path
@@ -369,14 +369,14 @@ fn render_dialog_exports_the_frame_captured_before_a_scene_change() {
 #[test]
 fn geometry_dialog_exports_the_mesh_captured_before_a_scene_change() {
     let (mut app, files) = scripted();
-    let mesh = std::sync::Arc::new(materialcraft_engine::geom::primitives::cube(1.0));
+    let mesh = std::sync::Arc::new(materialwaraq_engine::geom::primitives::cube(1.0));
     let path = temp("captured-mesh.obj");
     ask(&mut app, PickRequest::save("export"), Then::ExportGeometry(mesh.clone()));
-    app.session.custom_mesh = Some(("newer".into(), std::sync::Arc::new(materialcraft_engine::geom::primitives::sphere(1.0, 8, 4))));
+    app.session.custom_mesh = Some(("newer".into(), std::sync::Arc::new(materialwaraq_engine::geom::primitives::sphere(1.0, 8, 4))));
 
     answer_all(&mut app, &files, saved(&path));
 
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), materialcraft_engine::formats::mesh::obj_text(&mesh).unwrap());
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), materialwaraq_engine::formats::mesh::obj_text(&mesh).unwrap());
     assert_eq!(std::sync::Arc::strong_count(&mesh), 1, "the answered dialog retained the mesh");
     assert!(app.session.finish_display_handoff().is_none());
     std::fs::remove_file(path).unwrap();
@@ -392,10 +392,10 @@ fn export_dialogs_keep_native_non_utf8_destinations() {
         let filename: Vec<u8> = format!("mc-export-{}-{geometry}-", std::process::id()).into_bytes().into_iter().chain([0xff]).collect();
         let path = std::env::temp_dir().join(std::ffi::OsString::from_vec(filename));
         if geometry {
-            let mesh = std::sync::Arc::new(materialcraft_engine::geom::primitives::cube(1.0));
+            let mesh = std::sync::Arc::new(materialwaraq_engine::geom::primitives::cube(1.0));
             ask(&mut app, PickRequest::save("export"), Then::ExportGeometry(mesh.clone()));
             answer_all(&mut app, &files, saved(&path));
-            assert_eq!(std::fs::read_to_string(&path).unwrap(), materialcraft_engine::formats::mesh::obj_text(&mesh).unwrap());
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), materialwaraq_engine::formats::mesh::obj_text(&mesh).unwrap());
         } else {
             ask(&mut app, PickRequest::save("export"), Then::SaveRender(Box::new((1, 1, std::sync::Arc::new(vec![5, 19, 77, 255])))));
             answer_all(&mut app, &files, saved(&path));
@@ -415,7 +415,7 @@ fn the_2d_views_image_is_written_to_the_picked_file() {
         let asked = answer_all(&mut app, &files, saved(&path));
         let [request] = asked.as_slice() else { panic!("{asked:?}") };
         assert!(request.file_name.as_deref().is_some_and(|name| name.ends_with(".png")));
-        assert!(materialcraft_engine::formats::decode(&std::fs::read(&path).unwrap(), false).is_ok(), "{ext}");
+        assert!(materialwaraq_engine::formats::decode(&std::fs::read(&path).unwrap(), false).is_ok(), "{ext}");
         std::fs::remove_file(path).ok();
     }
 }

@@ -5,11 +5,11 @@ use std::time::{Duration, Instant};
 
 use egui::vec2;
 use egui_kittest::Harness;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 
-fn harness(w: f32, h: f32) -> Harness<'static, MaterialCraftApp> {
+fn harness(w: f32, h: f32) -> Harness<'static, MaterialWaraqApp> {
     // An empty session keeps this scheduling test independent of the sample material cook and relief.
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
 
     // Retain real background rendering with fewer pixels to test resize scheduling under coverage
     app.session.view3d.override_resolution = true;
@@ -18,12 +18,12 @@ fn harness(w: f32, h: f32) -> Harness<'static, MaterialCraftApp> {
     app.session.view3d.samples = 1;
     Harness::builder()
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .with_size(vec2(w, h))
         .with_pixels_per_point(1.0)
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -32,7 +32,7 @@ fn harness(w: f32, h: f32) -> Harness<'static, MaterialCraftApp> {
 }
 
 /// Step until the cook and the 3D view's background render are done (or give up).
-fn settle(h: &mut Harness<'static, MaterialCraftApp>) {
+fn settle(h: &mut Harness<'static, MaterialWaraqApp>) {
     // A wall-clock limit, not a step count: an instrumented coverage build renders far slower than a plain one.
     let deadline = Instant::now() + Duration::from_secs(120);
     while Instant::now() < deadline {

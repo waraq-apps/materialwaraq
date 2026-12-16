@@ -1,4 +1,4 @@
-use materialcraft_core::{Package, Value};
+use materialwaraq_core::{Package, Value};
 use std::collections::BTreeMap;
 
 pub(crate) fn with_leaf_names(package: &Package, paths: &BTreeMap<String, String>) -> BTreeMap<String, String> {

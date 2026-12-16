@@ -1,9 +1,9 @@
 use crate::FunctionGraphTarget;
-use materialcraft_core::{FunctionGraph, Graph, Value};
+use materialwaraq_core::{FunctionGraph, Graph, Value};
 
 pub fn warnings_for(document: &Graph, target: &FunctionGraphTarget, function: &FunctionGraph) -> Vec<String> {
-    let mut messages = materialcraft_nodes::function::warnings(function);
-    if let Some(output) = materialcraft_nodes::function::output_node(function)
+    let mut messages = materialwaraq_nodes::function::warnings(function);
+    if let Some(output) = materialwaraq_nodes::function::output_node(function)
         && let Err(message) = crate::function_output::validate(document, target, function, output.id)
     {
         messages.push(message);
@@ -30,7 +30,7 @@ pub fn warnings(graph: &Graph) -> Vec<(FunctionGraphTarget, Vec<String>)> {
         for (parameter, function) in &node.functions {
             inspect(FunctionGraphTarget::Dynamic { node: node.id, parameter: parameter.clone() }, function);
         }
-        let defaults = materialcraft_nodes::find(&node.def)
+        let defaults = materialwaraq_nodes::find(&node.def)
             .into_iter()
             .flat_map(|definition| &definition.params)
             .filter(|parameter| !node.params.contains_key(parameter.id))

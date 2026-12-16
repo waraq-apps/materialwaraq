@@ -1,5 +1,5 @@
-use materialcraft_core::{FunctionGraph, Graph, NodeId, OutputFormat, Package, ParameterInheritance, Value};
-use materialcraft_eval::{Cache, Options, cook};
+use materialwaraq_core::{FunctionGraph, Graph, NodeId, OutputFormat, Package, ParameterInheritance, Value};
+use materialwaraq_eval::{Cache, Options, cook};
 use std::sync::Mutex;
 
 fn field(graph: &mut Graph, pixel_size: [f32; 2]) -> NodeId {

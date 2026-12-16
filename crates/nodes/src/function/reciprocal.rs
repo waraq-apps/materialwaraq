@@ -1,7 +1,7 @@
 //! Fixed-point reciprocal used by runtime pixel division.
 
 use super::{EvaluationState, Program, fixed_point::square_fraction, function_call::FunctionCall, returned_product::forwarded, value_type};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use std::collections::BTreeMap;
 
 /// A scalar before its reciprocal rounded, in the frame which evaluated it.

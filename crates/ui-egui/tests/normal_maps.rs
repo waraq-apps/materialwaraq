@@ -6,18 +6,18 @@
 
 use egui::vec2;
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 use std::time::{Duration, Instant};
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn app() -> MaterialWaraqApp {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let node = app.run("graph.node.add", json!({"def": "uniform", "params": {"color": [0.5, 0.75, 1.0, 1.0]}})).unwrap()["id"].as_u64().unwrap();
     app.run("graph.node.add", json!({"def": "output", "connectFrom": {"node": node}, "params": {"usage": 1}})).unwrap();
     app
 }
 
-fn settle(harness: &mut Harness<'static, MaterialCraftApp>, after: u64) {
+fn settle(harness: &mut Harness<'static, MaterialWaraqApp>, after: u64) {
     // Initial lighting preparation and full-quality CPU renders share Rayon workers with
     // other UI tests; ten seconds can expire while valid work is still running on CI.
     const RENDER_TIMEOUT: Duration = Duration::from_secs(60);
@@ -43,14 +43,14 @@ fn settle(harness: &mut Harness<'static, MaterialCraftApp>, after: u64) {
 }
 
 /// Show the 3D view's material in the Properties panel, through the view's Materials menu
-fn open_material_properties(h: &mut Harness<'static, MaterialCraftApp>) {
+fn open_material_properties(h: &mut Harness<'static, MaterialWaraqApp>) {
     for label in ["Materials", "Default", "Edit properties"] {
         h.get_by_label(label).click();
         h.run_steps(4);
     }
 }
 
-fn toggle(h: &mut Harness<'static, MaterialCraftApp>) {
+fn toggle(h: &mut Harness<'static, MaterialWaraqApp>) {
     h.get_by_label("Flip normal map Y (DirectX)").click();
     h.run_steps(4);
 }
@@ -61,7 +61,7 @@ fn display_toggle_updates_the_session_and_rerenders_the_normal_map() {
     // Exercise real rendered pixels without a viewport-sized CPU render competing with other UI tests.
     app.run("view.3d", json!({"overrideResolution": true, "viewportResolution": false, "renderResolution": [64, 64]})).unwrap();
     let mut h = Harness::builder().with_size(vec2(1400.0, 860.0)).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     settle(&mut h, 0);
@@ -85,7 +85,7 @@ fn display_toggle_updates_the_session_and_rerenders_the_normal_map() {
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn normal_convention_snapshot() {
     let mut harness = Harness::builder().with_size(vec2(1400.0, 860.0)).wgpu().build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut MaterialWaraqApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },

@@ -65,7 +65,7 @@ pub fn apply(text: &str, mut edits: Vec<XmlEdit>) -> Result<String> {
 
 pub fn relative(owner: &str, target: &str) -> Result<String> {
     for path in [owner, target] {
-        materialcraft_formats::sbs::library::relative_path(&format!("sbs://{path}"))?;
+        materialwaraq_formats::sbs::library::relative_path(&format!("sbs://{path}"))?;
     }
 
     let mut from: Vec<_> = owner.split('/').collect();

@@ -1,4 +1,4 @@
-use materialcraft_nodes::{MAX_IMAGE_INPUTS, image_input_prefix};
+use materialwaraq_nodes::{MAX_IMAGE_INPUTS, image_input_prefix};
 
 pub(super) fn read(definition: &str, identifier: &str) -> Option<String> {
     let prefix = image_input_prefix(definition)?;

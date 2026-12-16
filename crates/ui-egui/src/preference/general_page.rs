@@ -1,8 +1,8 @@
 //! Preferences ▸ General: recent packages, history, language, appearance, views, autosave and previews
 
-use craft_theme::{AppChoice, ModeChoice, ThemePair};
-use craft_ui::contract::Entry;
-use craft_ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
+use waraq_theme::{AppChoice, ModeChoice, ThemePair};
+use waraq_ui::contract::Entry;
+use waraq_ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
 use egui::Ui;
 
 use super::preferences_page::{GENERAL, GENERAL_TITLE};

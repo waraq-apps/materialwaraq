@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use craft_texture::{Image, Kind};
-use materialcraft_core::Value;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::Value;
 
 use super::*;
 
@@ -11,7 +11,7 @@ fn cook(def: &NodeDefinition, inputs: &[Option<Image>], size: u32) -> CookResult
     let vars = BTreeMap::new();
     let ctx = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: size,
         h: size,
         seed: 7,
@@ -27,7 +27,7 @@ fn cook(def: &NodeDefinition, inputs: &[Option<Image>], size: u32) -> CookResult
 
 #[test]
 fn pixel_processor_stores_undefined_channels_at_output_precision() {
-    use materialcraft_core::{FunctionGraph, OutputFormat};
+    use materialwaraq_core::{FunctionGraph, OutputFormat};
 
     let definition = find("pixel_processor").unwrap();
     let mut graph = FunctionGraph::default();
@@ -73,7 +73,7 @@ fn bilinear_transform_selects_and_stores_the_requested_mip_level() {
         let params = resolve_params(definition, &BTreeMap::from([("mip_mode".into(), Value::Enum(mode)), ("mip_level".into(), Value::Int(level))]));
         let context = CookContext {
             input_formats: &[],
-            format: materialcraft_core::OutputFormat::U16,
+            format: materialwaraq_core::OutputFormat::U16,
             w: size,
             h: size,
             seed: 0,
@@ -90,7 +90,7 @@ fn bilinear_transform_selects_and_stores_the_requested_mip_level() {
 
 #[test]
 fn grayscale_bitmap_halving_stores_each_level_before_the_next_filter() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("bitmap").unwrap();
     let params = resolve_params(definition, &BTreeMap::from([("color_mode".into(), Value::Bool(false)), ("resource".into(), Value::Text("field".into()))]));
@@ -119,7 +119,7 @@ fn grayscale_bitmap_halving_stores_each_level_before_the_next_filter() {
 
 #[test]
 fn linear_color_bitmap_filters_each_channel_at_stored_precision() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("bitmap").unwrap();
     let params = resolve_params(definition, &BTreeMap::from([("colour_space".into(), Value::Enum(1)), ("resource".into(), Value::Text("field".into()))]));
@@ -146,7 +146,7 @@ fn linear_color_bitmap_filters_each_channel_at_stored_precision() {
 
 #[test]
 fn bitmap_converts_normalized_rgb_to_gray_on_the_first_filter_pass() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("bitmap").unwrap();
     let params = resolve_params(
@@ -190,7 +190,7 @@ fn nearest_transform_mip_keeps_the_last_column_of_an_odd_width_input() {
     let resource = |_: &str| None;
     let context = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 2,
         h: 2,
         seed: 0,
@@ -273,7 +273,7 @@ fn every_node_survives_hostile_params() {
                 let vars = BTreeMap::new();
                 let ctx = CookContext {
                     input_formats: &[],
-                    format: materialcraft_core::OutputFormat::F32,
+                    format: materialwaraq_core::OutputFormat::F32,
                     w: 16,
                     h: 16,
                     seed: 7,
@@ -311,13 +311,13 @@ fn blend_and_levels_math() {
     let bg = Image::filled(4, 4, Kind::Gray, [0.5; 4]);
     let def = find("blend").unwrap();
     let mut params = resolve_params(def, &BTreeMap::new());
-    params.insert("mode".into(), materialcraft_core::Value::Enum(3));
+    params.insert("mode".into(), materialwaraq_core::Value::Enum(3));
     let no_res = |_: &str| None;
     let vars = BTreeMap::new();
     let inputs = [Some(fg), Some(bg), None];
     let ctx = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 4,
         h: 4,
         seed: 0,
@@ -354,7 +354,7 @@ fn cook_sized(def: &NodeDefinition, inputs: &[Option<Image>], w: u32, h: u32, re
     let vars = BTreeMap::new();
     let ctx = CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w,
         h,
         seed: 7,
@@ -401,7 +401,7 @@ fn nearest_transformation_mips_preserve_finite_hdr_constants() {
         let inputs = [Some(Image::filled(16, 16, kind, [value; 4]))];
         let context = CookContext {
             input_formats: &[],
-            format: materialcraft_core::OutputFormat::F32,
+            format: materialwaraq_core::OutputFormat::F32,
             w: 4,
             h: 4,
             seed: 7,
@@ -447,7 +447,7 @@ fn warp_byte_inputs(source: [u32; 2], map: [u32; 2]) -> [Option<Image>; 2] {
 
 #[test]
 fn directional_warp_samples_stored_texels_along_positive_image_angles() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let inputs = warp_byte_inputs([64; 2], [64; 2]);
     let definition = find("directional_warp").unwrap();
@@ -480,7 +480,7 @@ fn directional_warp_samples_stored_texels_along_positive_image_angles() {
 
 #[test]
 fn horizontal_warp_at_zero_turns_keeps_the_full_displacement() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("directional_warp").unwrap();
     let inputs = [Some(Image::gray(16, 16, |x, _| x as f32)), Some(Image::filled(16, 16, Kind::Gray, [1025.0 / 2048.0; 4]))];
@@ -505,7 +505,7 @@ fn horizontal_warp_at_zero_turns_keeps_the_full_displacement() {
 
 #[test]
 fn directional_warp_filters_unequal_image_and_mask_sizes() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("directional_warp").unwrap();
     let params = resolve_params(definition, &BTreeMap::from([("intensity".into(), Value::Float(17.0)), ("angle".into(), Value::Float(0.125))]));
@@ -540,7 +540,7 @@ fn directional_warp_filters_unequal_image_and_mask_sizes() {
 
 #[test]
 fn directional_warp_preserves_the_wider_format_while_resizing_each_input() {
-    use materialcraft_core::OutputFormat::{F16, F32, U8, U16};
+    use materialwaraq_core::OutputFormat::{F16, F32, U8, U16};
 
     let definition = find("directional_warp").unwrap();
     let params = resolve_params(definition, &BTreeMap::from([("intensity".into(), Value::Float(17.0)), ("angle".into(), Value::Float(0.125))]));
@@ -589,7 +589,7 @@ fn directional_warp_preserves_the_wider_format_while_resizing_each_input() {
 
 #[test]
 fn directional_warp_keeps_large_authored_displacements_and_their_direction() {
-    use materialcraft_core::OutputFormat;
+    use materialwaraq_core::OutputFormat;
 
     let definition = find("directional_warp").unwrap();
     let inputs = [Some(Image::generate(64, 64, Kind::Color, |x, y| [x as f32, y as f32, 0.0, 1.0])), Some(Image::filled(64, 64, Kind::Gray, [1.0; 4]))];
@@ -627,7 +627,7 @@ fn rectangular_directional_warps_scale_both_offsets_by_the_shorter_side() {
             h: height,
             seed: 887,
             tile: true,
-            format: materialcraft_core::OutputFormat::F32,
+            format: materialwaraq_core::OutputFormat::F32,
             input_formats: &[],
             inputs: &inputs,
             params: &params,

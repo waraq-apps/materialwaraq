@@ -1,25 +1,25 @@
 //! The Histogram panel: the plot with its selectable range, and what the image and the selection hold
 
-use craft_behavior::ColumnWidth;
-use craft_imaging::ui::histogram::{ChannelColor, Histogram as Plot, HistogramData, HistogramScale, LevelRange, PlotHeight};
-use craft_ui::buttons::ToggleButton;
-use craft_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _};
-use craft_ui::display::{Shade, Text};
-use craft_ui::layout_components::{Grid, Row, Stack};
-use craft_ui::pickers::Select;
-use craft_ui::sections::{HeaderAction, Panel};
-use craft_ui::style::TypeRole;
+use waraq_behavior::ColumnWidth;
+use waraq_imaging::ui::histogram::{ChannelColor, Histogram as Plot, HistogramData, HistogramScale, LevelRange, PlotHeight};
+use waraq_ui::buttons::ToggleButton;
+use waraq_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _};
+use waraq_ui::display::{Shade, Text};
+use waraq_ui::layout_components::{Grid, Row, Stack};
+use waraq_ui::pickers::Select;
+use waraq_ui::sections::{HeaderAction, Panel};
+use waraq_ui::style::TypeRole;
 use egui::Ui;
-use materialcraft_engine::HistogramChannel;
+use materialwaraq_engine::HistogramChannel;
 use serde_json::{Value, json};
 
 use super::histogram::{BINS, Histogram, column, level};
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::{tr, trf};
 
 /// `weight` is the panel's share of the row it fills; the caller (views-w4) passes it and adds no container.
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, weight: f32) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, shown: &Shown, weight: f32) {
     let channel = if shown.image.is_gray() { HistogramChannel::Luminance } else { app.session.view2d.histogram_channel };
     let histogram = counted(app, shown, channel);
     let bits = if app.session.view2d.histogram_bits == 0 { shown.histogram_bits() } else { app.session.view2d.histogram_bits };
@@ -100,7 +100,7 @@ fn fraction(level: f32) -> f32 {
 }
 
 /// The histogram of the shown image, counted once per image and channel
-fn counted(app: &mut MaterialCraftApp, shown: &Shown, channel: HistogramChannel) -> Histogram {
+fn counted(app: &mut MaterialWaraqApp, shown: &Shown, channel: HistogramChannel) -> Histogram {
     let key = shown.key ^ (channel as u64 + 1).wrapping_mul(0x5851_f42d_4c95_7f2d);
     match &app.view2d.histogram {
         Some((cached, histogram)) if *cached == key => histogram.clone(),

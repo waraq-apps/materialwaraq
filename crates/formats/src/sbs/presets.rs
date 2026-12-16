@@ -2,7 +2,7 @@
 use std::collections::HashMap;
 use std::fmt::Write;
 
-use materialcraft_core::{Graph, Preset};
+use materialwaraq_core::{Graph, Preset};
 use roxmltree::Node;
 
 use super::sbs_value::{constant_xml, exposed_type_code, sbs_constant, to_param_value};

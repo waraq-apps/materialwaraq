@@ -1,11 +1,11 @@
 //! The FX-Map editor's node kind.
 
-use craft_behavior::IconId;
-use craft_ui::graph::{NodeHeader, NodeKind, NodeShape, PortDirection, PortSide};
-use craft_ui::primitives::{Draw, IconSpec, PaintShape};
-use craft_ui::style::{DataColor, StyleCx, rgba_color};
+use waraq_behavior::IconId;
+use waraq_ui::graph::{NodeHeader, NodeKind, NodeShape, PortDirection, PortSide};
+use waraq_ui::primitives::{Draw, IconSpec, PaintShape};
+use waraq_ui::style::{DataColor, StyleCx, rgba_color};
 use egui::{CornerRadius, Pos2, Rect, Vec2, pos2, vec2};
-use materialcraft_engine::core::{PatternNode, PatternNodeKind};
+use materialwaraq_engine::core::{PatternNode, PatternNodeKind};
 
 use crate::graph::node_colors::NodeColors;
 use crate::i18n::tr;
@@ -51,7 +51,7 @@ impl FxMapKind {
 
     /// The `NODE_SIZE` square card or the 20 x 20 Dot at `pos`.
     pub(crate) fn rect(&self, pos: [f32; 2]) -> Rect {
-        let [x, y] = materialcraft_engine::graph_grid::snap_position(pos, None);
+        let [x, y] = materialwaraq_engine::graph_grid::snap_position(pos, None);
         if self.kind == PatternNodeKind::Dot {
             Rect::from_center_size(pos2(x, y), Vec2::splat(DOT_SIZE))
         } else {
@@ -95,7 +95,7 @@ fn symbol(kind: PatternNodeKind) -> Option<IconId> {
     (kind != PatternNodeKind::Dot).then(|| icon(kind))
 }
 
-fn data(color: craft_theme::Rgba) -> DataColor {
+fn data(color: waraq_theme::Rgba) -> DataColor {
     DataColor::new(rgba_color(color))
 }
 

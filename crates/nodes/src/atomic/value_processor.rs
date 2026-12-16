@@ -6,7 +6,7 @@ pub(super) fn definition() -> NodeDefinition {
         .desc("Computes a typed value with a function graph.")
         .atomic()
         .any_in("input0", "Input image 0")
-        .function("function", "Function", materialcraft_core::FunctionGraph::default())
+        .function("function", "Function", materialwaraq_core::FunctionGraph::default())
         .output("output", "Value", crate::PortKind::Value)
         .cook(crate::node_definition_builder::no_cook)
 }

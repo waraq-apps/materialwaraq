@@ -1,5 +1,5 @@
 use super::value_type;
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 pub(super) fn inferred_type(op: &str, value: Option<&Value>, input: impl Fn(usize) -> u32) -> u32 {
     match op {

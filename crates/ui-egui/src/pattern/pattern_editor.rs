@@ -1,12 +1,12 @@
-use craft_behavior::Selection;
-use craft_behavior::canvas::CanvasView;
-use craft_behavior::kurbo::Point;
-use craft_ui::canvas::{ViewCommands, ViewRequest};
+use waraq_behavior::Selection;
+use waraq_behavior::canvas::CanvasView;
+use waraq_behavior::kurbo::Point;
+use waraq_ui::canvas::{ViewCommands, ViewRequest};
 use egui::Pos2;
-use materialcraft_engine::core::{NodeId, PatternGraph, Value};
+use materialwaraq_engine::core::{NodeId, PatternGraph, Value};
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::graph::{WireRef, wire_id};
 
 pub struct PatternEditor {
@@ -71,13 +71,13 @@ impl PatternEditor {
 
     /// The selected wires, as references, in the order they were picked (the refs need the graph, which the editor
     /// does not hold); an id no live wire has drops out.
-    pub(crate) fn selected_wire_refs(&self, app: &MaterialCraftApp) -> Vec<WireRef> {
+    pub(crate) fn selected_wire_refs(&self, app: &MaterialWaraqApp) -> Vec<WireRef> {
         let Some(graph) = self.current(app) else { return Vec::new() };
         let live = wires(graph);
         self.selected_wires.items.iter().filter_map(|id| live.iter().find(|wire| wire_id(&wire.wire) == *id)).map(|wire| wire.wire.clone()).collect()
     }
 
-    pub(crate) fn current<'a>(&self, app: &'a MaterialCraftApp) -> Option<&'a PatternGraph> {
+    pub(crate) fn current<'a>(&self, app: &'a MaterialWaraqApp) -> Option<&'a PatternGraph> {
         if app.session.graph != self.graph {
             return None;
         }
@@ -87,7 +87,7 @@ impl PatternEditor {
             return None;
         }
 
-        let default = materialcraft_engine::nodes::find(&node.def)?.param("pattern");
+        let default = materialwaraq_engine::nodes::find(&node.def)?.param("pattern");
         match node.params.get("pattern").or_else(|| default.map(|parameter| &parameter.default)) {
             Some(Value::PatternGraph(graph)) => Some(graph.as_ref()),
             None => {
@@ -103,7 +103,7 @@ impl PatternEditor {
         json!({"graph": self.graph, "pattern": self.node.0, "ids": selection, "at": [self.menu_at.x, self.menu_at.y]})
     }
 
-    pub(super) fn edit(&mut self, app: &mut MaterialCraftApp, edit: materialcraft_engine::PatternEdit, merge: bool) {
+    pub(super) fn edit(&mut self, app: &mut MaterialWaraqApp, edit: materialwaraq_engine::PatternEdit, merge: bool) {
         if self.current(app).is_none() {
             return;
         }

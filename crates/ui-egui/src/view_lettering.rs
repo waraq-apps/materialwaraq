@@ -1,9 +1,9 @@
 //! Lettering over the 2D and 3D pictures.
 
-use craft_theme::TypeStyle;
-use craft_ui::fonts::FontRef;
-use craft_ui::primitives::{ContentPainterCx, DocRun, DocText};
-use craft_ui::style::DataColor;
+use waraq_theme::TypeStyle;
+use waraq_ui::fonts::FontRef;
+use waraq_ui::primitives::{ContentPainterCx, DocRun, DocText};
+use waraq_ui::style::DataColor;
 use egui::{Align2, Color32, Pos2, Shape, vec2};
 
 use crate::data_colors::{ViewportInk, color32};

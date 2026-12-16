@@ -1,5 +1,5 @@
 use super::*;
-use materialcraft_core::{OutputFormat, Resource, ResourceBytes};
+use materialwaraq_core::{OutputFormat, Resource, ResourceBytes};
 
 fn rectangle_font(height: i16, metrics: [i16; 3]) -> Vec<u8> {
     outline_font(metrics, 640, &[(0, 0, true), (0, height, true), (512, height, true), (512, 0, true)])

@@ -17,26 +17,26 @@ pub use texture_depth::TextureDepth;
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 
-use craft_behavior::{SelectionChange, keyed};
-use craft_ui::buttons::Button;
-use craft_ui::choice::Checkbox;
-use craft_ui::contract::{Bind, CollectionEvent, Entry, Props as _, Show as _, ShowCollection as _, ShowContainer as _, Sizing, clicked};
-use craft_ui::dialog::Dialog;
-use craft_ui::display::{Shade, Text};
-use craft_ui::form::{Field, FieldGroup};
-use craft_ui::layout_components::Row;
+use waraq_behavior::{SelectionChange, keyed};
+use waraq_ui::buttons::Button;
+use waraq_ui::choice::Checkbox;
+use waraq_ui::contract::{Bind, CollectionEvent, Entry, Props as _, Show as _, ShowCollection as _, ShowContainer as _, Sizing, clicked};
+use waraq_ui::dialog::Dialog;
+use waraq_ui::display::{Shade, Text};
+use waraq_ui::form::{Field, FieldGroup};
+use waraq_ui::layout_components::Row;
 #[cfg(not(target_arch = "wasm32"))]
-use craft_ui::patterns::form_dialogs::{BrowseLook, PathRow};
-use craft_ui::pickers::{ComboBox, Select};
-use craft_ui::sections::{DialogRole, FooterButton};
-use craft_ui::style::TypeRole;
-use craft_ui::tabs::{Tab, TabKind, TabStrip};
-use craft_ui::text::link_toggle;
+use waraq_ui::patterns::form_dialogs::{BrowseLook, PathRow};
+use waraq_ui::pickers::{ComboBox, Select};
+use waraq_ui::sections::{DialogRole, FooterButton};
+use waraq_ui::style::TypeRole;
+use waraq_ui::tabs::{Tab, TabKind, TabStrip};
+use waraq_ui::text::link_toggle;
 use egui::Ui;
-use materialcraft_engine::core::Graph;
+use materialwaraq_engine::core::Graph;
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// Output sizes the size lists offer; 0 keeps the graph's size
@@ -50,7 +50,7 @@ const EXPORT_BUTTON: usize = 0;
 const SAVE_BUTTON: usize = 1;
 
 /// Open the Export window on `tab`
-pub(crate) fn open(app: &mut MaterialCraftApp, tab: ExportTab) {
+pub(crate) fn open(app: &mut MaterialWaraqApp, tab: ExportTab) {
     let mut draft = app.ui.export.clone();
     draft.material.root = app.session.graph().ok().filter(|g| g.function.is_none()).map(Graph::sbs_path).unwrap_or_default();
     draft.material.document = app.session.has_package().then_some(app.session.document_id);
@@ -60,7 +60,7 @@ pub(crate) fn open(app: &mut MaterialCraftApp, tab: ExportTab) {
 }
 
 /// Draw the window on a copy of the saved settings: Save settings and Export keep it, Close drops it
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let mut open = true;
     let mut draft = app.ui.export_draft.take().unwrap_or_else(|| app.ui.export.clone());
     let export_label = match app.ui.export_tab {
@@ -111,7 +111,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
             let tab = app.ui.export_tab;
             match tab {
                 ExportTab::FromGraph | ExportTab::Batch => {
-                    crate::native_dialogs::ask(app, craft_host::PickRequest::folder("export"), crate::native_dialogs::Then::ExportDestination(tab));
+                    crate::native_dialogs::ask(app, waraq_host::PickRequest::folder("export"), crate::native_dialogs::Then::ExportDestination(tab));
                 }
                 ExportTab::MaterialX | ExportTab::Mcmat => material_tab::ask_destination(app, tab, &root),
             }
@@ -139,7 +139,7 @@ fn tabs(ui: &mut Ui, current: &mut ExportTab) {
 }
 
 /// The open graph's outputs; true when Browse was pressed on the destination
-fn from_graph(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings) -> bool {
+fn from_graph(app: &mut MaterialWaraqApp, ui: &mut Ui, settings: &mut ExportSettings) -> bool {
     let browse = image_options(app, ui, settings);
     let graph = app.session.graph().ok().filter(|graph| graph.function.is_none());
     outputs_section(ui, settings, &mut app.ui.export_closed, graph.as_slice());
@@ -154,7 +154,7 @@ fn from_graph(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSett
 }
 
 /// Every Material graph's outputs at one size; true when Browse was pressed on the destination
-fn batch(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings) -> bool {
+fn batch(app: &mut MaterialWaraqApp, ui: &mut Ui, settings: &mut ExportSettings) -> bool {
     let browse = image_options(app, ui, settings);
     let graphs: Vec<_> = app.session.pkg.graphs.iter().filter(|graph| graph.function.is_none()).collect();
     outputs_section(ui, settings, &mut app.ui.export_closed, &graphs);
@@ -199,7 +199,7 @@ fn size_entries() -> Vec<Entry<u32>> {
 }
 
 /// Destination, format, bit depth, file name pattern and its preview; true when Browse was pressed on the destination
-fn image_options(app: &MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings) -> bool {
+fn image_options(app: &MaterialWaraqApp, ui: &mut Ui, settings: &mut ExportSettings) -> bool {
     let preview_graph = if app.ui.export_tab == ExportTab::Batch {
         app.session.pkg.graphs.iter().find(|graph| graph.function.is_none())
     } else {
@@ -246,12 +246,12 @@ fn image_options(app: &MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSetti
 fn preview_file(settings: &ExportSettings, graph: &Graph) -> Option<String> {
     let graph_path = graph.sbs_path();
     let output = outputs::listed(graph).find(|output| settings.includes(&graph_path, &output.identifier))?;
-    let name = materialcraft_engine::formats::output_name(&settings.pattern, &graph.name, &output.identifier, output.usage);
+    let name = materialwaraq_engine::formats::output_name(&settings.pattern, &graph.name, &output.identifier, output.usage);
     Some(format!("{name}.{}", settings.format))
 }
 
 /// Export what the current tab describes; true when the window can close
-fn export(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
+fn export(app: &mut MaterialWaraqApp, settings: &ExportSettings) -> bool {
     // The window's destination may be anywhere: an agent exports with outputs_export or material_export into its folders
     if app.agent_driven() {
         app.toast(tr("An AI agent can't export from this window: it writes outside the agent folders"), true);
@@ -273,7 +273,7 @@ fn export(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
 }
 
 /// Run `file.export` for each of `graphs` with a checked output; true when every export succeeded
-fn export_images(app: &mut MaterialCraftApp, settings: &ExportSettings, graphs: &[usize], size: Value) -> bool {
+fn export_images(app: &mut MaterialWaraqApp, settings: &ExportSettings, graphs: &[usize], size: Value) -> bool {
     let format = ExportFormat::find(&settings.format);
     if let Some(format) = format.filter(|format| !format.available) {
         app.toast(crate::i18n::trf("{format} export isn't available yet", &[("format", &format.title())]), true);
@@ -317,7 +317,7 @@ fn export_images(app: &mut MaterialCraftApp, settings: &ExportSettings, graphs: 
     }
 }
 
-fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
+fn publish(app: &mut MaterialWaraqApp, settings: &ExportSettings) -> bool {
     let material = &settings.material;
 
     // Keep the draft tied to its package because graph paths can repeat across documents
@@ -371,15 +371,15 @@ fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        let name = materialcraft_engine::formats::safe_file_name(&graph.name);
+        let name = materialwaraq_engine::formats::safe_file_name(&graph.name);
         // The download is handed to the file service, whose answer toasts the outcome
         let result = if command == "file.exportMaterial" {
-            materialcraft_engine::material_cmds::material_bytes(&app.session, index).map_err(|e| e.to_string()).map(|bytes| {
+            materialwaraq_engine::material_cmds::material_bytes(&app.session, index).map_err(|e| e.to_string()).map(|bytes| {
                 crate::web_files::download(app, &format!("{name}.mcmat"), bytes);
                 Value::Null
             })
         } else {
-            materialcraft_engine::material_bake::export(&app.session, &params, materialcraft_engine::material_bake::read_input)
+            materialwaraq_engine::material_bake::export(&app.session, &params, materialwaraq_engine::material_bake::read_input)
                 .map_err(|e| e.to_string())
                 .and_then(|(files, report)| {
                     let files = files.into_iter().map(|f| (f.file, f.bytes)).collect::<Vec<_>>();
@@ -406,7 +406,7 @@ fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
 
 /// Toast each material export that finished since the last pass
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn poll(app: &mut MaterialCraftApp) {
+pub(crate) fn poll(app: &mut MaterialWaraqApp) {
     // A refused worker spawn leaves the export queued with no lane; without this `busy()` refuses every later export
     app.material_export.queue.resume();
     while let Some(done) = app.material_export.queue.try_recv() {
@@ -417,19 +417,19 @@ pub(crate) fn poll(app: &mut MaterialCraftApp) {
     }
 }
 
-/// The material export jobs: each runs `materialcraft_engine::execute` on a fresh `Session` through a host
+/// The material export jobs: each runs `materialwaraq_engine::execute` on a fresh `Session` through a host
 /// `JobQueue`, and `poll` drains the results into toasts.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) struct PublishJobs {
-    queue: craft_host::queue::JobQueue<(), Result<Value, String>>,
+    queue: waraq_host::queue::JobQueue<(), Result<Value, String>>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 impl PublishJobs {
     /// A queue that runs its jobs on `jobs` and wakes the UI through `wake` when one finishes.
-    pub(crate) fn new(jobs: std::sync::Arc<dyn craft_host::Jobs>, wake: craft_host::Wake) -> Self {
-        let options = craft_host::queue::QueueOptions { lanes: 1, name: "materialcraft-publish", ..craft_host::queue::QueueOptions::default() };
-        Self { queue: craft_host::queue::JobQueue::new(jobs, wake, options) }
+    pub(crate) fn new(jobs: std::sync::Arc<dyn waraq_host::Jobs>, wake: waraq_host::Wake) -> Self {
+        let options = waraq_host::queue::QueueOptions { lanes: 1, name: "materialwaraq-publish", ..waraq_host::queue::QueueOptions::default() };
+        Self { queue: waraq_host::queue::JobQueue::new(jobs, wake, options) }
     }
 
     /// True while a job is queued, running or finished and not yet drained, so a second export is refused.
@@ -443,14 +443,14 @@ impl PublishJobs {
         &self,
         command: &'static str,
         params: Value,
-        package: materialcraft_engine::core::Package,
-        env: materialcraft_engine::core::EvaluationEnvironment,
+        package: materialwaraq_engine::core::Package,
+        env: materialwaraq_engine::core::EvaluationEnvironment,
     ) {
-        self.queue.submit((), craft_host::queue::Priority::VISIBLE, move |_| {
+        self.queue.submit((), waraq_host::queue::Priority::VISIBLE, move |_| {
             reported(|| {
-                let mut session = materialcraft_engine::Session::new(package);
+                let mut session = materialwaraq_engine::Session::new(package);
                 session.environment = env;
-                materialcraft_engine::execute(&mut session, command, &params).map_err(|e| e.to_string())
+                materialwaraq_engine::execute(&mut session, command, &params).map_err(|e| e.to_string())
             })
         });
     }

@@ -1,4 +1,4 @@
-use materialcraft_core::{NodeId, PatternGraph, Value};
+use materialwaraq_core::{NodeId, PatternGraph, Value};
 use serde_json::{Value as Json, json};
 
 use crate::commands::{CommandSpec, bad, has_graph};

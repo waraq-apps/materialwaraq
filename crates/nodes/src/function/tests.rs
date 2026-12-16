@@ -1,5 +1,5 @@
-use craft_texture::{Image, Kind};
-use materialcraft_core::{FunctionGraph, Value};
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::{FunctionGraph, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{EvaluationContext, EvaluationState, FUNCTIONS, compile, default_value};
@@ -29,7 +29,7 @@ fn operation(name: &str, arguments: &[Value], setting: Option<Value>) -> Result<
 fn bound_pattern_arithmetic_preserves_nested_arguments_and_shared_random_draws() {
     use super::{FunctionScope, PatternExpression};
     use crate::random::FunctionRandom;
-    use materialcraft_core::{GraphInstance, GraphPort, ValueType};
+    use materialwaraq_core::{GraphInstance, GraphPort, ValueType};
 
     fn call(graph: &mut FunctionGraph, body: FunctionGraph, wires: &[(&str, u32)]) -> u32 {
         let inputs: Vec<_> = wires.iter().map(|&(_, id)| id).collect();
@@ -514,7 +514,7 @@ fn fixed_pixel_clipping_preserves_the_live_quotient_precision() {
             h: 1,
             seed: 0,
             tile: true,
-            format: materialcraft_core::OutputFormat::F32,
+            format: materialwaraq_core::OutputFormat::F32,
             inputs: &[],
             input_formats: &[],
             resource: &|_| None,
@@ -740,12 +740,12 @@ fn called_pixel_step(sample: [f32; 4], wired: bool, guard: Option<bool>, read: S
     });
     let call = graph.add("instance", &[], None);
     let node = graph.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "advance".into(),
-        inputs: args.iter().map(|(name, _)| materialcraft_core::GraphPort { identifier: (*name).into(), type_code: 2048 }).collect(),
-        outputs: vec![materialcraft_core::GraphPort { identifier: "output".into(), type_code: 2048 }],
+        inputs: args.iter().map(|(name, _)| materialwaraq_core::GraphPort { identifier: (*name).into(), type_code: 2048 }).collect(),
+        outputs: vec![materialwaraq_core::GraphPort { identifier: "output".into(), type_code: 2048 }],
         defaults: args.iter().map(|(name, _)| ((*name).into(), Value::Float4([0.0; 4]))).collect(),
     });
     node.inputs = args.iter().map(|(_, id)| Some(*id)).collect();
@@ -933,7 +933,7 @@ fn pixel_product_sum_through_packed_lanes_and_calls_keeps_other_reads() {
             let body = std::mem::take(&mut graph);
             pair = graph.add("instance", &[], None);
             let node = graph.nodes.last_mut().unwrap();
-            node.instance = Some(materialcraft_core::GraphInstance {
+            node.instance = Some(materialwaraq_core::GraphInstance {
                 label: String::new(),
                 package: String::new(),
                 graph: "pair".into(),
@@ -985,11 +985,11 @@ fn a_quotient_can_round_with_an_intermediate_sum_in_a_called_function() {
     let quotient = graph.add("div", &[dot, width], None);
     let result = graph.add("instance", &[quotient], None);
     let call = graph.nodes.last_mut().unwrap();
-    call.instance = Some(materialcraft_core::GraphInstance {
+    call.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "half_range".into(),
-        inputs: vec![materialcraft_core::GraphPort { identifier: "q".into(), type_code: 256 }],
+        inputs: vec![materialwaraq_core::GraphPort { identifier: "q".into(), type_code: 256 }],
         outputs: Vec::new(),
         defaults: BTreeMap::from([("q".into(), Value::Float(0.0))]),
     });
@@ -1013,11 +1013,11 @@ fn a_pixel_quotient_rounds_with_the_subtraction_in_a_called_function() {
     let quotient = graph.add("div", &[x, y], None);
     let result = graph.add("instance", &[z, quotient], None);
     let call = graph.nodes.last_mut().unwrap();
-    call.instance = Some(materialcraft_core::GraphInstance {
+    call.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "difference".into(),
-        inputs: names.map(|name| materialcraft_core::GraphPort { identifier: name.into(), type_code: 256 }).into(),
+        inputs: names.map(|name| materialwaraq_core::GraphPort { identifier: name.into(), type_code: 256 }).into(),
         outputs: Vec::new(),
         defaults: names.into_iter().map(|name| (name.into(), Value::Float(0.0))).collect(),
     });
@@ -1041,7 +1041,7 @@ fn a_pixel_quotient_rounds_with_the_subtraction_in_a_called_function() {
 
 #[test]
 fn vector_sums_use_the_unrounded_product_of_each_independently_returned_lane() {
-    use materialcraft_core::{GraphInstance, GraphPort};
+    use materialwaraq_core::{GraphInstance, GraphPort};
     let mut body = FunctionGraph::default();
     let [left, right] = ["left", "right"].map(|name| body.add("get_float2", &[], Some(Value::Text(name.into()))));
     let product = body.add("mul", &[left, right], None);
@@ -1169,7 +1169,7 @@ fn clamped_and_repeating_uniform_texture_reads_keep_fractional_weights() {
         position: [0.5; 2],
         size: [32.0; 2],
         images: &[Some(image)],
-        image_formats: &[materialcraft_core::OutputFormat::U8],
+        image_formats: &[materialwaraq_core::OutputFormat::U8],
         tile: false,
         variables: &BTreeMap::new(),
     };
@@ -1209,7 +1209,7 @@ fn clamped_uniform_filter_keeps_its_fractions_when_all_four_taps_reach_one_corne
             position: [0.5; 2],
             size: [32.0; 2],
             images: &images,
-            image_formats: &[materialcraft_core::OutputFormat::F32],
+            image_formats: &[materialwaraq_core::OutputFormat::F32],
             tile: true,
             variables: &BTreeMap::new(),
         };
@@ -1253,7 +1253,7 @@ fn clamped_pixel_samplers_select_the_edge_texel_and_filter_along_it() {
         position: [0.5; 2],
         size: [16.0, 32.0],
         images: &[Some(image)],
-        image_formats: &[materialcraft_core::OutputFormat::F32],
+        image_formats: &[materialwaraq_core::OutputFormat::F32],
         tile: true,
         variables: &BTreeMap::new(),
     };
@@ -1285,7 +1285,7 @@ fn filtered_pixel_reads_flush_single_precision_subnormals_before_and_after_filte
         position: [0.0; 2],
         size: [2.0, 1.0],
         images: &[Some(image)],
-        image_formats: &[materialcraft_core::OutputFormat::F32],
+        image_formats: &[materialwaraq_core::OutputFormat::F32],
         tile: true,
         variables: &BTreeMap::new(),
     };
@@ -1567,11 +1567,11 @@ fn pattern_call_reads_the_selected_components_of_a_packed_argument() {
     let result = graph.add("instance", &[rgba], None);
     let call = graph.nodes.last_mut().unwrap();
     call.type_code = 1024;
-    call.instance = Some(materialcraft_core::GraphInstance {
+    call.instance = Some(materialwaraq_core::GraphInstance {
         package: String::new(),
         graph: "pick_channels".into(),
         label: String::new(),
-        inputs: vec![materialcraft_core::GraphPort { identifier: "channels".into(), type_code: 2048 }],
+        inputs: vec![materialwaraq_core::GraphPort { identifier: "channels".into(), type_code: 2048 }],
         outputs: Vec::new(),
         defaults: BTreeMap::from([("channels".into(), Value::Color([0.0, 0.0, 0.0, 1.0]))]),
     });
@@ -1612,11 +1612,11 @@ fn pattern_call_arguments_follow_the_returned_channels() {
     let result = graph.add("instance", &args, None);
     let call = graph.nodes.last_mut().unwrap();
     call.type_code = 1024;
-    call.instance = Some(materialcraft_core::GraphInstance {
+    call.instance = Some(materialwaraq_core::GraphInstance {
         package: String::new(),
         graph: "reverse_channels".into(),
         label: String::new(),
-        inputs: names.map(|n| materialcraft_core::GraphPort { identifier: n.into(), type_code: 256 }).into(),
+        inputs: names.map(|n| materialwaraq_core::GraphPort { identifier: n.into(), type_code: 256 }).into(),
         outputs: Vec::new(),
         defaults: names.map(|n| (n.into(), Value::Float(0.0))).into(),
     });
@@ -2164,7 +2164,7 @@ fn pattern_expressions_read_inherited_values_and_keep_only_local_writes() {
     let next = expression.add("add", &[counter, one], None);
     expression.output = Some(expression.add("set", &[next], Some(Value::Text("counter".into()))));
     let increment = compile(&expression, 17).unwrap();
-    let inherited = compile(&FunctionGraph::input("counter", materialcraft_core::ValueType::Float), 17).unwrap();
+    let inherited = compile(&FunctionGraph::input("counter", materialwaraq_core::ValueType::Float), 17).unwrap();
     let mut state = EvaluationState::default();
     let mut random = crate::random::FunctionRandom::image(17);
     for initial in [0.5, -3.0] {
@@ -2277,7 +2277,7 @@ fn function_calls_consume_the_callers_random_stream() {
     for _ in 0..2 {
         calls.push(caller.add("instance", &[], None));
         let node = caller.nodes.last_mut().unwrap();
-        node.instance = Some(materialcraft_core::GraphInstance {
+        node.instance = Some(materialwaraq_core::GraphInstance {
             label: String::new(),
             package: String::new(),
             graph: "random".into(),
@@ -2393,7 +2393,7 @@ fn a_constant_return_keeps_literal_precision_in_the_caller() {
         let mut graph = FunctionGraph::default();
         let result = graph.add("instance", &[], None);
         let call = graph.nodes.last_mut().unwrap();
-        call.instance = Some(materialcraft_core::GraphInstance {
+        call.instance = Some(materialwaraq_core::GraphInstance {
             label: String::new(),
             package: String::new(),
             graph: "angle_value".into(),
@@ -2424,11 +2424,11 @@ fn nested_pixel_products_keep_the_callers_literal_arguments() {
     let [c, d] = ["x", "y"].map(|name| graph.add("get_float1", &[], Some(Value::Text(name.into()))));
     graph.output = Some(graph.add("instance", &[a, b, c, d], None));
     let call = graph.nodes.last_mut().unwrap();
-    call.instance = Some(materialcraft_core::GraphInstance {
+    call.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "sum_products".into(),
-        inputs: names.map(|name| materialcraft_core::GraphPort { identifier: name.into(), type_code: 256 }).into(),
+        inputs: names.map(|name| materialwaraq_core::GraphPort { identifier: name.into(), type_code: 256 }).into(),
         outputs: Vec::new(),
         defaults: names.into_iter().map(|name| (name.into(), Value::Float(0.0))).collect(),
     });
@@ -2457,7 +2457,7 @@ fn nested_function_assignments_escape_but_arguments_stay_local() {
     let mut caller = FunctionGraph::default();
     let call = caller.add("instance", &[], None);
     let node = caller.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "assign".into(),
@@ -2564,12 +2564,12 @@ fn writing_a_function_argument_keeps_its_wire_and_a_nested_free_assignment() {
         let input = wire.map(|value| graph.add_constant(Value::Float(value)));
         let result = graph.add("instance", &[], None);
         let node = graph.nodes.last_mut().unwrap();
-        node.instance = Some(materialcraft_core::GraphInstance {
+        node.instance = Some(materialwaraq_core::GraphInstance {
             label: String::new(),
             package: String::new(),
             graph: "assign_scalar".into(),
-            inputs: vec![materialcraft_core::GraphPort { identifier: argument.into(), type_code: 256 }],
-            outputs: vec![materialcraft_core::GraphPort { identifier: "output".into(), type_code: 256 }],
+            inputs: vec![materialwaraq_core::GraphPort { identifier: argument.into(), type_code: 256 }],
+            outputs: vec![materialwaraq_core::GraphPort { identifier: "output".into(), type_code: 256 }],
             defaults: BTreeMap::from([(argument.into(), Value::Float(0.0))]),
         });
         node.inputs = vec![input];
@@ -2615,15 +2615,15 @@ fn a_partially_wired_call_reads_typed_zero_from_its_other_numeric_argument() {
     let call = graph.add("instance", &[], None);
     graph.output = Some(call);
     let node = graph.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "read_position".into(),
         inputs: vec![
-            materialcraft_core::GraphPort { identifier: "size".into(), type_code: 256 },
-            materialcraft_core::GraphPort { identifier: "position".into(), type_code: 1024 },
+            materialwaraq_core::GraphPort { identifier: "size".into(), type_code: 256 },
+            materialwaraq_core::GraphPort { identifier: "position".into(), type_code: 1024 },
         ],
-        outputs: vec![materialcraft_core::GraphPort { identifier: "output".into(), type_code: 1024 }],
+        outputs: vec![materialwaraq_core::GraphPort { identifier: "output".into(), type_code: 1024 }],
         defaults: BTreeMap::from([("size".into(), Value::Float(0.5)), ("position".into(), Value::Float3([1.0; 3]))]),
     });
     node.source = Some(Ok(std::sync::Arc::new(body)));
@@ -2643,12 +2643,12 @@ fn defined_arguments_follow_wires_through_nested_calls() {
         let zero = graph.add_constant(Value::Float(0.0));
         let result = graph.add("instance", &[], None);
         let call = graph.nodes.last_mut().unwrap();
-        call.instance = Some(materialcraft_core::GraphInstance {
+        call.instance = Some(materialwaraq_core::GraphInstance {
             label: String::new(),
             package: String::new(),
             graph: "probe".into(),
-            inputs: vec![materialcraft_core::GraphPort { identifier: "amount".into(), type_code: 256 }],
-            outputs: vec![materialcraft_core::GraphPort { identifier: "output".into(), type_code: 4 }],
+            inputs: vec![materialwaraq_core::GraphPort { identifier: "amount".into(), type_code: 256 }],
+            outputs: vec![materialwaraq_core::GraphPort { identifier: "output".into(), type_code: 4 }],
             defaults: BTreeMap::from([("amount".into(), Value::Float(0.1875))]),
         });
         call.inputs = vec![wired.then_some(zero)];
@@ -2695,12 +2695,12 @@ fn variables_a_called_graph_sets_reach_its_caller_but_its_inputs_do_not() {
     let mut caller = FunctionGraph::default();
     let call = caller.add("instance", &[], None);
     let node = caller.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "called".into(),
-        inputs: vec![materialcraft_core::GraphPort { identifier: "amount".into(), type_code: 16 }],
-        outputs: vec![materialcraft_core::GraphPort { identifier: "output".into(), type_code: 16 }],
+        inputs: vec![materialwaraq_core::GraphPort { identifier: "amount".into(), type_code: 16 }],
+        outputs: vec![materialwaraq_core::GraphPort { identifier: "output".into(), type_code: 16 }],
         defaults: BTreeMap::from([("amount".to_string(), Value::Int(9))]),
     });
     node.inputs = vec![None];
@@ -2765,7 +2765,7 @@ fn every_pixel_of_a_processor_draws_its_own_random_numbers() {
     let variables = BTreeMap::new();
     let context = crate::CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 8,
         h: 8,
         seed: 3,
@@ -2912,11 +2912,11 @@ fn pixel_division_keeps_the_original_length_across_vector_and_scalar_calls() {
     fn call(graph: &mut FunctionGraph, body: FunctionGraph, input: u32, kind: u32, default: Value) -> u32 {
         let id = graph.add("instance", &[input], None);
         let node = graph.nodes.last_mut().unwrap();
-        node.instance = Some(materialcraft_core::GraphInstance {
+        node.instance = Some(materialwaraq_core::GraphInstance {
             graph: "operation".into(),
             label: String::new(),
             package: String::new(),
-            inputs: vec![materialcraft_core::GraphPort { identifier: "v".into(), type_code: kind }],
+            inputs: vec![materialwaraq_core::GraphPort { identifier: "v".into(), type_code: kind }],
             outputs: Vec::new(),
             defaults: BTreeMap::from([("v".into(), default)]),
         });

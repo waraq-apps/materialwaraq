@@ -1,4 +1,4 @@
-use materialcraft_engine::{core::NodeId, execute, new_session};
+use materialwaraq_engine::{core::NodeId, execute, new_session};
 use serde_json::json;
 
 #[test]
@@ -60,8 +60,8 @@ fn exposed_input_settings_survive_sbs_and_undo() {
     assert_eq!(input["editor"], "input");
     assert_eq!(input["clamp"], true);
     assert_eq!(input["step"], 0.25);
-    let bytes = materialcraft_engine::formats::sbs::write_sbs(&session.pkg).unwrap();
-    let reopened = materialcraft_engine::formats::sbs::read_sbs(&bytes, "exposed.sbs", &|_| None).unwrap();
+    let bytes = materialwaraq_engine::formats::sbs::write_sbs(&session.pkg).unwrap();
+    let reopened = materialwaraq_engine::formats::sbs::read_sbs(&bytes, "exposed.sbs", &|_| None).unwrap();
     assert_eq!(reopened.pkg.graphs[0].exposed, session.graph().unwrap().exposed);
 
     execute(&mut session, "edit.undo", &json!({})).unwrap();
@@ -105,8 +105,8 @@ fn color_and_enum_exposure_preserve_their_editors_and_defaults() {
     execute(&mut session, "graph.exposed.add", &json!({"editor": "input", "bind": {"node": uniform, "param": "color"}})).unwrap();
     execute(&mut session, "graph.exposed.add", &json!({"bind": {"node": blend, "param": "mode"}})).unwrap();
 
-    let bytes = materialcraft_engine::formats::sbs::write_sbs(&session.pkg).unwrap();
-    let reopened = materialcraft_engine::formats::sbs::read_sbs(&bytes, "editors.sbs", &|_| None).unwrap();
+    let bytes = materialwaraq_engine::formats::sbs::write_sbs(&session.pkg).unwrap();
+    let reopened = materialwaraq_engine::formats::sbs::read_sbs(&bytes, "editors.sbs", &|_| None).unwrap();
 
     let mut inputs = reopened.pkg.graphs[0].exposed.clone();
     let expected = &session.graph().unwrap().exposed;
@@ -115,8 +115,8 @@ fn color_and_enum_exposure_preserve_their_editors_and_defaults() {
     assert!(color.iter().zip(original).all(|(left, right)| (left - right).abs() < 1e-6));
     inputs[0].default = expected[0].default.clone();
     assert_eq!(&inputs, expected);
-    assert_eq!(reopened.pkg.graphs[0].exposed[0].editor(), materialcraft_engine::core::ParameterEditor::Input);
-    assert_eq!(reopened.pkg.graphs[0].exposed[1].editor(), materialcraft_engine::core::ParameterEditor::Dropdown);
+    assert_eq!(reopened.pkg.graphs[0].exposed[0].editor(), materialwaraq_engine::core::ParameterEditor::Input);
+    assert_eq!(reopened.pkg.graphs[0].exposed[1].editor(), materialwaraq_engine::core::ParameterEditor::Dropdown);
 }
 
 #[test]
@@ -132,7 +132,7 @@ fn deleting_an_exposed_input_detaches_its_parameter_functions_and_undo_restores_
 
     assert_eq!(session.cooked.nodes[&owner].error, None);
     assert!(session.graph().unwrap().node(owner).unwrap().functions.is_empty());
-    assert_eq!(session.cooked.nodes[&owner].parameters.get("intensity"), Some(&materialcraft_engine::core::Value::Float(2.0)));
+    assert_eq!(session.cooked.nodes[&owner].parameters.get("intensity"), Some(&materialwaraq_engine::core::Value::Float(2.0)));
     execute(&mut session, "edit.undo", &json!({})).unwrap();
     assert_eq!(*session.graph().unwrap(), original);
 }

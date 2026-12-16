@@ -1,5 +1,5 @@
-use crate::{MaterialCraftApp, graph::editor_target::EditorTarget, i18n::tr};
-use materialcraft_engine::{LibraryCanvas, LibraryEntry, LibraryItem};
+use crate::{MaterialWaraqApp, graph::editor_target::EditorTarget, i18n::tr};
+use materialwaraq_engine::{LibraryCanvas, LibraryEntry, LibraryItem};
 
 /// The graph the library adds to, and which native function operations it can take
 pub(crate) struct LibraryTarget {
@@ -9,7 +9,7 @@ pub(crate) struct LibraryTarget {
 
 impl LibraryTarget {
     /// Resolve the active editor and its permitted operations.
-    pub(crate) fn of(app: &MaterialCraftApp) -> LibraryTarget {
+    pub(crate) fn of(app: &MaterialWaraqApp) -> LibraryTarget {
         match EditorTarget::resolve(app) {
             EditorTarget::Material => LibraryTarget { canvas: LibraryCanvas::Material, operations: Vec::new() },
             EditorTarget::Pattern => LibraryTarget { canvas: LibraryCanvas::Pattern, operations: Vec::new() },

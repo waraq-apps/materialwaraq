@@ -1,7 +1,7 @@
 //! Every setting of the 3D view changes the rendered picture the way its name says.
-use craft_texture::{Image, Kind, linear_to_srgb};
-use materialcraft_geom::view::{Background, ColorSpace, HeightTechnique, MaterialValue, MeshInfo, Projection, Shader, View3d, ViewChannels};
-use materialcraft_render::{Lighting, Maps, Scene, Settings, render};
+use waraq_texture::{Image, Kind, linear_to_srgb};
+use materialwaraq_geom::view::{Background, ColorSpace, HeightTechnique, MaterialValue, MeshInfo, Projection, Shader, View3d, ViewChannels};
+use materialwaraq_render::{Lighting, Maps, Scene, Settings, render};
 
 const WIDTH: u32 = 64;
 const HEIGHT: u32 = 48;
@@ -129,7 +129,7 @@ fn the_lights_add_their_light() {
 
     // A point light where the camera is lights the middle of the sphere; brighter with more intensity
     let mut point = dark.clone();
-    point.lights[0] = materialcraft_geom::view::PointLight { enabled: true, yaw: point.yaw, pitch: point.pitch, ..point.lights[0] };
+    point.lights[0] = materialwaraq_geom::view::PointLight { enabled: true, yaw: point.yaw, pitch: point.pitch, ..point.lights[0] };
     let one = brightness(center(&frame("sphere", &Maps::default(), &point)));
     point.lights[0].intensity = 3.0;
     let three = brightness(center(&frame("sphere", &Maps::default(), &point)));
@@ -145,7 +145,7 @@ fn the_lights_add_their_light() {
 fn a_shadow_falls_where_the_mesh_blocks_a_point_light() {
     // The inner cube stands on the floor of the box; a light above the far corner casts its shadow on the floor
     let mut view = View3d { env_enabled: false, pitch: 50.0, ..plain() };
-    view.lights[0] = materialcraft_geom::view::PointLight { enabled: true, yaw: 215.0, pitch: 35.0, distance: 1.1, ..view.lights[0] };
+    view.lights[0] = materialwaraq_geom::view::PointLight { enabled: true, yaw: 215.0, pitch: 35.0, distance: 1.1, ..view.lights[0] };
     let open = frame("inner_box", &Maps::default(), &view);
     let shadowed = frame("inner_box", &Maps::default(), &View3d { shadows: true, ..view });
 
@@ -172,7 +172,7 @@ fn backface_culling_hides_faces_that_point_away() {
 #[test]
 fn wireframe_draws_the_edges_and_leaves_the_faces_open() {
     // Two triangles seen from above: their outline and the diagonal between them
-    let quad = Scene::new(materialcraft_geom::primitives::plane(2.0, 1));
+    let quad = Scene::new(materialwaraq_geom::primitives::plane(2.0, 1));
     let shown = |view: &View3d| covered(&render(&quad, &Maps::default(), &Lighting::new("studio"), &Settings::for_view(view), WIDTH, HEIGHT));
     let above = View3d { pitch: 89.0, yaw: 0.0, ..plain() };
 
@@ -185,7 +185,7 @@ fn wireframe_draws_the_edges_and_leaves_the_faces_open() {
 fn wireframe_width_does_not_change_when_the_near_plane_moves_before_the_mesh() {
     let view = View3d { pitch: 89.0, yaw: 0.0, wireframe: true, ..plain() };
     let clipped = View3d { auto_clip: false, near_clip: 100.0, far_clip: 500.0, ..view.clone() };
-    let plane = Scene::new(materialcraft_geom::primitives::plane(2.0, 1));
+    let plane = Scene::new(materialwaraq_geom::primitives::plane(2.0, 1));
 
     let whole = render(&plane, &Maps::default(), &Lighting::new("studio"), &Settings::for_view(&view), 256, 256);
     let near_clipped = render(&plane, &Maps::default(), &Lighting::new("studio"), &Settings::for_view(&clipped), 256, 256);
@@ -226,7 +226,7 @@ fn the_simple_shaders_show_what_they_are_named_for() {
 
     // A highlight needs a model that has one
     let mut lit = View3d { env_enabled: false, shader: Shader::Blinn, ..plain() };
-    lit.lights[0] = materialcraft_geom::view::PointLight { enabled: true, yaw: lit.yaw, pitch: lit.pitch, ..lit.lights[0] };
+    lit.lights[0] = materialwaraq_geom::view::PointLight { enabled: true, yaw: lit.yaw, pitch: lit.pitch, ..lit.lights[0] };
     lit.material.insert("specular".into(), MaterialValue::Color([1.0; 3]));
     let blinn = brightness(center(&frame("sphere", &teal, &lit)));
     let lambert = brightness(center(&frame("sphere", &teal, &View3d { shader: Shader::Lambert, ..lit })));

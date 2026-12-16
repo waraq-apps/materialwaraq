@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-automation"
-description = "MaterialCraft automation: MCP server (rmcp), headless JSON-lines RPC and a bridge to the running app"
+name = "materialwaraq-automation"
+description = "MaterialWaraq automation: MCP server (rmcp), headless JSON-lines RPC and a bridge to the running app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-materialcraft-engine = { workspace = true }
-materialcraft-render = { workspace = true }
+materialwaraq-engine = { workspace = true }
+materialwaraq-render = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -21,11 +21,11 @@ schemars = { workspace = true }
 base64 = { workspace = true }
 cap-std = { workspace = true }
 getrandom = { workspace = true }
-# Agents in the open window: the ArtCraft Launcher's switch, the connection file, the agent
+# Agents in the open window: the Waraq Hub's switch, the connection file, the agent
 # settings and folders, and the CLI's live client (`agents`).
-craft-control = { workspace = true, features = ["agents"] }
+waraq-control = { workspace = true, features = ["agents"] }
 # The challenge handshake the window's agent server speaks (no UI parts).
-craft-automation = { workspace = true }
+waraq-automation = { workspace = true }
 # The desktop app's settings folder, as eframe finds it (MIT OR Apache-2.0, already in the tree).
 dirs = "7"
 

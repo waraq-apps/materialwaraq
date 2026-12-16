@@ -1,4 +1,4 @@
-//! Design tokens and egui styling: the Craft look shared with the sibling apps (cool slate greys in
+//! Design tokens and egui styling: the Waraq look shared with the sibling apps (cool slate greys in
 //! four brightness levels, flat faces with soft corners, panels as rounded cards and one accent
 //! colour). Our own palette and widgets; no third-party assets.
 
@@ -54,16 +54,16 @@ impl Accent {
 
     /// The seeds this accent lays over the theme, its light-panel shade and its dark-panel one. Cyan, the app's own
     /// teal, is laid over the suite theme as the others are.
-    pub(crate) fn seeds(self) -> Option<craft_theme::AccentSeeds> {
-        let rgba = |c: Color32| craft_theme::Rgba::rgb(c.r(), c.g(), c.b());
-        Some(craft_theme::AccentSeeds { light: rgba(self.colors(false).0), dark: rgba(self.colors(true).0) })
+    pub(crate) fn seeds(self) -> Option<waraq_theme::AccentSeeds> {
+        let rgba = |c: Color32| waraq_theme::Rgba::rgb(c.r(), c.g(), c.b());
+        Some(waraq_theme::AccentSeeds { light: rgba(self.colors(false).0), dark: rgba(self.colors(true).0) })
     }
 
     /// (accent, accent_strong) on dark panels and on light ones; the strong one fills buttons
-    /// with white lettering. Cyan is MaterialWaraq's own; the others are VectorCraft's.
+    /// with white lettering. Cyan is MaterialWaraq's own; the others are VectorWaraq's.
     pub(crate) fn colors(self, dark: bool) -> (Color32, Color32) {
         let (a, strong) = match (self, dark) {
-            // The app icon's teal (#178a9c, assets/app-icon/materialcraft.svg).
+            // The app icon's teal (#178a9c, assets/app-icon/materialwaraq.svg).
             (Accent::Cyan, true) => (0x4cc6de, 0x178a9c),
             (Accent::Cyan, false) => (0x0e7489, 0x13788f),
             (Accent::Copper, true) => (0xe58a4e, 0xc2672b),
@@ -143,7 +143,7 @@ impl Default for Tokens {
 }
 
 impl Tokens {
-    /// The greys of brightness `b` (VectorCraft's values, mapped onto these names); the accent
+    /// The greys of brightness `b` (VectorWaraq's values, mapped onto these names); the accent
     /// colours are placeholders until [`Tokens::with_accent`].
     pub fn for_brightness(b: Brightness) -> Self {
         let base = Tokens {
@@ -274,15 +274,15 @@ pub fn card<R>(ui: &mut egui::Ui, t: &Tokens, margin: egui::Margin, padding: egu
         .inner
 }
 
-/// The app's fonts: egui's defaults (craft-ui's deflated copies in the browser build) and the Phosphor icon font.
+/// The app's fonts: egui's defaults (waraq-ui's deflated copies in the browser build) and the Phosphor icon font.
 pub fn font_definitions() -> egui::FontDefinitions {
     #[cfg(not(target_arch = "wasm32"))]
     let mut fonts = egui::FontDefinitions::default();
-    // The web build takes egui's faces from craft-ui's deflated copies (the wasm is under a download budget), with
+    // The web build takes egui's faces from waraq-ui's deflated copies (the wasm is under a download budget), with
     // Ubuntu-Light first in the proportional family as egui's defaults and the desktop build have it.
     #[cfg(target_arch = "wasm32")]
     let mut fonts = {
-        let mut fonts = craft_ui::fonts::deflated_default_definitions();
+        let mut fonts = waraq_ui::fonts::deflated_default_definitions();
         if let Some(proportional) = fonts.families.get_mut(&egui::FontFamily::Proportional) {
             proportional.retain(|name| name != "Ubuntu-Light");
             proportional.insert(0, "Ubuntu-Light".to_owned());

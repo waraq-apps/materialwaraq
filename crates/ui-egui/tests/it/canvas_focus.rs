@@ -5,13 +5,13 @@ use egui::accesskit::Role;
 use egui::{Key, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, NodeT as _, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState, menus};
 
-fn harness(session: materialcraft_engine::Session) -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(session, UiState::default());
+fn harness(session: materialwaraq_engine::Session) -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(session, UiState::default());
     app.ui.windows.home = false;
     let mut harness = Harness::builder().with_size(vec2(1600.0, 960.0)).with_pixels_per_point(1.0).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(8);
@@ -19,7 +19,7 @@ fn harness(session: materialcraft_engine::Session) -> Harness<'static, MaterialC
 }
 
 /// Whether a graph editor's canvas (a material or a function graph), or the node graph inside it, has the keyboard.
-fn graph_focused(harness: &Harness<'static, MaterialCraftApp>) -> bool {
+fn graph_focused(harness: &Harness<'static, MaterialWaraqApp>) -> bool {
     harness
         .query_all(By::new().role(Role::Canvas))
         .any(|canvas| canvas.is_focused() && matches!(canvas.accesskit_node().label().as_deref(), Some("Graph" | "Function Graph")))
@@ -28,13 +28,13 @@ fn graph_focused(harness: &Harness<'static, MaterialCraftApp>) -> bool {
 
 #[test]
 fn an_opened_graph_has_the_keyboard() {
-    let harness = harness(materialcraft_engine::sample_session());
+    let harness = harness(materialwaraq_engine::sample_session());
     assert!(graph_focused(&harness));
 }
 
 #[test]
 fn a_graph_created_by_keyboard_in_a_dialog_gets_the_keyboard() {
-    let mut harness = harness(materialcraft_engine::sample_session());
+    let mut harness = harness(materialwaraq_engine::sample_session());
     let ctx = harness.ctx.clone();
     menus::invoke(harness.state_mut(), &ctx, "ui.newFunctionGraph");
     harness.run_steps(4);
@@ -50,16 +50,16 @@ fn a_graph_created_by_keyboard_in_a_dialog_gets_the_keyboard() {
 }
 
 /// The focused widget's id, if any.
-fn focused(harness: &Harness<'static, MaterialCraftApp>) -> Option<egui::Id> {
+fn focused(harness: &Harness<'static, MaterialWaraqApp>) -> Option<egui::Id> {
     harness.ctx.memory(|memory| memory.focused())
 }
 
-fn press(harness: &mut Harness<'static, MaterialCraftApp>, modifiers: egui::Modifiers, key: Key) {
+fn press(harness: &mut Harness<'static, MaterialWaraqApp>, modifiers: egui::Modifiers, key: Key) {
     harness.key_press_modifiers(modifiers, key);
     harness.run_steps(3);
 }
 
-fn search_open(harness: &Harness<'static, MaterialCraftApp>) -> bool {
+fn search_open(harness: &Harness<'static, MaterialWaraqApp>) -> bool {
     harness.query_all(By::new().predicate(|_| true)).any(|node| node.accesskit_node().label().is_some_and(|label| label.starts_with("Search nodes")))
 }
 
@@ -67,7 +67,7 @@ fn search_open(harness: &Harness<'static, MaterialCraftApp>) -> bool {
 /// back to it, without opening the node search.
 #[test]
 fn tab_walks_over_the_canvas_to_the_stops_after_it_and_back() {
-    let mut harness = harness(materialcraft_engine::new_session());
+    let mut harness = harness(materialwaraq_engine::new_session());
     assert!(graph_focused(&harness), "an opened graph has the keyboard");
     // The canvas and the node graph inside it are two stops: Tab leaves the graph within two presses.
     for _ in 0..2 {
@@ -84,7 +84,7 @@ fn tab_walks_over_the_canvas_to_the_stops_after_it_and_back() {
 /// A press in the canvas takes the keyboard from a focused toolbar button, and the canvas's keys then go to it.
 #[test]
 fn a_press_in_the_canvas_takes_the_keyboard_from_a_toolbar_button() {
-    let mut harness = harness(materialcraft_engine::new_session());
+    let mut harness = harness(materialwaraq_engine::new_session());
     harness
         .query_all(By::new().role(Role::Button))
         .find(|button| button.accesskit_node().label().is_some_and(|label| label == "Graph..."))
@@ -112,9 +112,9 @@ fn a_press_in_the_canvas_takes_the_keyboard_from_a_toolbar_button() {
 /// Graph shortcuts run while the canvas has the keyboard: select all, delete, undo.
 #[test]
 fn shortcuts_run_with_the_canvas_focused() {
-    let mut harness = harness(materialcraft_engine::sample_session());
+    let mut harness = harness(materialwaraq_engine::sample_session());
     assert!(graph_focused(&harness));
-    let nodes = |harness: &Harness<'static, MaterialCraftApp>| harness.state().session.graph().unwrap().nodes.len();
+    let nodes = |harness: &Harness<'static, MaterialWaraqApp>| harness.state().session.graph().unwrap().nodes.len();
     let before = nodes(&harness);
     press(&mut harness, egui::Modifiers::COMMAND, Key::A);
     assert_eq!(harness.state().session.selection.len(), before, "Ctrl+A selects every node");
@@ -129,7 +129,7 @@ fn shortcuts_run_with_the_canvas_focused() {
 #[test]
 #[ignore = "Ctrl+Q fires the framework's window.quit here, but the harness never shows the root Close it sends; to be checked in the running app"]
 fn ctrl_q_quits_from_a_text_field() {
-    let mut harness = harness(materialcraft_engine::sample_session());
+    let mut harness = harness(materialwaraq_engine::sample_session());
     // An edit, so the quit asks about the unsaved package rather than closing the test's window at once.
     harness.state_mut().run("graph.node.add", serde_json::json!({"def": "uniform", "at": [0, 0]})).expect("a node is added");
     harness.run_steps(3);
@@ -147,7 +147,7 @@ fn ctrl_q_quits_from_a_text_field() {
         harness.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
     }
     harness.run_steps(3);
-    let held = materialcraft_ui_egui::unsaved::held(harness.state()).map(|held| format!("{held:?}"));
+    let held = materialwaraq_ui_egui::unsaved::held(harness.state()).map(|held| format!("{held:?}"));
     assert_eq!(held.as_deref(), Some("Quit"), "Ctrl+Q in a text field asks to quit");
 }
 
@@ -155,7 +155,7 @@ fn ctrl_q_quits_from_a_text_field() {
 /// closing it gives the keyboard back (main's trial).
 #[test]
 fn tab_with_the_pointer_over_the_canvas_opens_the_search() {
-    let mut harness = harness(materialcraft_engine::new_session());
+    let mut harness = harness(materialwaraq_engine::new_session());
     let pos = harness.state().graph.view.center();
     harness.hover_at(pos);
     harness.run_steps(2);
@@ -164,7 +164,7 @@ fn tab_with_the_pointer_over_the_canvas_opens_the_search() {
     }
     harness.run_steps(2);
     assert!(graph_focused(&harness), "with nothing focused, the canvas under the pointer takes the keyboard");
-    let who = |harness: &Harness<'static, MaterialCraftApp>| {
+    let who = |harness: &Harness<'static, MaterialWaraqApp>| {
         harness
             .query_all(By::new().predicate(|_| true))
             .find(|node| node.is_focused())
@@ -193,7 +193,7 @@ fn tab_with_the_pointer_over_the_canvas_opens_the_search() {
 /// A letter typed in the canvas's context menu filters it, and Enter adds the node it picks (main's trial).
 #[test]
 fn enter_in_the_canvas_menu_adds_the_node_its_letter_filters() {
-    let mut harness = harness(materialcraft_engine::new_session());
+    let mut harness = harness(materialwaraq_engine::new_session());
     let pos = harness.state().graph.view.center();
     harness.hover_at(pos);
     harness.run_steps(2);

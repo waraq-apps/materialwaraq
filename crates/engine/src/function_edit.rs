@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionGraph, FunctionNode, Value};
+use materialwaraq_core::{FunctionGraph, FunctionNode, Value};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 
@@ -39,7 +39,7 @@ impl FunctionEdit {
                     return Err("the function exceeds the 4096-node limit".into());
                 }
 
-                let definition = materialcraft_nodes::function::definition(operation).ok_or("unknown function operation")?;
+                let definition = materialwaraq_nodes::function::definition(operation).ok_or("unknown function operation")?;
                 let id = graph.next_id();
                 graph.nodes.push(FunctionNode {
                     missing: None,
@@ -50,7 +50,7 @@ impl FunctionEdit {
                     type_code: 0,
                     op: operation.clone(),
                     inputs: vec![None; definition.inputs.len()],
-                    value: materialcraft_nodes::function::default_value(operation),
+                    value: materialwaraq_nodes::function::default_value(operation),
                     pos: crate::graph_grid::snap_position(*at, snap.then_some(grid)),
                 });
                 return Ok(json!({"id": id}));
@@ -74,7 +74,7 @@ impl FunctionEdit {
                 }
 
                 let node = graph.nodes.iter_mut().find(|node| node.id == *to).ok_or("missing function destination")?;
-                let count = materialcraft_nodes::function::input_identifiers(node).count();
+                let count = materialwaraq_nodes::function::input_identifiers(node).count();
                 if *input >= count {
                     return Err("invalid function input".into());
                 }
@@ -94,7 +94,7 @@ impl FunctionEdit {
             }
             Self::Output { id } => {
                 let node = graph.node(*id).ok_or("missing output node")?;
-                if !materialcraft_nodes::function::can_be_output(&node.op) {
+                if !materialwaraq_nodes::function::can_be_output(&node.op) {
                     return Err("Dot nodes cannot be function outputs".into());
                 }
 

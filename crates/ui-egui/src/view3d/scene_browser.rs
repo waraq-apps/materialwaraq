@@ -1,16 +1,16 @@
 //! The scene browser beside the 3D view: what the scene holds. A click on the mesh selects it, a
 //! click on anything else shows it in the Properties panel
 
-use craft_behavior::{DisplayOrder, IconId, ItemSource, Selection};
-use craft_ui::contract::{ActivateOn, Bind, CollectionEvent, RowHeight, SelectMode, Show as _, ShowCollection as _, ShowContainer as _};
-use craft_ui::display::Text;
-use craft_ui::layout_components::Stack;
-use craft_ui::list::{List, ListRow};
-use craft_ui::style::TypeRole;
+use waraq_behavior::{DisplayOrder, IconId, ItemSource, Selection};
+use waraq_ui::contract::{ActivateOn, Bind, CollectionEvent, RowHeight, SelectMode, Show as _, ShowCollection as _, ShowContainer as _};
+use waraq_ui::display::Text;
+use waraq_ui::layout_components::Stack;
+use waraq_ui::list::{List, ListRow};
+use waraq_ui::style::TypeRole;
 use egui::Ui;
 
 use super::Subject;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// The number of rows of the scene: the mesh, the material, three lights, the camera and the environment.
@@ -35,7 +35,7 @@ impl DisplayOrder<usize> for Rows {
 
 impl ItemSource<usize> for Rows {}
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let inspected = super::inspected(app);
     let shader = tr(app.session.view3d.shader.label());
     // Icon, name and the part a click shows in the Properties panel; the mesh has none, a click selects it.

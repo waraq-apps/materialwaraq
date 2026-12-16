@@ -1,14 +1,14 @@
 //! UI text lookup. Keys are the English strings, so English needs no catalog and a missing translation shows in
 //! English. Every user-visible literal goes through [`tr`] (or [`trf`] for text with `{name}` placeholders). The
-//! catalogs are the app's own in `locales/`, merged with craft-i18n's when `CRAFT_I18N_DIR` names a checkout, embedded
+//! catalogs are the app's own in `locales/`, merged with waraq-i18n's when `WARAQ_I18N_DIR` names a checkout, embedded
 //! at build time (`build.rs`). `Prefs::language` picks the language.
 
 use std::fmt::Display;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use craft_i18n::{I18n, Lang};
+use waraq_i18n::{I18n, Lang};
 
-include!(concat!(env!("OUT_DIR"), "/craft_i18n.rs"));
+include!(concat!(env!("OUT_DIR"), "/waraq_i18n.rs"));
 
 /// A language the interface offers.
 pub struct Language {
@@ -24,7 +24,7 @@ pub static LANGUAGES: [Language; 2] = [Language { code: "en", name: "English" },
 /// The embedded catalogs, offering only [`LANGUAGES`].
 static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
     let offered: Vec<&str> = LANGUAGES.iter().map(|language| language.code).collect();
-    let (i18n, problems) = I18n::new(CRAFT_I18N, &offered);
+    let (i18n, problems) = I18n::new(WARAQ_I18N, &offered);
     for problem in problems {
         log::warn!("translation catalog: {problem}");
     }
@@ -76,7 +76,7 @@ pub fn tr(text: &str) -> &str {
 pub fn trf(template: &str, args: &[(&str, &dyn Display)]) -> String {
     let values: Vec<String> = args.iter().map(|(_, value)| value.to_string()).collect();
     let pairs: Vec<(&str, &str)> = args.iter().zip(&values).map(|((name, _), value)| (*name, value.as_str())).collect();
-    craft_i18n::fmt(tr(template), &pairs)
+    waraq_i18n::fmt(tr(template), &pairs)
 }
 
 /// The operating system's (or browser's) UI language among the offered ones, for the first run; English when none
@@ -87,7 +87,7 @@ pub fn os_language() -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    /// A plain source build, with no craft-i18n checkout, still carries the Arabic catalog.
+    /// A plain source build, with no waraq-i18n checkout, still carries the Arabic catalog.
     #[test]
     fn arabic_is_embedded_without_a_checkout() {
         let arabic = super::I18N.from_code("ar").filter(|lang| super::I18N.code(*lang) == "ar");

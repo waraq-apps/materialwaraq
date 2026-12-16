@@ -1,8 +1,8 @@
 use super::{ExplorerState, ExplorerTarget, context_menu};
-use crate::{MaterialCraftApp, graph_drag_payload::GraphDragPayload, i18n::tr};
-use craft_behavior::{DisplayOrder, EditEvent, IconId, ItemSource, Selection, SelectionChange};
-use craft_theme::variant::Tone;
-use craft_ui::{
+use crate::{MaterialWaraqApp, graph_drag_payload::GraphDragPayload, i18n::tr};
+use waraq_behavior::{DisplayOrder, EditEvent, IconId, ItemSource, Selection, SelectionChange};
+use waraq_theme::variant::Tone;
+use waraq_ui::{
     contract::{
         Bind, CollectionEvent, DropAt, DropKind, DropPlace, HoverKeys, LeadSource, ListDrag, Props as _, SelectMode, ShowCollection as _, ShowContainer as _,
     },
@@ -11,7 +11,7 @@ use craft_ui::{
     primitives::IconSpec,
 };
 use egui::Ui;
-use materialcraft_engine::{
+use materialwaraq_engine::{
     GraphTarget, Session,
     core::{NodeId, Package},
 };
@@ -69,7 +69,7 @@ struct Walk<'a> {
 }
 
 /// The name a package's row shows: its file name, else the package name, with `*` while it has unsaved changes.
-pub(crate) fn package_row_name(package: &materialcraft_engine::core::Package, path: Option<&str>, modified: bool) -> String {
+pub(crate) fn package_row_name(package: &materialwaraq_engine::core::Package, path: Option<&str>, modified: bool) -> String {
     let name = path.and_then(|path| path.rsplit(['/', '\\']).next()).unwrap_or(&package.name);
     format!("{name}{}", if modified { "*" } else { "" })
 }
@@ -86,7 +86,7 @@ impl ExplorerRows {
                 .graphs
                 .iter()
                 .map(|graph| {
-                    materialcraft_engine::function_inspection::warnings(graph).into_iter().flat_map(|(_, messages)| messages).collect::<Vec<_>>().join("\n")
+                    materialwaraq_engine::function_inspection::warnings(graph).into_iter().flat_map(|(_, messages)| messages).collect::<Vec<_>>().join("\n")
                 })
                 .collect();
             let package_warning = warnings.iter().filter(|warning| !warning.is_empty()).cloned().collect::<Vec<_>>().join("\n");
@@ -248,7 +248,7 @@ fn pick(state: &mut ExplorerState, out: &mut Output, target: ExplorerTarget) {
 
 /// The id the tree's `List` is built with, which a rename request names.
 pub(super) fn list_id() -> egui::Id {
-    egui::Id::NULL.with("materialcraft.explorer.tree")
+    egui::Id::NULL.with("materialwaraq.explorer.tree")
 }
 
 /// Whether a drop can land on the row: packages and folders take drops.
@@ -257,12 +257,12 @@ fn takes_drops(target: &ExplorerTarget) -> bool {
 }
 
 /// Shows the open packages as one tree list and reports what the user did.
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> Output {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) -> Output {
     let mut out = Output::default();
     // The List reads Backspace as Delete too; only Delete removes an Explorer row, so Backspace is withdrawn before it.
-    let mut intents = craft_ui::runtime::keys::intents_of(ui.ctx(), Some(list_id()), false);
-    if intents.take_exact(&craft_ui::runtime::keys::Intent::delete(false, craft_behavior::Granularity::Unit)) {
-        craft_ui::runtime::keys::settle(ui.ctx(), Some(list_id()), &intents);
+    let mut intents = waraq_ui::runtime::keys::intents_of(ui.ctx(), Some(list_id()), false);
+    if intents.take_exact(&waraq_ui::runtime::keys::Intent::delete(false, waraq_behavior::Granularity::Unit)) {
+        waraq_ui::runtime::keys::settle(ui.ctx(), Some(list_id()), &intents);
     }
     let list = {
         let session = &app.session;
@@ -374,7 +374,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> Output {
             ExplorerTarget::Node { document, graph, node } => {
                 if *document == app.session.document_id {
                     let rows = crate::material_preview_menu::rows(app, *graph, *node);
-                    let _ = Menu::context(tr("Port menu"), &list.response).show(ui, |ui, _| craft_menu::context::rows(ui, &rows));
+                    let _ = Menu::context(tr("Port menu"), &list.response).show(ui, |ui, _| waraq_menu::context::rows(ui, &rows));
                 }
             }
             target => context_menu::show(ui, &list.response, target, super::graph_path(app, target).as_deref()),

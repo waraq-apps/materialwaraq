@@ -4,26 +4,26 @@ use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_engine::core::{NodeId, Value};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_engine::core::{NodeId, Value};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 
-fn harness(render: bool) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness(render: bool) -> (Harness<'static, MaterialWaraqApp>, NodeId) {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     app.run("file.new", json!({"template":"empty"})).unwrap();
     let id = NodeId(app.run("graph.node.add", json!({"def":"transformation"})).unwrap()["id"].as_u64().unwrap());
     app.session.reset_history();
     let builder = Harness::builder().with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
     let builder = if render { builder.wgpu() } else { builder };
     let mut h = builder.build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     h.run_steps(8);
     (h, id)
 }
 /// The `index`th field named X among the node's own parameters: Pixel size in Base parameters has an X field too.
-fn focus_x(h: &mut Harness<'static, MaterialCraftApp>, index: usize) {
+fn focus_x(h: &mut Harness<'static, MaterialWaraqApp>, index: usize) {
     let specific = || By::new().role(egui::accesskit::Role::Group).label("Specific parameters");
     let x = || By::new().role(egui::accesskit::Role::SpinButton).label("X");
     h.get(specific()).get_all(x()).nth(index).unwrap().scroll_to_me();
@@ -33,15 +33,15 @@ fn focus_x(h: &mut Harness<'static, MaterialCraftApp>, index: usize) {
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);
     h.step();
 }
-fn type_text(h: &mut Harness<'static, MaterialCraftApp>, text: &str) {
+fn type_text(h: &mut Harness<'static, MaterialWaraqApp>, text: &str) {
     h.event(Event::Text(text.into()));
     h.step();
     h.run_steps(4);
 }
-fn pair(h: &Harness<'static, MaterialCraftApp>, id: NodeId, param: &str) -> [f32; 2] {
+fn pair(h: &Harness<'static, MaterialWaraqApp>, id: NodeId, param: &str) -> [f32; 2] {
     match h.state().session.graph().unwrap().node(id).unwrap().params.get(param) {
         Some(Value::Float2(v)) => *v,
-        None => match materialcraft_engine::nodes::find("transformation").unwrap().params.iter().find(|p| p.id == param).unwrap().default {
+        None => match materialwaraq_engine::nodes::find("transformation").unwrap().params.iter().find(|p| p.id == param).unwrap().default {
             Value::Float2(v) => v,
             _ => panic!("not a pair"),
         },
@@ -50,12 +50,12 @@ fn pair(h: &Harness<'static, MaterialCraftApp>, id: NodeId, param: &str) -> [f32
 }
 #[test]
 fn graph_name_typed_across_frames_commits_on_focus_loss() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     app.run("file.new", json!({"template":"empty"})).unwrap();
     app.session.reset_history();
     let builder = Harness::builder().with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
     let mut h = builder.build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     h.run_steps(8);

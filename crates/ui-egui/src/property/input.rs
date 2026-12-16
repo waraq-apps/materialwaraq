@@ -2,17 +2,17 @@
 //! to the caller's `send`, which decides the command, the commit-only route or the draft they reach.
 
 use super::parameter::{from_picked, to_picked};
-use craft_behavior::value::EditEvents;
-use craft_color_ui::ui::ColorPopover;
-use craft_ui::choice::Checkbox;
-use craft_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _, Sizing};
-use craft_ui::form::{FieldDecimals, SliderField, SliderFieldLayout};
-use craft_ui::layout_components::Stack;
-use craft_ui::pickers::Select;
-use craft_ui::runtime::env::Label;
-use craft_ui::text::NumberField;
+use waraq_behavior::value::EditEvents;
+use waraq_color_ui::ui::ColorPopover;
+use waraq_ui::choice::Checkbox;
+use waraq_ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _, Sizing};
+use waraq_ui::form::{FieldDecimals, SliderField, SliderFieldLayout};
+use waraq_ui::layout_components::Stack;
+use waraq_ui::pickers::Select;
+use waraq_ui::runtime::env::Label;
+use waraq_ui::text::NumberField;
 use egui::Ui;
-use materialcraft_engine::core::{ExposedParameter, ParameterEditor, Value};
+use materialwaraq_engine::core::{ExposedParameter, ParameterEditor, Value};
 use std::ops::RangeInclusive;
 
 /// The captions of a vector's components, in index order.
@@ -22,13 +22,13 @@ const AXES: [&str; 4] = ["X", "Y", "Z", "W"];
 /// at the caption line's end; its edits, as whole values, go to `send` once when there are any. The description is the
 /// tooltip of the whole editor.
 pub(super) fn input_editor(
-    app: &mut crate::MaterialCraftApp,
+    app: &mut crate::MaterialWaraqApp,
     ui: &mut Ui,
     exposed: &ExposedParameter,
     current: &Value,
     unsaved: bool,
     actions: super::parameter::Actions<'_>,
-    send: impl FnOnce(&mut crate::MaterialCraftApp, &EditEvents<Value>),
+    send: impl FnOnce(&mut crate::MaterialWaraqApp, &EditEvents<Value>),
 ) {
     let label = Label::from(if exposed.label.is_empty() { exposed.id.clone() } else { exposed.label.clone() });
     let stack = Stack::new().id_salt(exposed.id.as_str()).fill_width();
@@ -174,7 +174,7 @@ fn number_field(ui: &mut Ui, exposed: &ExposedParameter, name: &'static str, num
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{MaterialCraftApp, state::UiState};
+    use crate::{MaterialWaraqApp, state::UiState};
     use egui_kittest::{
         Harness,
         kittest::{By, NodeT as _, Queryable},
@@ -183,7 +183,7 @@ mod tests {
 
     /// An app to send edits through, and the value the editor shows.
     struct State {
-        app: MaterialCraftApp,
+        app: MaterialWaraqApp,
         value: Value,
     }
 
@@ -195,11 +195,11 @@ mod tests {
                 "min": 0.0, "max": 1.0, "step": 0.25, "clamp": clamp
             }))
             .unwrap();
-            let state = State { app: MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default()), value: Value::Float(0.5) };
+            let state = State { app: MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default()), value: Value::Float(0.5) };
             let mut harness = Harness::builder()
                 .with_step_dt(1.0 / 60.0)
                 .with_context_setup(|ctx| {
-                    MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                    MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
                 })
                 .build_ui_state(
                     |ui, state: &mut State| {
@@ -237,10 +237,10 @@ mod tests {
             "min": 0.0, "max": 2.0, "step": 0.1, "editor": "slider"
         }))
         .unwrap();
-        let state = State { app: MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default()), value: Value::Float2([1.0, 1.0]) };
+        let state = State { app: MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default()), value: Value::Float2([1.0, 1.0]) };
         let mut harness = Harness::builder()
             .with_context_setup(|ctx| {
-                MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
             })
             .build_ui_state(
                 |ui, state: &mut State| {

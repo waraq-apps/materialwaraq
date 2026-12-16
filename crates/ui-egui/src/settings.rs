@@ -3,13 +3,13 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
-use craft_settings::{LegacyFile, SectionError};
+use waraq_settings::{LegacyFile, SectionError};
 use serde::Deserialize;
 
 use crate::UiState;
 
-impl craft_settings::Settings for UiState {
-    const APP_ID: &'static str = "materialcraft";
+impl waraq_settings::Settings for UiState {
+    const APP_ID: &'static str = "materialwaraq";
     const SCHEMA_VERSION: u32 = 1;
 }
 
@@ -23,7 +23,7 @@ pub(crate) fn eframe_legacy(path: PathBuf) -> LegacyFile<UiState> {
 }
 
 /// The one legacy path's slot: its bytes parse; a missing file or a read error is no import.
-fn parse_eframe_slot(slots: &[craft_settings::migrate::LegacyInput<'_>]) -> Result<(UiState, Vec<SectionError>), String> {
+fn parse_eframe_slot(slots: &[waraq_settings::migrate::LegacyInput<'_>]) -> Result<(UiState, Vec<SectionError>), String> {
     match slots.first() {
         Some(Ok(Some(bytes))) => parse_eframe(bytes),
         Some(Err(error)) => Err(error.to_string()),
@@ -98,21 +98,21 @@ pub(crate) fn apply_brightness(ui: &mut UiState, level: serde_json::Value) {
 
 fn apply_level(ui: &mut UiState, level: Brightness) {
     if let Some((theme, mode)) = crate::appearance::brightness_choices().get(level.index()).cloned() {
-        ui.prefs.appearance = craft_theme::AppChoice::new(Some(theme), Some(mode), ui.prefs.appearance.size);
+        ui.prefs.appearance = waraq_theme::AppChoice::new(Some(theme), Some(mode), ui.prefs.appearance.size);
     }
 }
 
 fn apply_legacy_prefs(ui: &mut UiState, legacy: LegacyPrefs) {
     apply_level(ui, legacy.brightness);
-    ui.shortcut_overrides = crate::node_shortcuts::migrate(&legacy.node_shortcuts, craft_keymap::Platform::current());
+    ui.shortcut_overrides = crate::node_shortcuts::migrate(&legacy.node_shortcuts, waraq_keymap::Platform::current());
 }
 
-// `craft_settings::testing` exists only off the browser.
+// `waraq_settings::testing` exists only off the browser.
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use craft_settings::testing::MemoryFiles;
-    use craft_settings::{Location, OpenOptions, SettingsStore, Source};
+    use waraq_settings::testing::MemoryFiles;
+    use waraq_settings::{Location, OpenOptions, SettingsStore, Source};
     use std::path::Path;
     use std::sync::Arc;
 
@@ -124,7 +124,7 @@ mod tests {
         ron::to_string(&map).unwrap()
     }
 
-    fn open(files: &Arc<MemoryFiles>, legacy: &Path) -> (SettingsStore<UiState>, craft_settings::LoadReport) {
+    fn open(files: &Arc<MemoryFiles>, legacy: &Path) -> (SettingsStore<UiState>, waraq_settings::LoadReport) {
         // `Location::Memory` reads and writes nothing; a folder over in-memory files exercises the TOML document.
         let options = OpenOptions::new(Location::Dir(PathBuf::from("/settings"))).files(files.clone()).legacy(vec![eframe_legacy(legacy.to_path_buf())]);
         SettingsStore::open_with(options)
@@ -134,7 +134,7 @@ mod tests {
     fn ui_state_round_trips_through_the_settings_store_and_the_old_eframe_file_imports_once() {
         let files = Arc::new(MemoryFiles::new());
         let legacy = Path::new("/eframe/app.ron");
-        craft_settings::SettingsFiles::write(&*files, legacy, &eframe_file("brightness:light,accent:copper,nodeShortcuts:{\"blur\":\"Ctrl+Shift+B\"}"))
+        waraq_settings::SettingsFiles::write(&*files, legacy, &eframe_file("brightness:light,accent:copper,nodeShortcuts:{\"blur\":\"Ctrl+Shift+B\"}"))
             .unwrap();
 
         let (mut store, report) = open(&files, legacy);
@@ -152,7 +152,7 @@ mod tests {
 
         // Every kind of field TOML has to hold: an `Option` inside a table, maps, sets, the dock layout.
         store.update(|ui| {
-            ui.prefs.default_view3d = Some(materialcraft_engine::View3d { focal_length: 50.0, ..Default::default() });
+            ui.prefs.default_view3d = Some(materialwaraq_engine::View3d { focal_length: 50.0, ..Default::default() });
             ui.prefs.ui_scale = 1.25;
             ui.recent = vec!["/a.sbs".into(), "/b.sbs".into()];
             ui.library_expanded.insert("Filters".into());
@@ -177,7 +177,7 @@ mod tests {
         assert!(matches!(options.settings, Location::Dir(_)), "Auto and Memory keep nothing in a browser");
         let files = Arc::new(MemoryFiles::new());
         let legacy = options.legacy_settings.clone().unwrap();
-        craft_settings::SettingsFiles::write(&*files, &legacy, "(prefs:(brightness:light))").unwrap();
+        waraq_settings::SettingsFiles::write(&*files, &legacy, "(prefs:(brightness:light))").unwrap();
         let open = || {
             let legacy = options.legacy_settings.clone().into_iter().map(eframe_legacy).collect();
             SettingsStore::<UiState>::open_with(OpenOptions::new(options.settings.clone()).files(files.clone()).legacy(legacy))

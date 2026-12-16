@@ -18,15 +18,15 @@ pub(crate) use expose_parameter_dialog::ExposeParameterDialog;
 pub(crate) use parameter_control::expose;
 pub(crate) use section::{section, section_closed};
 
-use crate::{MaterialCraftApp, graph::editor_target::EditorTarget, i18n::tr};
-use craft_ui::contract::{LabelScheme, Props as _, Show as _, ShowContainer as _};
-use craft_ui::runtime::env::with_env;
-use craft_ui::sections::Panel;
-use craft_ui::text::NumberLook;
+use crate::{MaterialWaraqApp, graph::editor_target::EditorTarget, i18n::tr};
+use waraq_ui::contract::{LabelScheme, Props as _, Show as _, ShowContainer as _};
+use waraq_ui::runtime::env::with_env;
+use waraq_ui::sections::Panel;
+use waraq_ui::text::NumberLook;
 use egui::Ui;
 
 /// The panel title: "<node> - Properties" or "<graph> - Properties"
-pub fn title(app: &MaterialCraftApp) -> String {
+pub fn title(app: &MaterialWaraqApp) -> String {
     if let Some(title) = crate::view3d::properties::title(app) {
         return title;
     }
@@ -62,9 +62,9 @@ pub fn title(app: &MaterialCraftApp) -> String {
 
     if let Some(selection) = app.session.annotation_selection {
         let name = match selection {
-            materialcraft_engine::AnnotationSelection::Frame(_) => tr("Frame"),
-            materialcraft_engine::AnnotationSelection::Comment(_) => tr("Comment"),
-            materialcraft_engine::AnnotationSelection::Pin(_) => tr("Navigation Pin"),
+            materialwaraq_engine::AnnotationSelection::Frame(_) => tr("Frame"),
+            materialwaraq_engine::AnnotationSelection::Comment(_) => tr("Comment"),
+            materialwaraq_engine::AnnotationSelection::Pin(_) => tr("Navigation Pin"),
         };
         return format!("{name} - {}", tr("Properties"));
     }
@@ -77,14 +77,14 @@ pub fn title(app: &MaterialCraftApp) -> String {
 
 /// The inspector panel's content for the current target. The panel scrolls and shows no header: the dock tab names it.
 /// `salt` tells one target's controls from another's.
-pub(crate) fn inspect(app: &mut MaterialCraftApp, ui: &mut Ui, salt: impl egui::AsIdSalt, mut body: impl FnMut(&mut MaterialCraftApp, &mut Ui)) {
+pub(crate) fn inspect(app: &mut MaterialWaraqApp, ui: &mut Ui, salt: impl egui::AsIdSalt, mut body: impl FnMut(&mut MaterialWaraqApp, &mut Ui)) {
     let title = title(app);
     let _ = Panel::new(title).labels(LabelScheme::Inspector).id_salt(salt).show(ui, |ui, _| body(app, ui));
 }
 
 /// The Properties panel. Its values read as plain end-aligned text beside their sliders, boxed only while edited, as
 /// production's were.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     with_env(
         ui,
         |scope| {
@@ -94,7 +94,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
     );
 }
 
-fn shown(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn shown(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if crate::view3d::properties::show(app, ui) {
         return;
     }
@@ -125,12 +125,12 @@ fn shown(app: &mut MaterialCraftApp, ui: &mut Ui) {
                 let salt = (app.session.graph, "function-fallback");
                 inspect(app, ui, salt, |app, ui| {
                     if on_graph {
-                        let target = materialcraft_engine::GraphTarget::active(&app.session);
+                        let target = materialwaraq_engine::GraphTarget::active(&app.session);
                         graph::show(app, ui, target);
                     } else if let Some(owner) = &owner {
                         node::show(app, ui, owner);
                     } else {
-                        let _ = craft_ui::display::Text::new(tr("Select a node")).show(ui);
+                        let _ = waraq_ui::display::Text::new(tr("Select a node")).show(ui);
                     }
                 });
             }
@@ -151,7 +151,7 @@ fn shown(app: &mut MaterialCraftApp, ui: &mut Ui) {
     inspect(app, ui, salt, |app, ui| match &node {
         Some(n) => node::show(app, ui, n),
         None => {
-            let target = materialcraft_engine::GraphTarget::active(&app.session);
+            let target = materialwaraq_engine::GraphTarget::active(&app.session);
             graph::show(app, ui, target);
         }
     });

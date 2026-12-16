@@ -5,20 +5,20 @@ use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+fn harness() -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
+    app.ui.dock.close(materialwaraq_ui_egui::docking::Panel::Library);
     let mut harness = Harness::builder().with_size(vec2(1600.0, 960.0)).with_pixels_per_point(1.0).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(6);
     harness
 }
 
-fn open_from_the_graph_menu(harness: &mut Harness<'static, MaterialCraftApp>, item: &str) {
+fn open_from_the_graph_menu(harness: &mut Harness<'static, MaterialWaraqApp>, item: &str) {
     let graph = harness.state().session.graph().unwrap().name.clone();
     harness.get(By::new().role(Role::TreeItem).label(graph.as_str())).click_secondary();
     harness.run_steps(3);
@@ -28,12 +28,12 @@ fn open_from_the_graph_menu(harness: &mut Harness<'static, MaterialCraftApp>, it
     harness.run_steps(3);
 }
 
-fn pattern_field(harness: &Harness<'static, MaterialCraftApp>) -> String {
+fn pattern_field(harness: &Harness<'static, MaterialWaraqApp>) -> String {
     harness.state().ui.export_draft.as_ref().map(|draft| draft.pattern.clone()).unwrap_or_default()
 }
 
 /// Open the choices of the control named `name` and pick the one named `choice`
-fn pick(harness: &mut Harness<'static, MaterialCraftApp>, name: &str, choice: &str) {
+fn pick(harness: &mut Harness<'static, MaterialWaraqApp>, name: &str, choice: &str) {
     harness.get_all(By::new().label(name)).next().unwrap().click();
     harness.run_steps(2);
     harness.get(By::new().role(Role::ListBoxOption).label(choice)).click();
@@ -100,11 +100,11 @@ fn output_color_can_be_explicit_or_automatic() {
     let mut harness = harness();
     open_from_the_graph_menu(&mut harness, "Export outputs...");
     let graph = harness.state().session.graph().unwrap().sbs_path();
-    let key = materialcraft_ui_egui::export::output_key(&graph, "height");
+    let key = materialwaraq_ui_egui::export::output_key(&graph, "height");
 
     pick(&mut harness, "height color space", "Raw");
     let draft = harness.state().ui.export_draft.as_ref().unwrap();
-    assert_eq!(draft.color_spaces.get(&key), Some(&materialcraft_engine::ColorSpace::Raw));
+    assert_eq!(draft.color_spaces.get(&key), Some(&materialwaraq_engine::ColorSpace::Raw));
 
     pick(&mut harness, "height color space", "Automatic");
     let draft = harness.state().ui.export_draft.as_ref().unwrap();
@@ -130,7 +130,7 @@ fn publishes_the_graph_chosen_in_the_dialog() {
     assert!(archive.exists(), "the export wrote the archive");
     // The app hands its toasts to the notice center, which shows them
     assert!(harness.query_all_by_label_contains("Material exported").next().is_some(), "the finished export toasts");
-    let (package, entry) = materialcraft_engine::formats::material::read_material(&std::fs::read(archive).unwrap()).unwrap();
+    let (package, entry) = materialwaraq_engine::formats::material::read_material(&std::fs::read(archive).unwrap()).unwrap();
     assert_eq!(package.graph(entry).unwrap().sbs_path(), "Chosen");
     assert_ne!(harness.state().session.graph().unwrap().name, "Chosen");
 }

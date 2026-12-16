@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{Graph, Package},
     execute,
@@ -40,7 +40,7 @@ fn inactive_seed_gestures_merge_and_finish_independently() {
     }
     execute(&mut session, "edit.undo", &json!({"document": 0})).unwrap();
 
-    let target = materialcraft_engine::GraphTarget { document: 0, graph: 0 };
+    let target = materialwaraq_engine::GraphTarget { document: 0, graph: 0 };
     assert_eq!(target.get(&session).unwrap().seed, 3);
     execute(&mut session, "edit.undo", &json!({"document": 0})).unwrap();
     assert_eq!(target.get(&session).unwrap().seed, 0);
@@ -68,7 +68,7 @@ fn history_commands_default_to_the_canvas_and_reject_invalid_targets() {
     session.reset_history();
     execute(&mut session, "graph.seed", &json!({"seed": 8})).unwrap();
     execute(&mut session, "graph.attributes", &json!({"document": 0, "graph": 0, "label": "Source label"})).unwrap();
-    let source = materialcraft_engine::GraphTarget { document: 0, graph: 0 };
+    let source = materialwaraq_engine::GraphTarget { document: 0, graph: 0 };
     let canvas = session.pkg.clone();
 
     for document in [json!(-1), json!("0"), json!(u64::MAX)] {
@@ -122,11 +122,11 @@ fn invalid_attribute_updates_are_atomic_in_inactive_documents() {
     let mut session = Session::new(package);
     let source = session.document_id;
     execute(&mut session, "file.newPackage", &json!({"name": "Canvas"})).unwrap();
-    let original = materialcraft_engine::GraphTarget { document: source, graph: 0 }.package(&session).unwrap().clone();
+    let original = materialwaraq_engine::GraphTarget { document: source, graph: 0 }.package(&session).unwrap().clone();
 
     assert!(execute(&mut session, "graph.attributes", &json!({"document": source, "graph": 0, "label": "Partial edit", "description": 42})).is_err());
 
-    assert_eq!(*materialcraft_engine::GraphTarget { document: source, graph: 0 }.package(&session).unwrap(), original);
+    assert_eq!(*materialwaraq_engine::GraphTarget { document: source, graph: 0 }.package(&session).unwrap(), original);
     assert!(!session.open_packages().iter().find(|(id, _, _, _)| *id == source).unwrap().3);
     assert!(execute(&mut session, "graph.properties", &json!({"document": u64::MAX})).is_err());
     assert!(execute(&mut session, "graph.properties", &json!({"document": source, "graph": u64::MAX})).is_err());
@@ -151,18 +151,18 @@ fn inactive_material_base_parameters_and_identifier_target_the_inspected_graph()
         execute(&mut session, command, &parameters).unwrap();
     }
 
-    let graph = materialcraft_engine::GraphTarget { document: source, graph: 1 }.get(&session).unwrap();
+    let graph = materialwaraq_engine::GraphTarget { document: source, graph: 1 }.get(&session).unwrap();
     assert_eq!(graph.name, "Renamed");
     assert_eq!(graph.size, [8, 9]);
     assert_eq!(graph.seed, 12);
-    assert_eq!(graph.format, materialcraft_engine::core::OutputFormat::F32);
+    assert_eq!(graph.format, materialwaraq_engine::core::OutputFormat::F32);
     assert_eq!(execute(&mut session, "graph.properties", &json!({"document": source, "graph": "Renamed"})).unwrap()["identifier"], "Renamed");
     assert_ne!(session.document_id, source);
 }
 
 #[test]
 fn a_function_label_updates_instances_without_renaming_references() {
-    use materialcraft_engine::core::{FunctionGraph, Value};
+    use materialwaraq_engine::core::{FunctionGraph, Value};
     let mut source = Graph::new("Stable_identifier");
     source.function = Some(FunctionGraph::constant(Value::Float(1.0)));
     let mut caller = Graph::new("Caller");
@@ -177,22 +177,22 @@ fn a_function_label_updates_instances_without_renaming_references() {
 
     let function = session.graph().unwrap().function.as_ref().unwrap();
     let node = &function.nodes[0];
-    assert_eq!(materialcraft_engine::nodes::function::node_label(node), "Readable label");
+    assert_eq!(materialwaraq_engine::nodes::function::node_label(node), "Readable label");
     assert_eq!(node.instance.as_ref().unwrap().graph, "Stable_identifier");
-    let bytes = materialcraft_engine::file_cmds::save_bytes(&session).unwrap();
-    let reopened = Session::new(materialcraft_engine::formats::sbs::read_sbs(&bytes, "labels.sbs", &|_| None).unwrap().pkg);
+    let bytes = materialwaraq_engine::file_cmds::save_bytes(&session).unwrap();
+    let reopened = Session::new(materialwaraq_engine::formats::sbs::read_sbs(&bytes, "labels.sbs", &|_| None).unwrap().pkg);
     let node = &reopened.pkg.graphs[1].function.as_ref().unwrap().nodes[0];
-    assert_eq!(materialcraft_engine::nodes::function::node_label(node), "Readable label");
+    assert_eq!(materialwaraq_engine::nodes::function::node_label(node), "Readable label");
     assert_eq!(node.instance.as_ref().unwrap().graph, "Stable_identifier");
 }
 
 #[test]
 fn graph_seed_inheritance_can_be_edited_without_changing_the_offset() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = materialwaraq_engine::new_session();
     execute(&mut session, "graph.seed", &json!({"seed": 17, "inheritance": "absolute"})).unwrap();
     execute(&mut session, "graph.seed", &json!({"inheritance": "relativeToParent"})).unwrap();
     let graph = session.graph().unwrap();
-    assert_eq!((graph.seed, graph.seed_mode), (17, materialcraft_engine::core::ParameterInheritance::RelativeToParent));
+    assert_eq!((graph.seed, graph.seed_mode), (17, materialwaraq_engine::core::ParameterInheritance::RelativeToParent));
     assert!(execute(&mut session, "graph.seed", &json!({"seed": 3, "inheritance": "unknown"})).is_err());
     assert_eq!(session.graph().unwrap().seed, 17);
 }

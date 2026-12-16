@@ -4,13 +4,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use craft_host::queue::Cancel;
-use craft_ui::primitives::{LoadFailure, LoadedPicture, Revision, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails};
-use craft_ui::shell::ThumbKey;
+use waraq_host::queue::Cancel;
+use waraq_ui::primitives::{LoadFailure, LoadedPicture, Revision, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails};
+use waraq_ui::shell::ThumbKey;
 use egui::ColorImage;
-use materialcraft_engine::NodeLibrary;
-use materialcraft_engine::image::{Image, Kind};
-use materialcraft_engine::nodes::{CookContext, catalog, resolve_params};
+use materialwaraq_engine::NodeLibrary;
+use materialwaraq_engine::image::{Image, Kind};
+use materialwaraq_engine::nodes::{CookContext, catalog, resolve_params};
 
 /// The persistence and clear epoch of the app's picture stores; the stores themselves live in the context, so the
 /// app builds this without one.
@@ -124,7 +124,7 @@ fn library_pixels(
     let fingerprint = disk.as_ref().filter(|disk| disk.enabled()).and_then(|_| match key {
         LibraryThumb::Node(id) => {
             use sha2::Digest;
-            Some(sha2::Sha256::digest(format!("materialcraft-atomic-preview-v1:{id}")).into())
+            Some(sha2::Sha256::digest(format!("materialwaraq-atomic-preview-v1:{id}")).into())
         }
         LibraryThumb::Graph { package, graph } => library.preview_fingerprint(package, graph, cancel.flag()),
     });
@@ -169,23 +169,23 @@ impl ThumbSource<ThumbKey> for TemplateSource {
 
 /// Cooks template `id` and renders it on the studio sphere at `side`.
 fn render_template(id: &str, side: u32, cancel: &Cancel) -> Result<LoadedPicture, LoadFailure> {
-    let light = materialcraft_render::Lighting::new("studio");
-    let scene = materialcraft_render::Scene::builtin("sphere");
-    let settings = materialcraft_render::Settings { distance: 2.7, supersample: 2, ..Default::default() };
-    let mut session = materialcraft_engine::Session::new(materialcraft_engine::core::Package::new("t"));
-    session.pkg.graphs.push(materialcraft_engine::samples::template(id, "t", 8).map_err(|_| LoadFailure::Missing)?);
-    session.material_preview = materialcraft_engine::MaterialPreview::for_graph(&session.pkg, 0);
+    let light = materialwaraq_render::Lighting::new("studio");
+    let scene = materialwaraq_render::Scene::builtin("sphere");
+    let settings = materialwaraq_render::Settings { distance: 2.7, supersample: 2, ..Default::default() };
+    let mut session = materialwaraq_engine::Session::new(materialwaraq_engine::core::Package::new("t"));
+    session.pkg.graphs.push(materialwaraq_engine::samples::template(id, "t", 8).map_err(|_| LoadFailure::Missing)?);
+    session.material_preview = materialwaraq_engine::MaterialPreview::for_graph(&session.pkg, 0);
     session.preview_size = Some(256);
     session.cook();
-    let maps = materialcraft_render::Maps::from_usages(session.material_maps());
-    let rgba = materialcraft_render::render_cancellable(&scene, &maps, &light, &settings, side, side, cancel.flag()).ok_or(LoadFailure::Missing)?;
+    let maps = materialwaraq_render::Maps::from_usages(session.material_maps());
+    let rgba = materialwaraq_render::render_cancellable(&scene, &maps, &light, &settings, side, side, cancel.flag()).ok_or(LoadFailure::Missing)?;
     Ok(LoadedPicture::Image(ColorImage::from_rgba_unmultiplied([side as usize; 2], &rgba)))
 }
 
 impl Thumbs {
     /// The store of node output pictures, kept in the context.
     pub fn nodes(&self, ctx: &egui::Context) -> Thumbnails<NodeThumb> {
-        Thumbnails::in_context(ctx, "materialcraft-node-thumbs", ThumbnailOptions::new().max_side(96))
+        Thumbnails::in_context(ctx, "materialwaraq-node-thumbs", ThumbnailOptions::new().max_side(96))
     }
 
     /// The store of the library's pictures, kept in the context: one render at a time, so the foreground cook keeps
@@ -196,13 +196,13 @@ impl Thumbs {
         let options = ThumbnailOptions::new().max_side(80).lanes(lanes);
         // A thread even under a headless app's inline host jobs, which would render every visible tile in one frame.
         #[cfg(not(target_arch = "wasm32"))]
-        let options = options.jobs(craft_host::default_jobs());
-        Thumbnails::in_context(ctx, "materialcraft-library-thumbs", options)
+        let options = options.jobs(waraq_host::default_jobs());
+        Thumbnails::in_context(ctx, "materialwaraq-library-thumbs", options)
     }
 
     /// The store of template pictures, kept in the context.
     pub fn templates(&self, ctx: &egui::Context) -> Thumbnails<ThumbKey> {
-        Thumbnails::in_context(ctx, "materialcraft-template-thumbs", ThumbnailOptions::new().max_side(96))
+        Thumbnails::in_context(ctx, "materialwaraq-template-thumbs", ThumbnailOptions::new().max_side(96))
     }
 
     /// The source that renders the library's pictures from `library`; `generation` is the session's
@@ -233,12 +233,12 @@ impl Thumbs {
 
     /// Opt in only for a native app window; offscreen harnesses never use the user's cache.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn enable_persistence(&mut self, prefs: materialcraft_engine::LibraryCachePrefs) {
+    pub fn enable_persistence(&mut self, prefs: materialwaraq_engine::LibraryCachePrefs) {
         self.persistence = Some(preview_cache_settings::PreviewCacheMaintenance::new(prefs));
     }
 
     /// Applies the cache preferences; a new `clear_epoch` drops every library picture so they render again.
-    pub fn configure_cache(&mut self, ctx: &egui::Context, _prefs: materialcraft_engine::LibraryCachePrefs, clear_epoch: u64) {
+    pub fn configure_cache(&mut self, ctx: &egui::Context, _prefs: materialwaraq_engine::LibraryCachePrefs, clear_epoch: u64) {
         let clear = clear_epoch != self.clear_epoch;
         self.clear_epoch = clear_epoch;
         #[cfg(not(target_arch = "wasm32"))]
@@ -285,9 +285,9 @@ fn render_native(id: &str, side: u32) -> Option<Vec<u8>> {
             }
 
             let gray = gray.as_ref()?;
-            Some(if port.id.contains("normal") || def.category.contains("Normal") && port.kind == materialcraft_engine::nodes::PortKind::Color {
-                normal.get_or_insert_with(|| materialcraft_engine::nodes::atomic::height_to_normal(gray, NORMAL_INTENSITY, false, true, false)).clone()
-            } else if port.kind == materialcraft_engine::nodes::PortKind::Color {
+            Some(if port.id.contains("normal") || def.category.contains("Normal") && port.kind == materialwaraq_engine::nodes::PortKind::Color {
+                normal.get_or_insert_with(|| materialwaraq_engine::nodes::atomic::height_to_normal(gray, NORMAL_INTENSITY, false, true, false)).clone()
+            } else if port.kind == materialwaraq_engine::nodes::PortKind::Color {
                 // A blue-to-sand palette distinguishes color inputs from the grayscale height
                 color.get_or_insert_with(|| gray.map(Kind::Color, |pixel| [0.15 + 0.7 * pixel[0], 0.35 + 0.3 * pixel[0], 0.8 - 0.5 * pixel[0], 1.0])).clone()
             } else if index == 1 {
@@ -301,7 +301,7 @@ fn render_native(id: &str, side: u32) -> Option<Vec<u8>> {
     let params = resolve_params(def, &BTreeMap::new());
     let ctx = CookContext {
         input_formats: &[],
-        format: materialcraft_engine::core::OutputFormat::U16,
+        format: materialwaraq_engine::core::OutputFormat::U16,
         w: side,
         h: side,
         seed: 3,

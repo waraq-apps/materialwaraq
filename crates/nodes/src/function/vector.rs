@@ -1,5 +1,5 @@
 use super::value_type::{dimensions, floats, integer_value, integers, intermediate_float_value as float_value};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 #[derive(Clone, Copy)]
 pub(super) enum PatternComponent {

@@ -1,5 +1,5 @@
 use super::{EvaluationContext, EvaluationState, compile, definition};
-use materialcraft_core::{FunctionGraph, Value};
+use materialwaraq_core::{FunctionGraph, Value};
 
 #[test]
 fn unconnected_typed_operations_use_their_operand_types() {

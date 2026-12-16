@@ -1,11 +1,11 @@
-use materialcraft_automation::headless::{Filesystem, Headless, RenderOptions};
-use materialcraft_engine::{
+use materialwaraq_automation::headless::{Filesystem, Headless, RenderOptions};
+use materialwaraq_engine::{
     execute,
     image::{Image, Kind},
     new_session,
     nodes::atomic::height_to_normal,
 };
-use materialcraft_render::{Lighting, Maps, Scene, Settings, render};
+use materialwaraq_render::{Lighting, Maps, Scene, Settings, render};
 use serde_json::json;
 
 #[test]
@@ -13,7 +13,7 @@ fn generated_normal_conventions_produce_the_same_surface_when_matched() {
     let height = Image::gray(32, 32, |x, y| ((x as f32 * 0.15).sin() + (y as f32 * 0.25).sin()) * 0.25 + 0.5);
     let opengl_normal = height_to_normal(&height, 8.0, false, false, false);
     let directx_normal = height_to_normal(&height, 8.0, true, false, false);
-    let normal_node = materialcraft_engine::nodes::find("normal").unwrap();
+    let normal_node = materialwaraq_engine::nodes::find("normal").unwrap();
 
     assert_eq!(normal_node.param("opengl").unwrap().default.as_bool(), Some(false));
 

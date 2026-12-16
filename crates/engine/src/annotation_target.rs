@@ -1,5 +1,5 @@
 use crate::{FrameContents, FunctionGraphTarget, Result, SelectionTarget, Session, commands::bad};
-use materialcraft_core::{CanvasAnnotations, Frame, NodeId, Value};
+use materialwaraq_core::{CanvasAnnotations, Frame, NodeId, Value};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 

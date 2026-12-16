@@ -3,7 +3,7 @@ use crate::{
     commands::{CommandSpec, bad, boolp, has_graph, node_param, strp},
     parameter_target::ParameterTarget,
 };
-use materialcraft_core::{BaseParameters, FunctionGraph, ValueType};
+use materialwaraq_core::{BaseParameters, FunctionGraph, ValueType};
 use serde_json::{Value as Json, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {

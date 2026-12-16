@@ -1,5 +1,5 @@
 use crate::AnnotationSelection;
-use materialcraft_core::{NodeId, Package};
+use materialwaraq_core::{NodeId, Package};
 
 #[derive(Clone)]
 pub(crate) struct Snapshot {

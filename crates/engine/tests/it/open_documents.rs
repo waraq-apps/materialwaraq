@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, core::Package, execute, file_cmds, formats, inspect};
+use materialwaraq_engine::{Session, core::Package, execute, file_cmds, formats, inspect};
 use serde_json::json;
 
 #[test]
@@ -45,7 +45,7 @@ fn closing_the_last_package_leaves_no_document_and_opening_does_not_restore_it()
 
 #[test]
 fn closing_all_packages_checks_edits_and_leaves_no_placeholder() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = materialwaraq_engine::new_session();
     execute(&mut session, "graph.node.add", &json!({"def": "uniform"})).unwrap();
     execute(&mut session, "file.newPackage", &json!({"name": "Second"})).unwrap();
 
@@ -90,7 +90,7 @@ fn opening_another_package_preserves_edits_selection_and_undo() {
 
 #[test]
 fn saving_a_new_file_preserves_its_identity_across_path_aliases() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-save-identity-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-save-identity-{}", std::process::id()));
     let files = directory.join("files");
     std::fs::create_dir_all(&files).unwrap();
     // Unix aliases exercise the same mismatch as Windows short paths and canonical prefixes
@@ -137,7 +137,7 @@ fn saving_a_new_file_preserves_its_identity_across_path_aliases() {
 
 #[test]
 fn save_all_writes_every_modified_package_with_a_file_and_lists_the_rest() {
-    let folder = std::env::temp_dir().join(format!("materialcraft-save-all-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("materialwaraq-save-all-{}", std::process::id()));
     std::fs::create_dir(&folder).unwrap();
     let first_path = folder.join("first.sbs");
     let saved_path = folder.canonicalize().unwrap().join("first.sbs");
@@ -234,7 +234,7 @@ fn a_new_package_resolves_reserved_graph_names() {
 /// again, so a backup recorded for its old revision does not hide the edit.
 #[test]
 fn an_inactive_edit_advances_the_revision_seen_after_activation() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = materialwaraq_engine::new_session();
     let first = session.document_id;
     execute(&mut session, "file.newPackage", &json!({"name": "Second"})).unwrap();
     let second = session.document_id;

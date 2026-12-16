@@ -1,7 +1,7 @@
 //! The 8-bit pixels the 2D view draws for an image
 
-use materialcraft_engine::View2d;
-use materialcraft_engine::image::{Image, Kind};
+use materialwaraq_engine::View2d;
+use materialwaraq_engine::image::{Image, Kind};
 
 /// 8-bit RGBA of `image` as the view's settings show it: the chosen channel, and brighter when
 /// the values are read as linear light

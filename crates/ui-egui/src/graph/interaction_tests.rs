@@ -1,9 +1,9 @@
 use egui::{Event, Modifiers, PointerButton, Pos2, vec2};
-use materialcraft_engine::{core::NodeId, new_session};
+use materialwaraq_engine::{core::NodeId, new_session};
 use serde_json::json;
 
 use super::frames::Frames;
-use crate::{MaterialCraftApp, UiState, menus};
+use crate::{MaterialWaraqApp, UiState, menus};
 
 fn drag(frames: &mut Frames, from: Pos2, to: Pos2) {
     frames.run(vec![Event::PointerMoved(from)], Modifiers::NONE);
@@ -72,7 +72,7 @@ fn placement_and_dragging_snap_by_default_and_can_be_disabled() {
         let from = frames.center(node);
         let zoom = frames.app.ui.graph_camera.zoom;
         drag(&mut frames, from, from + vec2(23.0, 7.0));
-        let expected = materialcraft_engine::graph_grid::snap_position([before[0] + 23.0 / zoom, before[1] + 7.0 / zoom], snapping.then_some(32));
+        let expected = materialwaraq_engine::graph_grid::snap_position([before[0] + 23.0 / zoom, before[1] + 7.0 / zoom], snapping.then_some(32));
         let after = frames.app.session.graph().unwrap().node(node).unwrap().pos;
         assert!((after[0] - expected[0]).abs() < 0.001 && (after[1] - expected[1]).abs() < 0.001, "{after:?} != {expected:?}");
         menus::invoke(&mut frames.app, &frames.ctx, "ui.graph.snapToGrid");
@@ -81,7 +81,7 @@ fn placement_and_dragging_snap_by_default_and_can_be_disabled() {
 
 #[test]
 fn pin_navigation_wraps_and_thumbnail_commands_keep_the_document() {
-    let mut app = MaterialCraftApp::headless(new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(new_session(), UiState::default());
     app.graph.view = egui::Rect::from_min_size(Pos2::ZERO, vec2(800.0, 600.0));
     let context = egui::Context::default();
     for position in [[100, 200], [700, 400]] {
@@ -122,29 +122,29 @@ fn frame_drag_selects_the_border_and_moves_comments_and_nodes_together() {
     let graph = frames.app.session.graph().unwrap();
     assert_eq!(graph.node(node).unwrap().pos, [128.0, 96.0]);
     assert_eq!(graph.comments[0].pos, [128.0, 252.0]);
-    assert_eq!(frames.app.session.annotation_selection, Some(materialcraft_engine::AnnotationSelection::Frame(id)));
+    assert_eq!(frames.app.session.annotation_selection, Some(materialwaraq_engine::AnnotationSelection::Frame(id)));
     frames.app.session.undo().unwrap();
     assert_eq!(frames.app.session.pkg, original);
 
     frames.run(Vec::new(), Modifiers::NONE);
     let comment = frames.app.graph.comments[0].1.center();
     frames.click(comment, Modifiers::NONE);
-    assert!(matches!(frames.app.session.annotation_selection, Some(materialcraft_engine::AnnotationSelection::Comment(_))));
+    assert!(matches!(frames.app.session.annotation_selection, Some(materialwaraq_engine::AnnotationSelection::Comment(_))));
     assert_eq!(crate::properties::title(&frames.app), "Comment - Properties");
 }
 
 #[test]
 fn standalone_function_canvas_wires_constants_and_marks_an_output() {
     let mut session = new_session();
-    materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
-    let mut function = materialcraft_engine::core::FunctionGraph::default();
-    let first = function.add_constant(materialcraft_engine::core::Value::Float(2.0));
-    let second = function.add_constant(materialcraft_engine::core::Value::Float(3.0));
+    materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+    let mut function = materialwaraq_engine::core::FunctionGraph::default();
+    let first = function.add_constant(materialwaraq_engine::core::Value::Float(2.0));
+    let second = function.add_constant(materialwaraq_engine::core::Value::Float(3.0));
     let multiply = function.add("mul", &[], None);
     function.nodes[1].pos = [0.0, 128.0];
     function.nodes[2].pos = [256.0, 64.0];
     function.output = Some(multiply);
-    materialcraft_engine::execute(&mut session, "graph.function.set", &json!({"function": function})).unwrap();
+    materialwaraq_engine::execute(&mut session, "graph.function.set", &json!({"function": function})).unwrap();
     let mut frames = Frames::new(session);
     let port =
         |frames: &Frames, node: u32, slot: &str| frames.app.graph.ports.iter().find(|port| port.node.0 == u64::from(node) && port.port == slot).unwrap().pos;
@@ -248,7 +248,7 @@ fn selected_pattern_subgraph_opens_with_control_e() {
 
 #[test]
 fn pattern_canvas_wires_moves_and_deletes_only_embedded_nodes() {
-    use materialcraft_engine::core::{PatternGraph, PatternNodeKind, Value};
+    use materialwaraq_engine::core::{PatternGraph, PatternNodeKind, Value};
 
     let mut frames = Frames::new(new_session());
     let owner = NodeId(frames.app.run("graph.node.add", json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
@@ -333,7 +333,7 @@ fn replacing_the_document_closes_the_embedded_graph() {
 
 #[test]
 fn pattern_dot_has_vertical_ports_and_can_be_wired_and_moved() {
-    use materialcraft_engine::core::{PatternGraph, PatternNodeKind, Value};
+    use materialwaraq_engine::core::{PatternGraph, PatternNodeKind, Value};
 
     let mut frames = Frames::new(new_session());
     let owner = NodeId(frames.app.run("graph.node.add", json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
@@ -362,8 +362,8 @@ fn pattern_dot_has_vertical_ports_and_can_be_wired_and_moved() {
 
 #[test]
 fn function_dots_wire_move_and_save_with_regular_card_geometry() {
-    use materialcraft_engine::core::{FunctionGraph, Value};
-    use materialcraft_engine::formats::sbs::{read_sbs, write_sbs};
+    use materialwaraq_engine::core::{FunctionGraph, Value};
+    use materialwaraq_engine::formats::sbs::{read_sbs, write_sbs};
 
     let mut frames = Frames::new(new_session());
     frames.app.run("file.new", json!({"kind": "function", "name": "Dot_sample"}));
@@ -471,7 +471,7 @@ fn processor_image_inputs_reveal_the_next_slot_and_keep_later_connections_visibl
         let target = frames.app.run("graph.node.add", json!({"def": definition, "at": [320, 0]})).unwrap()["id"].as_u64().unwrap();
         frames.app.ui.frame_all = true;
         frames.run(Vec::new(), Modifiers::NONE);
-        let prefix = materialcraft_engine::nodes::image_input_prefix(definition).unwrap();
+        let prefix = materialwaraq_engine::nodes::image_input_prefix(definition).unwrap();
         let visible = |frames: &Frames| {
             frames
                 .app
@@ -502,7 +502,7 @@ fn processor_image_inputs_reveal_the_next_slot_and_keep_later_connections_visibl
 
 #[test]
 fn every_canvas_keeps_properties_after_deselection() {
-    use materialcraft_engine::core::{FunctionGraph, Value};
+    use materialwaraq_engine::core::{FunctionGraph, Value};
 
     for kind in ["graph", "function", "pattern"] {
         let mut frames = Frames::new(new_session());
@@ -560,10 +560,10 @@ fn every_canvas_keeps_properties_after_deselection() {
 
 #[test]
 fn pattern_links_use_the_shared_pair_shortcut_and_preserve_node_selection() {
-    use materialcraft_engine::core::{PatternGraph, PatternNodeKind, Value};
+    use materialwaraq_engine::core::{PatternGraph, PatternNodeKind, Value};
 
     let mut session = new_session();
-    let owner = NodeId(materialcraft_engine::execute(&mut session, "graph.node.add", &json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
+    let owner = NodeId(materialwaraq_engine::execute(&mut session, "graph.node.add", &json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
     let mut graph = PatternGraph::with_root(PatternNodeKind::Switch);
     let first = graph.add(PatternNodeKind::Quadrant).unwrap();
     let second = graph.add(PatternNodeKind::Quadrant).unwrap();
@@ -571,7 +571,7 @@ fn pattern_links_use_the_shared_pair_shortcut_and_preserve_node_selection() {
     for (node, position) in graph.nodes.iter_mut().zip([[0.0, 0.0], [-200.0, 300.0], [200.0, 300.0]]) {
         node.position = position;
     }
-    materialcraft_engine::execute(&mut session, "graph.pattern.set", &json!({"id": owner.0, "pattern": graph})).unwrap();
+    materialwaraq_engine::execute(&mut session, "graph.pattern.set", &json!({"id": owner.0, "pattern": graph})).unwrap();
     let original = session.pkg.clone();
     let mut frames = Frames::new(session);
     frames.app.pattern_editor = Some(crate::pattern::PatternEditor::new(frames.app.session.graph, owner));
@@ -599,25 +599,25 @@ fn pattern_links_use_the_shared_pair_shortcut_and_preserve_node_selection() {
 
 #[test]
 fn fixed_function_inputs_remain_visible_and_stationary_when_connected() {
-    use materialcraft_engine::{FunctionGraphTarget, core::FunctionGraph};
+    use materialwaraq_engine::{FunctionGraphTarget, core::FunctionGraph};
 
     for definition in ["function", "pixel_processor", "value_processor"] {
         let mut session = new_session();
         let (target, owner) = if definition == "function" {
-            materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+            materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
             (FunctionGraphTarget::Graph, None)
         } else {
-            let id = materialcraft_engine::execute(&mut session, "graph.node.add", &json!({"def": definition})).unwrap()["id"].as_u64().unwrap();
+            let id = materialwaraq_engine::execute(&mut session, "graph.node.add", &json!({"def": definition})).unwrap()["id"].as_u64().unwrap();
             (FunctionGraphTarget::Parameter { node: NodeId(id), parameter: "function".into() }, Some(NodeId(id)))
         };
         let mut graph = FunctionGraph::default();
-        let source = graph.add_constant(materialcraft_engine::core::Value::Float(0.5));
+        let source = graph.add_constant(materialwaraq_engine::core::Value::Float(0.5));
         let greater = graph.add("gt", &[], None);
         let interpolation = graph.add("lerp", &[], None);
         for (node, position) in graph.nodes.iter_mut().zip([[0.0, 100.0], [350.0, 0.0], [350.0, 220.0]]) {
             node.pos = position;
         }
-        materialcraft_engine::execute(&mut session, "graph.function.set", &json!({"target": target, "function": graph})).unwrap();
+        materialwaraq_engine::execute(&mut session, "graph.function.set", &json!({"target": target, "function": graph})).unwrap();
         let mut frames = Frames::new(session);
         if let Some(owner) = owner {
             super::subgraph_navigation::open_function(&mut frames.app, owner, crate::function::FunctionTarget::Parameter("function".into()));
@@ -653,26 +653,26 @@ fn fixed_function_inputs_remain_visible_and_stationary_when_connected() {
 
 #[test]
 fn function_links_swap_and_delete_without_editing_the_parent_graph() {
-    use materialcraft_engine::{FunctionGraphTarget, core::FunctionGraph};
+    use materialwaraq_engine::{FunctionGraphTarget, core::FunctionGraph};
 
     for definition in ["function", "pixel_processor", "value_processor"] {
-        let mut session = materialcraft_engine::new_session();
+        let mut session = materialwaraq_engine::new_session();
         let (target, owner) = if definition == "function" {
-            materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+            materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
             (FunctionGraphTarget::Graph, None)
         } else {
-            let id = materialcraft_engine::execute(&mut session, "graph.node.add", &json!({"def": definition})).unwrap()["id"].as_u64().unwrap();
+            let id = materialwaraq_engine::execute(&mut session, "graph.node.add", &json!({"def": definition})).unwrap()["id"].as_u64().unwrap();
             (FunctionGraphTarget::Parameter { node: NodeId(id), parameter: "function".into() }, Some(NodeId(id)))
         };
         let mut graph = FunctionGraph::default();
-        let a = graph.add_constant(materialcraft_engine::core::Value::Float(1.0));
-        let b = graph.add_constant(materialcraft_engine::core::Value::Float(2.0));
+        let a = graph.add_constant(materialwaraq_engine::core::Value::Float(1.0));
+        let b = graph.add_constant(materialwaraq_engine::core::Value::Float(2.0));
         let subtract = graph.add("sub", &[a, b], None);
         graph.output = Some(subtract);
         for (node, position) in graph.nodes.iter_mut().zip([[0.0, -150.0], [0.0, 150.0], [450.0, 0.0]]) {
             node.pos = position;
         }
-        materialcraft_engine::execute(&mut session, "graph.function.set", &json!({"target": target, "function": graph})).unwrap();
+        materialwaraq_engine::execute(&mut session, "graph.function.set", &json!({"target": target, "function": graph})).unwrap();
         let mut frames = Frames::new(session);
         if let Some(owner) = owner {
             super::subgraph_navigation::open_function(&mut frames.app, owner, crate::function::FunctionTarget::Parameter("function".into()));
@@ -716,19 +716,19 @@ fn function_links_swap_and_delete_without_editing_the_parent_graph() {
 /// function graph runs, not the material graph's reroute row.
 #[test]
 fn a_function_links_menu_stays_open() {
-    use materialcraft_engine::{FunctionGraphTarget, core::FunctionGraph};
+    use materialwaraq_engine::{FunctionGraphTarget, core::FunctionGraph};
 
-    let mut session = materialcraft_engine::new_session();
-    materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+    let mut session = materialwaraq_engine::new_session();
+    materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
     let mut graph = FunctionGraph::default();
-    let a = graph.add_constant(materialcraft_engine::core::Value::Float(1.0));
-    let b = graph.add_constant(materialcraft_engine::core::Value::Float(2.0));
+    let a = graph.add_constant(materialwaraq_engine::core::Value::Float(1.0));
+    let b = graph.add_constant(materialwaraq_engine::core::Value::Float(2.0));
     let subtract = graph.add("sub", &[a, b], None);
     graph.output = Some(subtract);
     for (node, position) in graph.nodes.iter_mut().zip([[0.0, -150.0], [0.0, 150.0], [450.0, 0.0]]) {
         node.pos = position;
     }
-    materialcraft_engine::execute(&mut session, "graph.function.set", &json!({"target": FunctionGraphTarget::Graph, "function": graph})).unwrap();
+    materialwaraq_engine::execute(&mut session, "graph.function.set", &json!({"target": FunctionGraphTarget::Graph, "function": graph})).unwrap();
     let mut frames = Frames::new(session);
     let curve = frames.app.graph.wires.iter().find(|(wire, _)| wire.0 == NodeId(u64::from(subtract)) && wire.1 == "0").unwrap().1;
     right_click(&mut frames, Frames::wire_midpoint(&curve));
@@ -840,19 +840,19 @@ fn review_library_drop_respects_grid_preference() {
         frames.run(vec![Event::PointerMoved(position)], Modifiers::NONE);
         frames.run(vec![Event::PointerButton { pos: position, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE }], Modifiers::NONE);
         // A Library tile's press starts the framework drag its drop target takes
-        let env = craft_ui::runtime::env::Env::of_root(&frames.ctx);
+        let env = waraq_ui::runtime::env::Env::of_root(&frames.ctx);
         let payload = std::sync::Arc::new(super::LibraryDrag("node:blur".into()));
-        craft_ui::runtime::drag::start(
+        waraq_ui::runtime::drag::start(
             &frames.ctx,
             egui::Id::unique("library tile"),
             &env.view(),
             payload,
             Vec::new(),
-            craft_ui::runtime::drag::DragPreview::None,
+            waraq_ui::runtime::drag::DragPreview::None,
         );
         frames.run(vec![Event::PointerMoved(position)], Modifiers::NONE);
         let graph_position = frames.app.ui.graph_camera.view(frames.app.graph.view).to_doc(position);
-        let expected = materialcraft_engine::graph_grid::snap_position(
+        let expected = materialwaraq_engine::graph_grid::snap_position(
             [graph_position.x as f32 - super::NODE_W * 0.5, graph_position.y as f32 - 20.0],
             snapping.then_some(32),
         );
@@ -873,7 +873,7 @@ fn navigation_pins_can_be_selected_dragged_and_deleted() {
     for function in [false, true] {
         let mut session = new_session();
         if function {
-            materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+            materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
         }
         let mut frames = Frames::new(session);
         let camera = &frames.app.ui.graph_camera;
@@ -977,7 +977,7 @@ fn middle_drags_pan_and_the_wheel_zooms_at_the_pointer() {
 /// mouse wheel that reports points (a smooth-scrolling mouse) zooms as a notched one does.
 #[test]
 fn the_wheel_zooms_out_past_the_fit() {
-    let mut frames = Frames::new(materialcraft_engine::sample_session());
+    let mut frames = Frames::new(materialwaraq_engine::sample_session());
     frames.app.ui.frame_all = true;
     for _ in 0..4 {
         frames.run(Vec::new(), Modifiers::NONE);
@@ -1009,7 +1009,7 @@ fn has_menu_row(frames: &Frames, name: &str) -> bool {
     frames.access.as_ref().is_some_and(|tree| {
         tree.keys()
             .into_iter()
-            .any(|key| tree.role_of(key) == Some(craft_ui::runtime::access::Role::Node(egui::accesskit::Role::MenuItem)) && tree.name_of(key) == Some(name))
+            .any(|key| tree.role_of(key) == Some(waraq_ui::runtime::access::Role::Node(egui::accesskit::Role::MenuItem)) && tree.name_of(key) == Some(name))
     })
 }
 
@@ -1100,7 +1100,7 @@ fn the_fx_map_menu_can_frame_the_graph() {
         .keys()
         .into_iter()
         .find(|key| {
-            tree.role_of(*key) == Some(craft_ui::runtime::access::Role::Node(egui::accesskit::Role::MenuItem)) && tree.name_of(*key) == Some("Frame all")
+            tree.role_of(*key) == Some(waraq_ui::runtime::access::Role::Node(egui::accesskit::Role::MenuItem)) && tree.name_of(*key) == Some("Frame all")
         })
         .expect("the menu has a Frame all row");
     assert!(!tree.is_disabled_key(row), "Frame all runs a registered command");
@@ -1119,8 +1119,8 @@ fn the_graph_menu_has_no_cut_and_lists_the_pins_after_select_all() {
     assert!(top("Select all") < top("Previous pin"), "Previous pin follows Select all");
     assert!(top("Previous pin") < top("Next pin") && top("Next pin") < top("Copy selection"), "the pins sit between Select all and Copy");
 
-    let blur = craft_menu::Item::new(craft_keymap::CommandRef::with_params("graph.node.add", json!({"def": "blur"})), "Blur".to_owned());
-    assert_eq!(super::add_node_menu::node_icon(&blur), Some(craft_behavior::IconId::new("droplet")));
+    let blur = waraq_menu::Item::new(waraq_keymap::CommandRef::with_params("graph.node.add", json!({"def": "blur"})), "Blur".to_owned());
+    assert_eq!(super::add_node_menu::node_icon(&blur), Some(waraq_behavior::IconId::new("droplet")));
 }
 
 /// The side of the largest textured shape (an icon) painted inside `rect` last frame.
@@ -1190,11 +1190,11 @@ fn the_fx_map_toolbar_adds_its_nodes() {
             .and_then(|editor| editor.current(&frames.app))
             .map_or(0, |graph| graph.nodes.iter().filter(|node| node.kind == kind).count())
     };
-    let before = count(&frames, materialcraft_engine::core::PatternNodeKind::Switch);
+    let before = count(&frames, materialwaraq_engine::core::PatternNodeKind::Switch);
     let button = frames.rect_of(egui::accesskit::Role::Button, "Switch");
     frames.click(button.center(), Modifiers::NONE);
     frames.run(Vec::new(), Modifiers::NONE);
-    assert_eq!(count(&frames, materialcraft_engine::core::PatternNodeKind::Switch), before + 1, "the Switch button adds a Switch");
+    assert_eq!(count(&frames, materialwaraq_engine::core::PatternNodeKind::Switch), before + 1, "the Switch button adds a Switch");
 }
 
 /// Guards the Add node menus' icons (review on #347): every Function operation and every FX-Map node has an icon the
@@ -1202,14 +1202,14 @@ fn the_fx_map_toolbar_adds_its_nodes() {
 #[test]
 fn every_add_node_row_has_an_icon_the_set_draws() {
     crate::app_icons::register();
-    let row = |params| craft_menu::Item::new(craft_keymap::CommandRef::with_params("ui.function.add", params), String::new());
-    for operation in materialcraft_engine::nodes::function::FUNCTIONS {
+    let row = |params| waraq_menu::Item::new(waraq_keymap::CommandRef::with_params("ui.function.add", params), String::new());
+    for operation in materialwaraq_engine::nodes::function::FUNCTIONS {
         let icon = super::add_node_menu::node_icon(&row(json!({"operation": operation.id}))).expect("an icon");
-        assert!(craft_ui::primitives::has_icon(&icon), "{}'s icon {icon:?} is in the set", operation.id);
+        assert!(waraq_ui::primitives::has_icon(&icon), "{}'s icon {icon:?} is in the set", operation.id);
     }
-    for kind in materialcraft_engine::core::PatternNodeKind::ALL {
+    for kind in materialwaraq_engine::core::PatternNodeKind::ALL {
         let icon = super::add_node_menu::node_icon(&row(json!({"kind": kind.native_id()}))).expect("an icon");
-        assert!(craft_ui::primitives::has_icon(&icon), "{kind:?}'s icon {icon:?} is in the set");
+        assert!(waraq_ui::primitives::has_icon(&icon), "{kind:?}'s icon {icon:?} is in the set");
     }
 
     for definition in ["pixel_processor", "fx_map"] {
@@ -1230,7 +1230,7 @@ fn every_add_node_row_has_an_icon_the_set_draws() {
 }
 
 /// The graph positions of every node of the open editor (material graph, Function graph or FX-Map).
-fn node_positions(app: &MaterialCraftApp) -> Vec<[f32; 2]> {
+fn node_positions(app: &MaterialWaraqApp) -> Vec<[f32; 2]> {
     // An open editor whose graph does not exist yet (a fresh processor's function) has no nodes.
     if let Some(editor) = &app.function_editor {
         return editor.current(app).map(|graph| graph.nodes.iter().map(|node| node.pos).collect()).unwrap_or_default();
@@ -1276,7 +1276,7 @@ fn a_node_added_from_the_canvas_menu_lands_where_the_menu_was_opened() {
             open_add_node(&mut frames, at);
         }
         let point = crate::annotation::camera(&frames.app).to_doc(at);
-        let expected = materialcraft_engine::graph_grid::snap_position([point.x as f32, point.y as f32], Some(frames.app.session.grid_size));
+        let expected = materialwaraq_engine::graph_grid::snap_position([point.x as f32, point.y as f32], Some(frames.app.session.grid_size));
         let before = node_positions(&frames.app);
         let row = frames.rect_of(egui::accesskit::Role::MenuItem, name);
         frames.click(row.center(), Modifiers::NONE);

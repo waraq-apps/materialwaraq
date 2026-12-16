@@ -39,7 +39,7 @@ impl ColorSpace {
 
     /// sRGB for the usages that carry color (base color, emissive…), raw for data maps
     pub fn for_usage(usage: &str) -> ColorSpace {
-        if materialcraft_formats::material::srgb_usage(usage) { ColorSpace::Srgb } else { ColorSpace::Raw }
+        if materialwaraq_formats::material::srgb_usage(usage) { ColorSpace::Srgb } else { ColorSpace::Raw }
     }
 
     pub fn encodes_srgb(self) -> bool {

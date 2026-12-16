@@ -1,8 +1,8 @@
 use super::sbs_value::{constant_xml, sbs_constant, sbs_constant_element, to_natural_value};
 use super::sbs_writer::SbsWriter;
 use super::xml::{child_element, child_value, children_named, parse_floats, xml_escape};
-use materialcraft_core::{FunctionGraph, FunctionNode, Value};
-use materialcraft_nodes::function;
+use materialwaraq_core::{FunctionGraph, FunctionNode, Value};
+use materialwaraq_nodes::function;
 use roxmltree::Node as XmlNode;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -50,7 +50,7 @@ pub(super) fn read(element: XmlNode<'_, '_>) -> Result<FunctionGraph, String> {
                 }
 
                 if let Some(instance) = &mut instance {
-                    instance.inputs.push(materialcraft_core::GraphPort { identifier: port.into(), type_code: 0 });
+                    instance.inputs.push(materialwaraq_core::GraphPort { identifier: port.into(), type_code: 0 });
                 } else {
                     // A newer connector contract must remain editable without running the older operation
                     missing = true;
@@ -142,7 +142,7 @@ pub(super) fn write(graph: &FunctionGraph, writer: &mut SbsWriter) -> Result<Str
         if node.missing.is_some() && !node.missing_data.is_empty() {
             // Only a bounded data element may be emitted; command input must not inject package XML
             let preserved =
-                craft_sbs::xml::validate_preserved_element(&node.missing_data, "funcDatas", 1 << 20, 100_000).ok_or("invalid preserved function data")?;
+                waraq_sbs::xml::validate_preserved_element(&node.missing_data, "funcDatas", 1 << 20, 100_000).ok_or("invalid preserved function data")?;
             output.push_str(preserved);
         } else if let Some(instance) = &node.instance {
             output.push_str(&super::function_instance::write(instance, writer));
@@ -168,7 +168,7 @@ pub(super) fn write(graph: &FunctionGraph, writer: &mut SbsWriter) -> Result<Str
 }
 
 pub(super) fn binding(identifier: &str, value: &Value) -> Result<FunctionGraph, String> {
-    let value_type = materialcraft_core::ValueType::of(value).ok_or("only scalar and vector parameters can be exposed")?;
+    let value_type = materialwaraq_core::ValueType::of(value).ok_or("only scalar and vector parameters can be exposed")?;
 
     Ok(FunctionGraph::input(identifier, value_type))
 }

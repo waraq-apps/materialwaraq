@@ -1,7 +1,7 @@
-use crate::MaterialCraftApp;
-use craft_behavior::IconId;
-use craft_theme::ControlSize;
-use craft_ui::{
+use crate::MaterialWaraqApp;
+use waraq_behavior::IconId;
+use waraq_theme::ControlSize;
+use waraq_ui::{
     bars::{Bar, BarItem, BarItems, BarKind, BreadcrumbBar, ItemDisplay},
     buttons::{IconButton, ToggleButton},
     contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _},
@@ -10,12 +10,12 @@ use craft_ui::{
     pickers::Select,
     runtime::commands::CommandRef,
 };
-use materialcraft_engine::core::{MAX_SIZE_LOG2, MIN_SIZE_LOG2};
+use materialwaraq_engine::core::{MAX_SIZE_LOG2, MIN_SIZE_LOG2};
 use serde_json::json;
 
 const ALIGN_MODES: [&str; 6] = ["left", "top", "hcenter", "vcenter", "hdistribute", "vdistribute"];
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
     let function = app.function_editor.is_some();
     let pattern = !function && crate::pattern::active(app);
     let selection = selection(app, function, pattern);
@@ -31,7 +31,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
     Bar::new(crate::i18n::tr("Graph tools"), BarKind::Tool).control_size(ControlSize::Sm).trailing(|ui, _| trailing(app, ui, function, pattern)).show(
         ui,
         |ui, _| {
-            let frame = IconButton::new(craft_ui::primitives::IconSpec::svg(IconId::new("corners-out"))).label(crate::i18n::tr("Frame all (F)"));
+            let frame = IconButton::new(waraq_ui::primitives::IconSpec::svg(IconId::new("corners-out"))).label(crate::i18n::tr("Frame all (F)"));
             frame_all = frame.show(ui).clicked();
 
             let align = ALIGN_MODES.iter().map(|mode| BarItem::new(CommandRef::with_params("graph.align", json!({"mode": mode}))));
@@ -48,7 +48,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
         let groups = if function {
             function_items(app)
         } else if pattern {
-            vec![materialcraft_engine::core::PatternNodeKind::ALL.iter().map(|kind| (kind.native_id(), None)).collect()]
+            vec![materialwaraq_engine::core::PatternNodeKind::ALL.iter().map(|kind| (kind.native_id(), None)).collect()]
         } else {
             atomic_items()
         };
@@ -63,12 +63,12 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
                 })
             });
             // Tool-sized icons, as large as the Add node menu rows' (review on #347).
-            BarItems::new(items.collect()).glyphs(craft_ui::style::GlyphRole::Tool).show(ui);
+            BarItems::new(items.collect()).glyphs(waraq_ui::style::GlyphRole::Tool).show(ui);
         });
     }
 }
 
-fn selection(app: &MaterialCraftApp, function: bool, pattern: bool) -> Vec<u64> {
+fn selection(app: &MaterialWaraqApp, function: bool, pattern: bool) -> Vec<u64> {
     if pattern {
         app.pattern_editor.as_ref().map(|editor| editor.selection.iter().copied().map(u64::from).collect()).unwrap_or_default()
     } else if function {
@@ -78,10 +78,10 @@ fn selection(app: &MaterialCraftApp, function: bool, pattern: bool) -> Vec<u64> 
     }
 }
 
-fn trailing(app: &mut MaterialCraftApp, ui: &mut egui::Ui, function: bool, pattern: bool) {
+fn trailing(app: &mut MaterialWaraqApp, ui: &mut egui::Ui, function: bool, pattern: bool) {
     Row::new().show(ui, |ui, _| {
         if super::subgraph_navigation::can_return(app) {
-            IconButton::command(craft_ui::primitives::IconSpec::svg(IconId::new("return_parent")), "ui.graph.parent")
+            IconButton::command(waraq_ui::primitives::IconSpec::svg(IconId::new("return_parent")), "ui.graph.parent")
                 .label(crate::i18n::tr("Return to parent graph"))
                 .show(ui);
             let crumbs = super::subgraph_navigation::crumbs(app);
@@ -99,14 +99,14 @@ fn trailing(app: &mut MaterialCraftApp, ui: &mut egui::Ui, function: bool, patte
                 parent_size(app, ui);
             }
             ToggleButton::new(crate::i18n::tr("Show node thumbnails"), Bind::bound(&mut app.ui.prefs.thumbnails))
-                .icon(craft_ui::primitives::IconSpec::svg(IconId::new("image")))
+                .icon(waraq_ui::primitives::IconSpec::svg(IconId::new("image")))
                 .icon_only()
                 .show(ui);
         }
     });
 }
 
-fn parent_size(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+fn parent_size(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
     let Ok(graph) = app.session.graph() else { return };
     // A size read from a file may lie past the largest entry; it shows as the largest
     let [width, height] = graph.size.map(|level| level.min(MAX_SIZE_LOG2));
@@ -128,7 +128,7 @@ fn atomic_items() -> Vec<Vec<QuickItem>> {
     ATOMIC_QUICK.iter().map(|group| group.iter().map(|(def, _)| (*def, None)).collect()).collect()
 }
 
-fn function_items(app: &MaterialCraftApp) -> Vec<Vec<QuickItem>> {
+fn function_items(app: &MaterialWaraqApp) -> Vec<Vec<QuickItem>> {
     use crate::function::library::QuickFace;
     let available = crate::function::library::available_operations(app);
     let item = |(operation, face): &(&'static str, QuickFace)| {
@@ -137,7 +137,7 @@ fn function_items(app: &MaterialCraftApp) -> Vec<Vec<QuickItem>> {
     crate::function::library::QUICK.iter().map(|group| group.iter().filter_map(item).collect()).collect()
 }
 
-fn annotation_frame(app: &MaterialCraftApp, selection: &[u64]) -> serde_json::Value {
+fn annotation_frame(app: &MaterialWaraqApp, selection: &[u64]) -> serde_json::Value {
     let bounds = app.graph.rects.iter().filter(|(id, _)| selection.contains(&id.0)).fold(egui::Rect::NOTHING, |bounds, (_, rect)| bounds.union(*rect));
     if !bounds.is_finite() {
         return json!({});

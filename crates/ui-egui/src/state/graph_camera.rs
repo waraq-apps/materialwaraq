@@ -1,5 +1,5 @@
-use craft_behavior::canvas::{CanvasView, ZoomFloor, ZoomScheme};
-use craft_behavior::kurbo::{Point, Size};
+use waraq_behavior::canvas::{CanvasView, ZoomFloor, ZoomScheme};
+use waraq_behavior::kurbo::{Point, Size};
 use serde::{Deserialize, Serialize};
 
 /// The graph view's camera: the graph point at the view's top-left corner, and the zoom in points per graph unit

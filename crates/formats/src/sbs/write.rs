@@ -3,7 +3,7 @@ use super::{
     sbs_writer::SbsWriter,
 };
 use crate::Result;
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 use std::collections::BTreeMap;
 
 /// Schema revision to declare when writing a package, including packages with older app-release headers.
@@ -25,5 +25,5 @@ pub fn write_sbs(pkg: &Package) -> Result<Vec<u8>> {
     content.push_str("</content>");
 
     let dependencies = std::iter::once((SELF_DEPENDENCY, SELF_DEPENDENCY_UID)).chain(writer.external_packages.iter().map(|(file, uid)| (file.as_str(), *uid)));
-    Ok(craft_sbs::write_package(&pkg.name, format_version, UPDATER_VERSION, dependencies, &content))
+    Ok(waraq_sbs::write_package(&pkg.name, format_version, UPDATER_VERSION, dependencies, &content))
 }

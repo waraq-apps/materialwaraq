@@ -1,26 +1,26 @@
 use super::caption::marked;
 use super::{input::input_editor, parameter::param_row, section};
-use crate::{MaterialCraftApp, edit_commit, i18n::tr};
-use craft_behavior::IconId;
-use craft_theme::Srgba;
-use craft_theme::variant::Tone;
-use craft_ui::buttons::Button;
-use craft_ui::choice::{Checkbox, Swatch, SwatchShape};
-use craft_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _, Sizing};
-use craft_ui::display::{Shade, Text};
-use craft_ui::layout_components::{Row, Stack};
-use craft_ui::notices::Notice;
-use craft_ui::primitives::IconSpec;
-use craft_ui::runtime::env::Env;
-use craft_ui::style::{StyleCx, TypeRole};
-use craft_ui::text::TextField;
+use crate::{MaterialWaraqApp, edit_commit, i18n::tr};
+use waraq_behavior::IconId;
+use waraq_theme::Srgba;
+use waraq_theme::variant::Tone;
+use waraq_ui::buttons::Button;
+use waraq_ui::choice::{Checkbox, Swatch, SwatchShape};
+use waraq_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _, Sizing};
+use waraq_ui::display::{Shade, Text};
+use waraq_ui::layout_components::{Row, Stack};
+use waraq_ui::notices::Notice;
+use waraq_ui::primitives::IconSpec;
+use waraq_ui::runtime::env::Env;
+use waraq_ui::style::{StyleCx, TypeRole};
+use waraq_ui::text::TextField;
 use egui::Ui;
-use materialcraft_engine::core::{BaseParameter, ExposedParameter, ParameterInheritance, Value};
-use materialcraft_engine::nodes::ParameterDescriptor;
+use materialwaraq_engine::core::{BaseParameter, ExposedParameter, ParameterInheritance, Value};
+use materialwaraq_engine::nodes::ParameterDescriptor;
 use serde_json::json;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
-    let definition = materialcraft_engine::nodes::find(&node.def);
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, node: &materialwaraq_engine::core::Node) {
+    let definition = materialwaraq_engine::nodes::find(&node.def);
 
     // Header: label (renamable) and description
     let color = {
@@ -99,7 +99,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft
     });
 }
 
-fn base_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
+fn base_params(app: &mut MaterialWaraqApp, ui: &mut Ui, node: &materialwaraq_engine::core::Node) {
     for parameter in BaseParameter::ALL {
         let descriptor = ParameterDescriptor::base(parameter);
         let driven = super::parameter_control::row(app, ui, node, &descriptor, Some(parameter), |_, _, _| {});
@@ -113,7 +113,7 @@ fn base_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_eng
                 if !editable && let Some(result) = app.session.cooked.nodes.get(&node.id) {
                     value = match parameter {
                         BaseParameter::Format => {
-                            BaseParameter::Format.value(&materialcraft_engine::core::BaseParameters { format: result.base.format, ..Default::default() })
+                            BaseParameter::Format.value(&materialwaraq_engine::core::BaseParameters { format: result.base.format, ..Default::default() })
                         }
                         BaseParameter::PixelRatio => Value::Int(result.base.pixel_ratio),
                         BaseParameter::Tiling => Value::Int(i32::from(result.base.tiling[0]) | (i32::from(result.base.tiling[1]) << 1)),
@@ -152,7 +152,7 @@ fn base_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_eng
     }
 }
 
-fn size_control(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
+fn size_control(app: &mut MaterialWaraqApp, ui: &mut Ui, node: &materialwaraq_engine::core::Node) {
     let key = (app.session.graph, node.id);
     let mut linked = app.size_links.get(&key).copied().unwrap_or(node.base.size[0] == node.base.size[1]);
     let toggled = Checkbox::new(Bind::given(linked)).label(tr("Link width and height")).show(ui).events;
@@ -161,7 +161,7 @@ fn size_control(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_en
         app.size_links.insert(key, on);
     }
 
-    let absolute = node.base.size_mode == materialcraft_engine::core::SizeMode::Absolute;
+    let absolute = node.base.size_mode == materialwaraq_engine::core::SizeMode::Absolute;
     for (axis, label) in [(0, "Width"), (1, "Height")] {
         let caption = if absolute {
             format!("{}: {} px", tr(label), 1u32 << node.base.size[axis].clamp(4, 13))
@@ -182,8 +182,8 @@ fn size_control(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_en
     }
 }
 
-fn instance_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
-    let Some((_, subgraph)) = materialcraft_engine::eval::instance_graph(&app.session.pkg, node) else {
+fn instance_params(app: &mut MaterialWaraqApp, ui: &mut Ui, node: &materialwaraq_engine::core::Node) {
+    let Some((_, subgraph)) = materialwaraq_engine::eval::instance_graph(&app.session.pkg, node) else {
         let _ = Text::new(tr("The instanced graph is missing")).tone(Tone::Bad).show(ui);
         return;
     };
@@ -205,7 +205,7 @@ fn instance_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft
         let unsaved = saved.as_ref().is_some_and(|saved| saved.get(&entry.id) != node.params.get(&entry.id));
         let descriptor = ParameterDescriptor::for_node(&app.session.pkg, node, &entry.id);
         let current = node.params.get(&entry.id).unwrap_or_else(|| descriptor.as_ref().map_or(&entry.default, |descriptor| &descriptor.default)).clone();
-        let literal = |app: &mut MaterialCraftApp, ui: &mut Ui, actions: super::parameter::Actions<'_>| {
+        let literal = |app: &mut MaterialWaraqApp, ui: &mut Ui, actions: super::parameter::Actions<'_>| {
             input_editor(app, ui, &entry, &current, unsaved, actions, |app, events| {
                 let _ = edit_commit::send(app, events, "graph.node.param", |value| json!({"id": node.id.0, "param": entry.id, "value": value}));
             });
@@ -227,21 +227,21 @@ mod tests {
         Harness,
         kittest::{By, NodeT as _, Queryable},
     };
-    use materialcraft_engine::core::NodeId;
+    use materialwaraq_engine::core::NodeId;
 
     /// Guards each base enum showing its own value: a fresh node's Pixel ratio reads production's default, Stretch,
     /// whatever the dropdowns before it show.
     #[test]
     fn base_enums_show_their_own_values() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         let id = NodeId(app.run("graph.node.add", json!({"def": "curve"})).unwrap()["id"].as_u64().unwrap());
         let mut harness = Harness::builder()
             .with_size(egui::vec2(260.0, 900.0))
             .with_context_setup(|ctx| {
-                MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
             })
             .build_ui_state(
-                move |ui, app: &mut MaterialCraftApp| {
+                move |ui, app: &mut MaterialWaraqApp| {
                     let node = app.session.graph().unwrap().node(id).unwrap().clone();
                     base_params(app, ui, &node);
                 },
@@ -259,7 +259,7 @@ mod tests {
     /// fills the panel's width.
     #[test]
     fn parameter_rows_show_one_caption_and_line_up() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         app.session.graph_mut().unwrap().name = "Source".into();
         app.run("graph.node.add", json!({"def": "output"})).unwrap();
         for (id, label) in [("gap", "Gap"), ("middle", "Middle size")] {
@@ -272,10 +272,10 @@ mod tests {
         let mut harness = Harness::builder()
             .with_size(egui::vec2(width, 1400.0))
             .with_context_setup(|ctx| {
-                MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
             })
             .build_ui_state(
-                move |ui, app: &mut MaterialCraftApp| {
+                move |ui, app: &mut MaterialWaraqApp| {
                     let node = app.session.graph().unwrap().node(instance).unwrap().clone();
                     base_params(app, ui, &node);
                     instance_params(app, ui, &node);
@@ -296,7 +296,7 @@ mod tests {
 
     #[test]
     fn instance_properties_show_current_source_values_and_local_overrides() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         app.session.graph_mut().unwrap().name = "Source".into();
         app.run("graph.node.add", json!({"def": "output"})).unwrap();
         app.run("graph.exposed.add", json!({"id": "amount", "label": "Amount", "default": 0.25})).unwrap();
@@ -306,17 +306,17 @@ mod tests {
         let mut harness = Harness::builder()
             .with_size(egui::vec2(420.0, 200.0))
             .with_context_setup(|ctx| {
-                MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
             })
             .build_ui_state(
-                move |ui, app: &mut MaterialCraftApp| {
+                move |ui, app: &mut MaterialWaraqApp| {
                     let node = app.session.graph().unwrap().node(instance).unwrap().clone();
                     instance_params(app, ui, &node);
                 },
                 app,
             );
         harness.run();
-        let shown = |harness: &Harness<'_, MaterialCraftApp>| {
+        let shown = |harness: &Harness<'_, MaterialWaraqApp>| {
             let field = harness.get(By::new().role(egui::accesskit::Role::SpinButton).label("Amount"));
             field.value().and_then(|text| text.parse::<f64>().ok())
         };
@@ -330,17 +330,17 @@ mod tests {
     }
 
     /// The node properties of a fresh Blur in a harness.
-    fn blur_harness() -> Harness<'static, MaterialCraftApp> {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+    fn blur_harness() -> Harness<'static, MaterialWaraqApp> {
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
         let id = NodeId(app.run("graph.node.add", json!({"def": "blur"})).unwrap()["id"].as_u64().unwrap());
         app.session.modified = false;
         Harness::builder()
             .with_size(egui::vec2(320.0, 1200.0))
             .with_context_setup(|ctx| {
-                MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
             })
             .build_ui_state(
-                move |ui, app: &mut MaterialCraftApp| {
+                move |ui, app: &mut MaterialWaraqApp| {
                     let node = app.session.graph().unwrap().node(id).unwrap().clone();
                     show(app, ui, &node);
                 },
@@ -395,7 +395,7 @@ mod tests {
     fn an_edited_parameter_shows_the_unsaved_mark_until_a_save() {
         let mut harness = blur_harness();
         harness.run();
-        let shows = |harness: &Harness<'_, MaterialCraftApp>, label: &str| harness.query_all(By::new().label(label)).next().is_some();
+        let shows = |harness: &Harness<'_, MaterialWaraqApp>, label: &str| harness.query_all(By::new().label(label)).next().is_some();
         assert!(!shows(&harness, "Intensity *"), "a saved value carries no mark");
         let id =
             harness.state().session.selection.first().copied().or_else(|| harness.state().session.graph().unwrap().nodes.last().map(|node| node.id)).unwrap();

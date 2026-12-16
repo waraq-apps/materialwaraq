@@ -1,14 +1,14 @@
 use super::*;
-use materialcraft_engine::core::NodeId;
+use materialwaraq_engine::core::NodeId;
 use serde_json::json;
 
 /// Create a headless material editor for library interactions.
-fn app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default())
+fn app() -> MaterialWaraqApp {
+    MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default())
 }
 
 /// Collect labels visible under the current library filter.
-fn labels(app: &MaterialCraftApp) -> Vec<String> {
+fn labels(app: &MaterialWaraqApp) -> Vec<String> {
     let entries = app.session.library_entries();
     visible(app, &entries, &LibraryTarget::of(app)).into_iter().map(|entry| entry.label.clone()).collect()
 }
@@ -26,8 +26,8 @@ fn catalog_hits_share_entries_and_replaced_packages_release_them() {
 
         // Through the engine's replace path, as a reload does: it is what tells the cache the sources changed
         let mut package = app.session.pkg.clone();
-        package.dependencies.insert(path.into(), Arc::new(materialcraft_engine::core::Package::new(name)));
-        materialcraft_engine::file_cmds::replace_package(&mut app.session, package, None);
+        package.dependencies.insert(path.into(), Arc::new(materialwaraq_engine::core::Package::new(name)));
+        materialwaraq_engine::file_cmds::replace_package(&mut app.session, package, None);
         let replacement = entries(&mut app);
 
         assert!(previous.upgrade().is_none());
@@ -44,7 +44,7 @@ fn catalog_hits_share_entries_and_replaced_packages_release_them() {
 #[test]
 fn open_package_graphs_are_explorer_resources_not_library_entries() {
     let mut app = app();
-    let mut graph = materialcraft_engine::core::Graph::new("Reusable source");
+    let mut graph = materialwaraq_engine::core::Graph::new("Reusable source");
     graph.add_node("output", [0.0; 2]);
     app.session.pkg.graphs.push(graph);
     app.ui.library_search = "Reusable source".into();
@@ -253,17 +253,17 @@ mod panel {
 
     use super::*;
 
-    fn harness() -> Harness<'static, MaterialCraftApp> {
-        let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    fn harness() -> Harness<'static, MaterialWaraqApp> {
+        let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
         let mut harness = Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
-            MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
             app
         });
         harness.run_steps(4);
         harness
     }
 
-    fn click(h: &mut Harness<'static, MaterialCraftApp>, role: egui::accesskit::Role, label: &str) {
+    fn click(h: &mut Harness<'static, MaterialWaraqApp>, role: egui::accesskit::Role, label: &str) {
         h.get(By::new().role(role).label(label)).click();
         h.run_steps(3);
     }

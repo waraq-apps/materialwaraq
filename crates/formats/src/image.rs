@@ -1,7 +1,7 @@
 use crate::{Depth, FormatError, Result, guard};
-use craft_image_codecs::{ChannelLayout, CodecError, DecodeOptions, EncodeOptions, Format, Limits as CodecLimits, SampleType};
-use craft_texture::{Image, Kind, Limits, MAX_SIDE, linear_to_srgb, srgb_to_linear};
-use materialcraft_nodes::BitmapColorSpace;
+use waraq_image_codecs::{ChannelLayout, CodecError, DecodeOptions, EncodeOptions, Format, Limits as CodecLimits, SampleType};
+use waraq_texture::{Image, Kind, Limits, MAX_SIDE, linear_to_srgb, srgb_to_linear};
+use materialwaraq_nodes::BitmapColorSpace;
 
 const MAX_DECODE_BYTES: u64 = 1 << 30;
 
@@ -23,25 +23,25 @@ pub fn decode_with_color_space(bytes: &[u8], space: BitmapColorSpace) -> Result<
 
     let limits = CodecLimits::new(MAX_SIDE, MAX_SIDE, u64::from(MAX_SIDE) * u64::from(MAX_SIDE), MAX_DECODE_BYTES);
     let opts = DecodeOptions { limits, keep_orientation: true };
-    let format = craft_image_codecs::detect(bytes).unwrap_or(Format::Tga);
+    let format = waraq_image_codecs::detect(bytes).unwrap_or(Format::Tga);
     let failed = || FormatError::Image("the decoder failed on this file".into());
     let codec_error = |error: CodecError| match error {
         CodecError::LimitExceeded(message) => FormatError::Image(message),
         error => FormatError::Image(error.to_string()),
     };
-    let decoded = guard(|| craft_image_codecs::decode_as_with(format, bytes, &opts).map_err(codec_error), failed)?;
+    let decoded = guard(|| waraq_image_codecs::decode_as_with(format, bytes, &opts).map_err(codec_error), failed)?;
     let (w, h) = decoded.dimensions();
     if w == 0 || h == 0 || w > MAX_SIDE || h > MAX_SIDE {
         return Err(FormatError::Image(format!("{w}x{h} is outside 1..={MAX_SIDE} pixels")));
     }
-    let png = if space == BitmapColorSpace::FromFile && format == Format::Png { materialcraft_core::png_raster_info(bytes) } else { None };
+    let png = if space == BitmapColorSpace::FromFile && format == Format::Png { materialwaraq_core::png_raster_info(bytes) } else { None };
     let stored = match space {
         BitmapColorSpace::Linear => true,
         BitmapColorSpace::Srgb => false,
         BitmapColorSpace::FromFile => png.is_some() || matches!(format, Format::Jpeg | Format::Bmp | Format::Tiff | Format::Tga),
     };
     let table = png.and_then(|info| {
-        let maximum = if info.format == materialcraft_core::OutputFormat::U8 { 255 } else { 65535 };
+        let maximum = if info.format == materialwaraq_core::OutputFormat::U8 { 255 } else { 65535 };
         png_channel_table(bytes, maximum)
     });
     let float = decoded.sample_type().is_float();
@@ -77,7 +77,7 @@ pub fn decode_with_color_space(bytes: &[u8], space: BitmapColorSpace) -> Result<
 }
 
 fn png_channel_table(bytes: &[u8], maximum: u32) -> Option<Vec<f32>> {
-    let metadata = craft_image_codecs::png_probe::color_chunks(bytes)?;
+    let metadata = waraq_image_codecs::png_probe::color_chunks(bytes)?;
     if metadata.srgb {
         return None;
     }
@@ -140,18 +140,18 @@ pub fn encode(image: &Image, ext: &str, depth: Depth, srgb: bool) -> Result<Vec<
                 [p[0], p[1], p[2]]
             })
             .collect();
-        craft_image_codecs::Image::from_f32(w, h, ChannelLayout::Rgb, &data)
+        waraq_image_codecs::Image::from_f32(w, h, ChannelLayout::Rgb, &data)
     } else if depth != Depth::U8 && sixteen_ok {
         if color {
             let data: Vec<u16> = (0..pixel_count).flat_map(|i| pixel(i).map(quantize_u16)).collect();
-            craft_image_codecs::Image::from_u16(w, h, ChannelLayout::Rgba, &data)
+            waraq_image_codecs::Image::from_u16(w, h, ChannelLayout::Rgba, &data)
         } else {
             let data: Vec<u16> = (0..pixel_count).map(|i| quantize_u16(pixel(i)[0])).collect();
-            craft_image_codecs::Image::from_u16(w, h, ChannelLayout::Gray, &data)
+            waraq_image_codecs::Image::from_u16(w, h, ChannelLayout::Gray, &data)
         }
     } else if color && format != Format::Jpeg {
         let data: Vec<u8> = (0..pixel_count).flat_map(|i| pixel(i).map(quantize_u8)).collect();
-        craft_image_codecs::Image::from_u8(w, h, ChannelLayout::Rgba, data)
+        waraq_image_codecs::Image::from_u8(w, h, ChannelLayout::Rgba, data)
     } else if color {
         let data: Vec<u8> = (0..pixel_count)
             .flat_map(|i| {
@@ -159,16 +159,16 @@ pub fn encode(image: &Image, ext: &str, depth: Depth, srgb: bool) -> Result<Vec<
                 [quantize_u8(p[0]), quantize_u8(p[1]), quantize_u8(p[2])]
             })
             .collect();
-        craft_image_codecs::Image::from_u8(w, h, ChannelLayout::Rgb, data)
+        waraq_image_codecs::Image::from_u8(w, h, ChannelLayout::Rgb, data)
     } else {
         let data: Vec<u8> = (0..pixel_count).map(|i| quantize_u8(pixel(i)[0])).collect();
-        craft_image_codecs::Image::from_u8(w, h, ChannelLayout::Gray, data)
+        waraq_image_codecs::Image::from_u8(w, h, ChannelLayout::Gray, data)
     }
     .map_err(|e| FormatError::Image(e.to_string()))?;
 
     // Match the JPEG quality and RGB sampling used before the shared encoder cutover.
     let opts = EncodeOptions { jpeg_quality: 75, jpeg_chroma_subsampling: false, embed_icc: false, embed_metadata: false, ..EncodeOptions::default() };
-    craft_image_codecs::encode(&codec_image, format, &opts).map_err(|e| FormatError::Image(e.to_string()))
+    waraq_image_codecs::encode(&codec_image, format, &opts).map_err(|e| FormatError::Image(e.to_string()))
 }
 
 #[cfg(test)]
@@ -185,7 +185,7 @@ mod transfer_tests {
             let prefix = [0xff, 0xc0, 0, 17, 8, 0, 16, 0, 16, 3];
             let frame = jpeg.windows(19).find(|segment| segment.starts_with(&prefix)).unwrap();
             let sampling = [frame[11], frame[14], frame[17]];
-            assert_eq!((craft_image_codecs::jpeg_quality(&jpeg), sampling), (Some(75), [0x11; 3]), "{extension}");
+            assert_eq!((waraq_image_codecs::jpeg_quality(&jpeg), sampling), (Some(75), [0x11; 3]), "{extension}");
         }
     }
 

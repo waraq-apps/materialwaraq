@@ -1,4 +1,4 @@
-use materialcraft_engine::{execute, new_session};
+use materialwaraq_engine::{execute, new_session};
 use serde_json::json;
 
 #[test]
@@ -321,7 +321,7 @@ fn reset_uses_a_built_in_scene_when_the_saved_custom_mesh_is_unavailable() {
 
     execute(&mut session, "view.3d.reset", &json!({})).unwrap();
 
-    assert_eq!(session.view3d.scene, materialcraft_engine::View3d::default().scene);
+    assert_eq!(session.view3d.scene, materialwaraq_engine::View3d::default().scene);
     assert_eq!(session.view3d.focal_length, 42.0);
 }
 
@@ -337,7 +337,7 @@ fn large_render_counts_clamp_before_narrowing() {
 
 #[test]
 fn a_state_file_brings_the_view_back_and_a_wrong_file_changes_nothing() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-view3d-state-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-view3d-state-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("view.json");
     let path_text = path.to_str().unwrap();
@@ -351,7 +351,7 @@ fn a_state_file_brings_the_view_back_and_a_wrong_file_changes_nothing() {
     execute(&mut session, "view.3d.reset", &json!({})).unwrap();
     execute(&mut session, "view.3d", &json!({"scene": "sphere"})).unwrap();
     execute(&mut session, "view.3d.loadState", &json!({"path": path_text})).unwrap();
-    assert_eq!(session.view3d, materialcraft_engine::View3d { scene: "sphere".into(), ..saved.clone() });
+    assert_eq!(session.view3d, materialwaraq_engine::View3d { scene: "sphere".into(), ..saved.clone() });
     execute(&mut session, "view.3d.loadState", &json!({"path": path_text, "mesh": true})).unwrap();
     assert_eq!(session.view3d, saved);
 
@@ -363,7 +363,7 @@ fn a_state_file_brings_the_view_back_and_a_wrong_file_changes_nothing() {
 
     let before = session.view3d.clone();
     for wrong in
-        ["", "{}", "[1, 2]", r#"{"format": "something-else", "version": 1, "view": {}}"#, r#"{"format": "materialcraft-3d-view", "version": 999, "view": {}}"#]
+        ["", "{}", "[1, 2]", r#"{"format": "something-else", "version": 1, "view": {}}"#, r#"{"format": "materialwaraq-3d-view", "version": 999, "view": {}}"#]
     {
         std::fs::write(&path, wrong).unwrap();
         assert!(execute(&mut session, "view.3d.loadState", &json!({"path": path_text})).is_err(), "{wrong}");
@@ -407,7 +407,7 @@ fn the_physical_size_of_the_graph_sizes_the_material_on_the_mesh() {
 #[cfg(unix)]
 #[test]
 fn view_file_commands_reject_a_named_pipe_without_waiting_for_a_writer() {
-    let path = std::env::temp_dir().join(format!("materialcraft-view-fifo-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("materialwaraq-view-fifo-{}", std::process::id()));
     let status = std::process::Command::new("mkfifo").arg(&path).status().unwrap();
     assert!(status.success());
 

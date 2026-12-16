@@ -30,7 +30,7 @@ fn slider_with_settings(
     value: &mut f32,
     range: std::ops::RangeInclusive<f32>,
     decimals: usize,
-    settings: Option<&materialcraft_engine::core::ExposedParameter>,
+    settings: Option<&materialwaraq_engine::core::ExposedParameter>,
     numeric_range: Option<std::ops::RangeInclusive<f32>>,
 ) -> Response {
     let tokens = Tokens::get(ui.ctx());
@@ -165,7 +165,7 @@ pub fn elided(painter: &egui::Painter, text: impl Into<String>, size: f32, color
 /// focus draws an inset accent outline. `tooltip` is its accessible name and tooltip. A
 /// non-finite, non-positive or oversized (over 4096 points) size gives an inert zero-size response.
 pub fn icon_button(ui: &mut Ui, icon: &str, tooltip: &str, selected: bool, size: f32) -> Response {
-    // P3(shell-w12): removed upstream: `craft_ui::buttons::{ButtonVisuals, IconButton, IconButtonStyle}`; a plain
+    // P3(shell-w12): removed upstream: `waraq_ui::buttons::{ButtonVisuals, IconButton, IconButtonStyle}`; a plain
     // painted well stands in until this file is deleted.
     let tk = Tokens::get(ui.ctx());
     let valid = size.is_finite() && size > 0.0 && size <= 4096.0;
@@ -258,7 +258,7 @@ pub fn chip(ui: &mut Ui, text: &str, on: bool) -> Response {
 /// the color changed.
 pub fn color_swatch(ui: &mut Ui, id: &str, linear: &mut [f32; 3], width: f32) -> bool {
     let tk = Tokens::get(ui.ctx());
-    let srgb = linear.map(|v| (materialcraft_engine::image::linear_to_srgb(v) * 255.0 + 0.5) as u8);
+    let srgb = linear.map(|v| (materialwaraq_engine::image::linear_to_srgb(v) * 255.0 + 0.5) as u8);
     let mut c = Color32::from_rgb(srgb[0], srgb[1], srgb[2]);
     let (rect, resp) = ui.allocate_exact_size(vec2(width, 18.0), Sense::click());
     name(&resp, egui::Role::ColorWell, id);
@@ -271,7 +271,7 @@ pub fn color_swatch(ui: &mut Ui, id: &str, linear: &mut [f32; 3], width: f32) ->
     // Open state lives in memory (`toggle_id` above); `from_response` alone shows it always.
     egui::Popup::from_response(&resp).id(popup).open_memory(None).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         if egui::color_picker::color_picker_color32(ui, &mut c, egui::color_picker::Alpha::Opaque) {
-            let lin = [c.r(), c.g(), c.b()].map(|v| materialcraft_engine::image::srgb_to_linear(v as f32 / 255.0));
+            let lin = [c.r(), c.g(), c.b()].map(|v| materialwaraq_engine::image::srgb_to_linear(v as f32 / 255.0));
             *linear = lin;
             changed = true;
         }

@@ -1,16 +1,16 @@
-use materialcraft_core::{PatternGraph, PatternNodeKind, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use materialwaraq_core::{PatternGraph, PatternNodeKind, Value};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
-fn render(region: [f32; 4], tiling: [f32; 4], tile: bool) -> materialcraft_nodes::CookResult {
+fn render(region: [f32; 4], tiling: [f32; 4], tile: bool) -> materialwaraq_nodes::CookResult {
     render_stamp(region, tiling, if tile { 3 } else { 0 }, [0.0; 2], [0.5; 2])
 }
 
-fn render_stamp(region: [f32; 4], tiling: [f32; 4], axes: i32, offset: [f32; 2], size: [f32; 2]) -> materialcraft_nodes::CookResult {
+fn render_stamp(region: [f32; 4], tiling: [f32; 4], axes: i32, offset: [f32; 2], size: [f32; 2]) -> materialwaraq_nodes::CookResult {
     render_culled_stamp(region, tiling, axes, offset, size, false)
 }
 
-fn render_culled_stamp(region: [f32; 4], tiling: [f32; 4], axes: i32, offset: [f32; 2], size: [f32; 2], cull: bool) -> materialcraft_nodes::CookResult {
+fn render_culled_stamp(region: [f32; 4], tiling: [f32; 4], axes: i32, offset: [f32; 2], size: [f32; 2], cull: bool) -> materialwaraq_nodes::CookResult {
     let mut graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
     graph.nodes[0].parameters.insert("patterntype".into(), Value::Int(2));
     graph.nodes[0].parameters.insert("patternsize".into(), Value::Float2(size));
@@ -27,7 +27,7 @@ fn render_culled_stamp(region: [f32; 4], tiling: [f32; 4], axes: i32, offset: [f
     );
     (definition.cook)(&CookContext {
         input_formats: &[],
-        format: materialcraft_core::OutputFormat::F32,
+        format: materialwaraq_core::OutputFormat::F32,
         w: 64,
         h: 64,
         seed: 0,
@@ -136,9 +136,9 @@ fn center_culling_uses_both_original_coordinates_before_repetition() {
 
 #[test]
 fn a_pattern_background_filters_stored_levels_and_requires_matching_channels() {
-    use craft_texture::{Image, Kind};
-    use materialcraft_core::OutputFormat;
-    use materialcraft_nodes::output_precision;
+    use waraq_texture::{Image, Kind};
+    use materialwaraq_core::OutputFormat;
+    use materialwaraq_nodes::output_precision;
 
     let definition = find("fx_map").unwrap();
     let field = Image::gray(32, 32, |x, y| (((17 * x + 113 * y + 59 * x * y + 19) * 7919) % 65536) as f32 / 65535.0);

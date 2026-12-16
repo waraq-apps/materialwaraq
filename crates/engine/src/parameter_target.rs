@@ -2,8 +2,8 @@ use crate::{
     FunctionGraphTarget, Result, Session,
     commands::{bad, node_param, strp},
 };
-use materialcraft_core::{BaseParameter, BaseParameters, FunctionGraph, Graph, NodeId, Value};
-use materialcraft_nodes::ParameterDescriptor;
+use materialwaraq_core::{BaseParameter, BaseParameters, FunctionGraph, Graph, NodeId, Value};
+use materialwaraq_nodes::ParameterDescriptor;
 use serde_json::Value as Json;
 
 #[derive(Clone, Debug)]
@@ -60,11 +60,11 @@ impl ParameterTarget {
         let node = graph.node(self.node())?;
         if self.function(graph).is_some() {
             let decoder = session.resource_decoder();
-            let mut options = materialcraft_eval::Options::new(&decoder);
+            let mut options = materialwaraq_eval::Options::new(&decoder);
             options.environment = session.environment;
             options.max_size = session.preview_size;
             options.only = Some(vec![self.node()]);
-            let cooked = materialcraft_eval::cook(&session.pkg, session.graph, &options, &session.cache);
+            let cooked = materialwaraq_eval::cook(&session.pkg, session.graph, &options, &session.cache);
             let result = cooked.nodes.get(&self.node()).ok_or_else(|| bad("graph.node.function", "parameter owner was not evaluated"))?;
             if let Some(error) = &result.error {
                 return Err(bad("graph.node.function", error.clone()));

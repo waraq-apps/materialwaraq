@@ -4,7 +4,7 @@ use super::{
     sbs_reader::{SbsReader, unique_name},
     xml::{child_element, child_value},
 };
-use materialcraft_core::{Package, Resource, ResourceBytes};
+use materialwaraq_core::{Package, Resource, ResourceBytes};
 use roxmltree::Node;
 
 pub(super) fn target(reference: &str) -> Option<String> {

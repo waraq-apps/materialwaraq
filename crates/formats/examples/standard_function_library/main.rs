@@ -28,8 +28,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let package = convert::package(&bytes, &source)?;
     let nodes: usize = package.graphs.iter().flat_map(|graph| graph.functions()).map(|function| function.nodes.len()).sum();
-    let saved = materialcraft_formats::sbs::write_sbs(&package)?;
-    materialcraft_formats::write_atomic(Path::new(&destination), &saved)?;
+    let saved = materialwaraq_formats::sbs::write_sbs(&package)?;
+    materialwaraq_formats::write_atomic(Path::new(&destination), &saved)?;
 
     eprintln!("Saved {} function graphs and {nodes} nodes to {destination}", package.graphs.len());
     eprintln!("Descriptions and layout were rewritten; source graph rights are unchanged.");

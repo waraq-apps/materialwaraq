@@ -1,5 +1,5 @@
 use super::FunctionDefinition;
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 pub(crate) struct Instruction {
     pub id: u32,

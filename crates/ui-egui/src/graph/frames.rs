@@ -1,12 +1,12 @@
-use crate::MaterialCraftApp;
-use craft_ui::testing::access::{AccessTree, tree_of};
+use crate::MaterialWaraqApp;
+use waraq_ui::testing::access::{AccessTree, tree_of};
 use egui::{Pos2, Rect, vec2};
-use materialcraft_engine::core::NodeId;
+use materialwaraq_engine::core::NodeId;
 
 /// The whole app in an offscreen egui context, driven one frame at a time
 pub(super) struct Frames {
     pub(super) ctx: egui::Context,
-    pub(super) app: MaterialCraftApp,
+    pub(super) app: MaterialWaraqApp,
     pub(super) time: f64,
     pub(super) canvas_text: Vec<String>,
     /// Each text painted over the canvas last frame, with its rect on screen and its ink.
@@ -20,14 +20,14 @@ pub(super) struct Frames {
 
 impl Frames {
     /// `session` after a few frames, so the canvas is laid out
-    pub(super) fn new(session: materialcraft_engine::Session) -> Frames {
+    pub(super) fn new(session: materialwaraq_engine::Session) -> Frames {
         let ctx = egui::Context::default();
         // The passes' access trees are read by `rect_of`; a context makes none unless asked
         ctx.enable_accesskit();
-        let app = MaterialCraftApp::headless(session, crate::UiState::default());
+        let app = MaterialWaraqApp::headless(session, crate::UiState::default());
         let mut f =
             Frames { ctx, app, time: 0.0, canvas_text: Vec::new(), canvas_runs: Vec::new(), access: None, textured: Vec::new(), size: vec2(1600.0, 960.0) };
-        MaterialCraftApp::install_headless_runtime(&f.ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&f.ctx, None).expect("runtime");
         f.logic();
         for _ in 0..3 {
             f.run(Vec::new(), egui::Modifiers::NONE);
@@ -59,7 +59,7 @@ impl Frames {
             .filter(|shape| matches!(&shape.shape, egui::Shape::Text(text) if self.app.graph.view.contains(text.pos)))
             .map(|shape| shape.shape.clone())
             .collect();
-        self.canvas_text = craft_ui::testing::text::painted(&canvas_shapes);
+        self.canvas_text = waraq_ui::testing::text::painted(&canvas_shapes);
         self.canvas_runs = canvas_shapes
             .iter()
             .filter_map(|shape| match shape {
@@ -93,7 +93,7 @@ impl Frames {
             .find(|key| {
                 self.access
                     .as_ref()
-                    .is_some_and(|tree| tree.role_of(*key) == Some(craft_ui::runtime::access::Role::Node(role)) && tree.name_of(*key) == Some(name))
+                    .is_some_and(|tree| tree.role_of(*key) == Some(waraq_ui::runtime::access::Role::Node(role)) && tree.name_of(*key) == Some(name))
             })
             .and_then(|key| self.access.as_ref().and_then(|tree| tree.bounds_of(key)))
             .unwrap_or_else(|| panic!("missing {role:?} control {name}"))

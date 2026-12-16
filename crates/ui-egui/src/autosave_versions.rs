@@ -6,12 +6,12 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
-use craft_atomic::{NewFilePermissions, WriteOptions};
-use materialcraft_engine::core::Package;
-use materialcraft_engine::formats::project::ProjectFiles;
+use waraq_atomic::{NewFilePermissions, WriteOptions};
+use materialwaraq_engine::core::Package;
+use materialwaraq_engine::formats::project::ProjectFiles;
 use sha2::{Digest, Sha256};
 
-const EXTENSION: &str = ".mcraft";
+const EXTENSION: &str = ".mwaraq";
 const LOCK_FILE: &str = ".recovery.lock";
 
 /// Saved documents share history by normalized path; untitled documents use workspace-local IDs
@@ -159,7 +159,7 @@ fn prune(folder: &Path, keep: u32, mut remove: impl FnMut(&Path) -> io::Result<(
 }
 
 pub(crate) fn save(folder: &Path, package: &Package, keep: u32) -> io::Result<()> {
-    let files = ProjectFiles::build(package, "autosave.mcraft", true).map_err(io::Error::other)?;
+    let files = ProjectFiles::build(package, "autosave.mwaraq", true).map_err(io::Error::other)?;
     save_with(folder, keep, |file| files.write_zip(file).map(|_| ()).map_err(io::Error::other))
 }
 
@@ -200,30 +200,30 @@ mod tests {
             save(&first, &wood, 2).unwrap();
         }
         save(&second, &wood, 1).unwrap();
-        std::fs::create_dir(first.join("99.mcraft")).unwrap();
-        std::fs::rename(first.join("4.mcraft"), first.join("04.mcraft")).unwrap();
+        std::fs::create_dir(first.join("99.mwaraq")).unwrap();
+        std::fs::rename(first.join("4.mwaraq"), first.join("04.mwaraq")).unwrap();
         save(&first, &wood, 2).unwrap();
 
-        assert!(!first.join("04.mcraft").exists());
-        assert!(first.join("5.mcraft").is_file());
-        assert!(first.join("6.mcraft").is_file());
-        assert!(first.join("99.mcraft").is_dir());
-        assert!(second.join("1.mcraft").is_file());
-        let archive = std::fs::read(first.join("6.mcraft")).unwrap();
-        assert!(materialcraft_engine::formats::project::read(&archive, "autosave.mcraft").is_ok());
+        assert!(!first.join("04.mwaraq").exists());
+        assert!(first.join("5.mwaraq").is_file());
+        assert!(first.join("6.mwaraq").is_file());
+        assert!(first.join("99.mwaraq").is_dir());
+        assert!(second.join("1.mwaraq").is_file());
+        let archive = std::fs::read(first.join("6.mwaraq")).unwrap();
+        assert!(materialwaraq_engine::formats::project::read(&archive, "autosave.mwaraq").is_ok());
     }
 
     #[test]
     fn an_occupied_version_name_does_not_block_recovery() {
         let root = tempfile::tempdir().unwrap();
-        let occupied = root.path().join("1.mcraft");
+        let occupied = root.path().join("1.mwaraq");
         std::fs::create_dir(&occupied).unwrap();
 
         save(root.path(), &Package::new("Wood"), 1).unwrap();
 
         assert!(occupied.is_dir());
-        let bytes = std::fs::read(root.path().join("2.mcraft")).unwrap();
-        assert!(materialcraft_engine::formats::project::read(&bytes, "autosave.mcraft").is_ok());
+        let bytes = std::fs::read(root.path().join("2.mwaraq")).unwrap();
+        assert!(materialwaraq_engine::formats::project::read(&bytes, "autosave.mwaraq").is_ok());
     }
 
     #[test]
@@ -238,7 +238,7 @@ mod tests {
                 scope.spawn(move || {
                     barrier.wait();
                     let mut package = Package::new("Same filename");
-                    package.graphs.push(materialcraft_engine::core::Graph::new(&format!("Graph {number}")));
+                    package.graphs.push(materialwaraq_engine::core::Graph::new(&format!("Graph {number}")));
                     save(folder, &package, 4).unwrap();
                 });
             }
@@ -248,7 +248,7 @@ mod tests {
         for copy in copies(folder).unwrap() {
             let (_, filename) = copy.unwrap();
             let archive = std::fs::read(folder.join(filename)).unwrap();
-            names.push(materialcraft_engine::formats::project::read(&archive, "autosave.mcraft").unwrap().pkg.graphs[0].name.clone());
+            names.push(materialwaraq_engine::formats::project::read(&archive, "autosave.mwaraq").unwrap().pkg.graphs[0].name.clone());
         }
 
         names.sort_unstable();
@@ -260,11 +260,11 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let package = Package::new("Wood");
         save(root.path(), &package, 2).unwrap();
-        let first = root.path().join("1.mcraft");
+        let first = root.path().join("1.mwaraq");
         let archive = std::fs::read(&first).unwrap();
-        let incomplete = root.path().join("2.mcraft");
+        let incomplete = root.path().join("2.mwaraq");
         std::fs::write(&incomplete, &archive[..archive.len() / 2]).unwrap();
-        let embedded = root.path().join("3.mcraft");
+        let embedded = root.path().join("3.mwaraq");
         std::fs::write(&embedded, [&archive[..archive.len() / 2], &archive].concat()).unwrap();
 
         save(root.path(), &package, 2).unwrap();
@@ -272,15 +272,15 @@ mod tests {
         assert_eq!(std::fs::read(first).unwrap(), archive);
         assert!(incomplete.is_file());
         assert!(embedded.is_file());
-        let latest = std::fs::read(root.path().join("4.mcraft")).unwrap();
-        assert!(materialcraft_engine::formats::project::read(&latest, "autosave.mcraft").is_ok());
+        let latest = std::fs::read(root.path().join("4.mwaraq")).unwrap();
+        assert!(materialwaraq_engine::formats::project::read(&latest, "autosave.mwaraq").is_ok());
     }
 
     #[test]
     fn zip64_end_records_are_accepted() {
         let root = tempfile::tempdir().unwrap();
-        let path = root.path().join("1.mcraft");
-        std::fs::write(&path, craft_zip::zip64_entry_count_sample(1)).unwrap();
+        let path = root.path().join("1.mwaraq");
+        std::fs::write(&path, waraq_zip::zip64_entry_count_sample(1)).unwrap();
 
         assert!(has_recovery_footer(&path).unwrap());
     }
@@ -294,7 +294,7 @@ mod tests {
         }
 
         let error = prune(root.path(), 1, |path| {
-            if path.ends_with("1.mcraft") {
+            if path.ends_with("1.mwaraq") {
                 return Err(io::Error::new(ErrorKind::PermissionDenied, "injected deletion denial"));
             }
 
@@ -303,15 +303,15 @@ mod tests {
         .unwrap_err();
 
         assert_eq!(error.kind(), ErrorKind::PermissionDenied);
-        assert!(root.path().join("1.mcraft").is_file());
-        assert!(!root.path().join("2.mcraft").exists());
-        assert!(!root.path().join("3.mcraft").exists());
-        assert!(root.path().join("4.mcraft").is_file());
+        assert!(root.path().join("1.mwaraq").is_file());
+        assert!(!root.path().join("2.mwaraq").exists());
+        assert!(!root.path().join("3.mwaraq").exists());
+        assert!(root.path().join("4.mwaraq").is_file());
     }
 
     #[test]
     fn overlapping_processes_keep_one_complete_copy_when_a_write_fails() {
-        const CHILD_FOLDER: &str = "MATERIALCRAFT_AUTOSAVE_TEST_CHILD_FOLDER";
+        const CHILD_FOLDER: &str = "MATERIALWARAQ_AUTOSAVE_TEST_CHILD_FOLDER";
         const LOCK_CHECKED: &str = "lock-checked";
         const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
         if let Some(folder) = std::env::var_os(CHILD_FOLDER) {
@@ -326,8 +326,8 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let folder = root.path();
         save(folder, &Package::new("Original"), 1).unwrap();
-        let first = folder.join("1.mcraft");
-        let second = folder.join("2.mcraft");
+        let first = folder.join("1.mwaraq");
+        let second = folder.join("2.mwaraq");
         let mut child = None;
 
         let result = save_with(folder, 1, |file| {
@@ -357,6 +357,6 @@ mod tests {
         assert!(child_status.success());
         assert!(!first.exists());
         let archive = std::fs::read(second).unwrap();
-        assert_eq!(materialcraft_engine::formats::project::read(&archive, "autosave.mcraft").unwrap().pkg.name, "New");
+        assert_eq!(materialwaraq_engine::formats::project::read(&archive, "autosave.mwaraq").unwrap().pkg.name, "New");
     }
 }

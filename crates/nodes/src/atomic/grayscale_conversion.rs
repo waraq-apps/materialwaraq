@@ -1,6 +1,6 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::Kind;
+use waraq_texture::Kind;
 
 pub(super) fn definition() -> NodeDefinition {
     node("grayscale_conversion", "Grayscale conversion", ATOMIC)
@@ -21,7 +21,7 @@ fn grayscale_conversion(context: &CookContext) -> CookResult {
     let image = context.any_or(0, Kind::Color, [0.0, 0.0, 0.0, 1.0]).to_color();
     let weights = context
         .value("weights")
-        .and_then(materialcraft_core::Value::as_vec4)
+        .and_then(materialwaraq_core::Value::as_vec4)
         .unwrap_or_else(|| [context.f("red"), context.f("green"), context.f("blue"), context.f("alpha")]);
     let flatten = context.b("flatten_alpha");
     let matte = context.f("matte");

@@ -7,11 +7,11 @@ pub(super) fn decode_embedded(strdata: &str) -> std::result::Result<Vec<u8>, Str
 }
 
 pub(super) fn decode_embedded_bounded(strdata: &str, remaining_bytes: u64, inflation_work: &Cell<u64>) -> std::result::Result<Vec<u8>, EmbeddedError> {
-    craft_sbs::embedded::decode_bounded(strdata, crate::MAX_RESOURCE, remaining_bytes, inflation_work)
+    waraq_sbs::embedded::decode_bounded(strdata, crate::MAX_RESOURCE, remaining_bytes, inflation_work)
 }
 
 pub(super) fn encode_embedded(bytes: &[u8]) -> Result<String> {
-    craft_sbs::embedded::encode(bytes).map_err(FormatError::Io)
+    waraq_sbs::embedded::encode(bytes).map_err(FormatError::Io)
 }
 
 #[cfg(test)]

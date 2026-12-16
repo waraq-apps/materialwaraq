@@ -5,16 +5,16 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use craft_theme::{Rgba, TypeStyle};
-use craft_ui::primitives::ContentPainterCx;
+use waraq_theme::{Rgba, TypeStyle};
+use waraq_ui::primitives::ContentPainterCx;
 use egui::{Align2, Rect, Shape, Stroke, pos2, vec2};
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::glam::Vec3;
-use materialcraft_engine::geom::view::UNITS_PER_MESH_UNIT;
+use materialwaraq_engine::View3d;
+use materialwaraq_engine::geom::glam::Vec3;
+use materialwaraq_engine::geom::view::UNITS_PER_MESH_UNIT;
 
 use super::overlay::{AXES, Overlay};
 use super::sight::Sight;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::data_colors::{ViewportInk, color32};
 use crate::i18n::{tr, trf};
 use crate::view_lettering::write;
@@ -34,7 +34,7 @@ const SCALE_LENGTHS: [f32; 13] = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.
 /// `Sight` is rebuilt from the scene, the view and the aspect, since it borrows the scene.
 pub(super) struct Prepared {
     overlay: Option<Arc<Overlay>>,
-    scene: Arc<materialcraft_render::Scene>,
+    scene: Arc<materialwaraq_render::Scene>,
     view: View3d,
     aspect: f32,
     show_axis: bool,
@@ -44,7 +44,7 @@ pub(super) struct Prepared {
 }
 
 /// Resolves the overlays for the frame shown in `area` and keeps the overlay cache; `None` when no helper is on.
-pub(super) fn prepare(app: &mut MaterialCraftApp, area: Rect, view_rect: Rect, pixels_per_point: f32) -> Option<Prepared> {
+pub(super) fn prepare(app: &mut MaterialWaraqApp, area: Rect, view_rect: Rect, pixels_per_point: f32) -> Option<Prepared> {
     let view = app.session.view3d.clone();
     let helpers = view.show_grid || view.bounding_box || view.light_helpers || view.vertex_tangent_space || app.view3d.selected;
     if !(helpers || view.show_axis || view.scene_stats || view.show_resolution || view.fps) {
@@ -139,7 +139,7 @@ pub(super) fn paint(painter: &ContentPainterCx<'_>, ink: &ViewportInk, style: Ty
 }
 
 /// What the cached overlay was made for: the camera, the mesh and what is switched on
-fn overlay_key(app: &MaterialCraftApp, scene: &Arc<materialcraft_render::Scene>, aspect: f32) -> u64 {
+fn overlay_key(app: &MaterialWaraqApp, scene: &Arc<materialwaraq_render::Scene>, aspect: f32) -> u64 {
     let view = &app.session.view3d;
     let mut hasher = DefaultHasher::new();
     (Arc::as_ptr(scene) as usize, view.show_grid, view.bounding_box, view.light_helpers, view.vertex_tangent_space, app.view3d.selected).hash(&mut hasher);
@@ -206,7 +206,7 @@ fn length_label(meters: f32) -> String {
 }
 
 /// The lines of the scene statistics: what the scene holds and how large it is
-fn statistics(app: &MaterialCraftApp, scene: &materialcraft_render::Scene) -> Vec<String> {
+fn statistics(app: &MaterialWaraqApp, scene: &materialwaraq_render::Scene) -> Vec<String> {
     let mesh = &scene.mesh;
     let (low, high) = mesh.bounds();
     let size = ((high - low) * UNITS_PER_MESH_UNIT).to_array().map(|side| format!("{side:.0}"));
@@ -225,7 +225,7 @@ fn statistics(app: &MaterialCraftApp, scene: &materialcraft_render::Scene) -> Ve
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_render::Scene;
+    use materialwaraq_render::Scene;
 
     fn overlay(view: &View3d, selected: bool) -> Overlay {
         let scene = Scene::builtin("cube");

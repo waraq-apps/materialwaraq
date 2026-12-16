@@ -1,5 +1,5 @@
 use super::{catalog, instruction::Instruction, returned_product::float_width, vector::PatternComponent};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 /// A pattern swizzle evaluates a component-wise expression for just the requested channel.
 /// Use ordinary scalar instructions so that shared operands, branches and random draws keep

@@ -1,7 +1,7 @@
 use crate::commands::{CommandSpec, bad, has_graph, point, strp, u64p};
 use crate::graph_cmds::nodes_rect;
 use crate::{AnnotationSelection, Result, Session, cmd};
-use materialcraft_core::Comment;
+use materialwaraq_core::Comment;
 use serde_json::{Value as J, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {

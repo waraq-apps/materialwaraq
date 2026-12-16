@@ -1,5 +1,5 @@
-use materialcraft_core::Value;
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_core::Value;
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 
 fn node(filter: &str, parameter: &str, reference: &str) -> String {
     format!(
@@ -26,8 +26,8 @@ fn surface_resources_use_library_replacements_before_embedded_or_external_data()
         ("../textures/arbitrary.SURFACE", "surface", "arbitrary.exr", "bitmap", "bitmapresourcepath", "resource"),
     ] {
         // Valid old embedded data must not take precedence over the requested replacement
-        let mut original = materialcraft_core::Package::new("Old");
-        original.resources.push(materialcraft_core::Resource::new("asset", format!("asset.{format}"), materialcraft_core::ResourceBytes::new(vec![99])));
+        let mut original = materialwaraq_core::Package::new("Old");
+        original.resources.push(materialwaraq_core::Resource::new("asset", format!("asset.{format}"), materialwaraq_core::ResourceBytes::new(vec![99])));
         let embedded = String::from_utf8(write_sbs(&original).unwrap()).unwrap();
         let embedded_doc = roxmltree::Document::parse(&embedded).unwrap();
         let source = embedded_doc.descendants().find(|n| n.has_tag_name("source")).unwrap();

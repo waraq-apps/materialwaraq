@@ -6,9 +6,9 @@ use crate::{
     prepared_graph::PreparedGraph,
     value_execution::evaluate_value,
 };
-use craft_texture::{Image, Kind};
-use materialcraft_core::{Node, OutputFormat, Package, Value};
-use materialcraft_nodes::{CookContext, GraphVariables, find};
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::{Node, OutputFormat, Package, Value};
+use materialwaraq_nodes::{CookContext, GraphVariables, find};
 use std::{
     collections::BTreeMap,
     sync::{Arc, Mutex},
@@ -65,7 +65,7 @@ pub(crate) fn cook_node(
     let mut input_formats = Vec::new();
     let mut incoming = Vec::new();
     let mut input_keys = Vec::new();
-    let mut base_level_only = [false; materialcraft_nodes::MAX_IMAGE_INPUTS + 1];
+    let mut base_level_only = [false; materialwaraq_nodes::MAX_IMAGE_INPUTS + 1];
     let mut background_source = None;
     let mut variables = std::borrow::Cow::Borrowed(graph_variables);
     let mut fixed = std::borrow::Cow::Borrowed(options.literal_inputs.as_slice());
@@ -82,7 +82,7 @@ pub(crate) fn cook_node(
 
         if let Some(expected) = port.value_type {
             let value = match output.as_ref() {
-                Some(NodeOutput::Value(value)) if materialcraft_core::ValueType::of(value) == Some(expected) => value.clone(),
+                Some(NodeOutput::Value(value)) if materialwaraq_core::ValueType::of(value) == Some(expected) => value.clone(),
                 Some(_) => {
                     input_error = Some(format!("input `{}` requires {}", port.id, expected.label()));
                     expected.default_value()
@@ -238,7 +238,7 @@ pub(crate) fn cook_node(
                 .get(graph_index)
                 .and_then(|graph| graph.input_images.get(&name))
                 .and_then(|binding| package.resource(binding))
-                .and_then(|resource| materialcraft_core::png_sample_format(resource.bytes.as_slice()))
+                .and_then(|resource| materialwaraq_core::png_sample_format(resource.bytes.as_slice()))
         } else {
             None
         };
@@ -340,12 +340,12 @@ pub(crate) fn cook_node(
             } else {
                 crate::external_image::base_level_only(&image, (w, h), kind, source, base.format)
             };
-            let resize = if wired { materialcraft_nodes::resize_connected_image } else { materialcraft_nodes::resize_bound_image };
+            let resize = if wired { materialwaraq_nodes::resize_connected_image } else { materialwaraq_nodes::resize_bound_image };
             let image = resize(image, (w, h), kind, format, base.format, tiling);
             if base_level { NodeOutput::BaseLevel(image) } else { NodeOutput::Image(image) }
         });
         Ok(vec![output])
-    } else if node.def == materialcraft_core::MISSING_NODE {
+    } else if node.def == materialwaraq_core::MISSING_NODE {
         let name = if node.label.is_empty() { "this node" } else { node.label.as_str() };
 
         Err(format!("unsupported node `{name}`"))
@@ -376,7 +376,7 @@ pub(crate) fn cook_node(
         })
     } else if let Some(definition) = definition {
         if let (Some(tiling), Some(Some(image)), Some(&source)) = (background_tiling, inputs.first_mut(), input_formats.first())
-            && let Some(filtered) = materialcraft_nodes::pattern::direct_background_sample(image, (w, h), source, tiling)
+            && let Some(filtered) = materialwaraq_nodes::pattern::direct_background_sample(image, (w, h), source, tiling)
         {
             *image = filtered;
         }
@@ -422,9 +422,9 @@ pub(crate) fn cook_node(
         } else {
             let result = if matches!(node.def.as_str(), "fx_map" | "pixel_processor") {
                 let drawing = if node.def == "fx_map" {
-                    materialcraft_nodes::pattern::cook_with_image_dependencies(&context, &base_level_only, bound_image)
+                    materialwaraq_nodes::pattern::cook_with_image_dependencies(&context, &base_level_only, bound_image)
                 } else {
-                    materialcraft_nodes::function::pixel_processor_with_dependencies(&context)
+                    materialwaraq_nodes::function::pixel_processor_with_dependencies(&context)
                 };
                 drawing.map(|(image, reads_input)| {
                     // A cached image carries dependencies read by its drawing program along with its pixels.
@@ -437,14 +437,14 @@ pub(crate) fn cook_node(
                 && !context.text("fontdata").is_empty()
                 && let Some(font) = package.resource(context.text("fontdata"))
             {
-                materialcraft_nodes::atomic::text_with_font(&context, font.bytes.as_slice())
+                materialwaraq_nodes::atomic::text_with_font(&context, font.bytes.as_slice())
             } else if dynamic_blend_opacity {
-                materialcraft_nodes::atomic::blend_with_opacity(&context, true)
+                materialwaraq_nodes::atomic::blend_with_opacity(&context, true)
             } else {
                 (definition.cook)(&context)
             };
             let selected = if node.def == "blend" && !dynamic_blend_opacity {
-                materialcraft_nodes::atomic::blend_selected_input(&context).and_then(|slot| incoming.get(slot).copied().flatten())
+                materialwaraq_nodes::atomic::blend_selected_input(&context).and_then(|slot| incoming.get(slot).copied().flatten())
             } else {
                 None
             };

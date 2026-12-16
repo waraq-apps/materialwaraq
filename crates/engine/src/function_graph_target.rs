@@ -1,5 +1,5 @@
 use crate::{Result, Session, commands::bad};
-use materialcraft_core::{BaseParameter, FunctionGraph, NodeId, Value};
+use materialwaraq_core::{BaseParameter, FunctionGraph, NodeId, Value};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -32,8 +32,8 @@ impl FunctionGraphTarget {
     }
 
     /// All function targets accept the native catalog, including samplers for processor image inputs.
-    pub fn available_operations(&self, _session: &Session) -> impl Iterator<Item = &'static materialcraft_nodes::function::FunctionDefinition> + use<> {
-        materialcraft_nodes::function::FUNCTIONS.iter()
+    pub fn available_operations(&self, _session: &Session) -> impl Iterator<Item = &'static materialwaraq_nodes::function::FunctionDefinition> + use<> {
+        materialwaraq_nodes::function::FUNCTIONS.iter()
     }
 
     pub fn current<'a>(&self, session: &'a Session) -> Result<&'a FunctionGraph> {
@@ -48,7 +48,7 @@ impl FunctionGraphTarget {
             }
             Self::Parameter { node, parameter } => {
                 let node = document.node(*node)?;
-                node.params.get(parameter).or_else(|| materialcraft_nodes::find(&node.def)?.param(parameter).map(|parameter| &parameter.default))
+                node.params.get(parameter).or_else(|| materialwaraq_nodes::find(&node.def)?.param(parameter).map(|parameter| &parameter.default))
             }
             Self::Pattern { owner, node, parameter } => {
                 let Some(Value::PatternGraph(graph)) = document.node(*owner)?.params.get("pattern") else {

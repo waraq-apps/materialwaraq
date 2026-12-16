@@ -17,7 +17,7 @@ pub(super) use state::PreviewCacheState;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::LibraryCachePrefs;
+    use materialwaraq_engine::LibraryCachePrefs;
 
     #[test]
     fn an_old_cleanup_cannot_finish_a_new_clear_request() {

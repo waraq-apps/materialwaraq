@@ -1,7 +1,7 @@
 use super::{EvaluationContext, EvaluationState};
 use crate::{CookContext, CookResult};
-use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::Value;
+use waraq_texture::{Image, Kind, Limits};
+use materialwaraq_core::Value;
 use rayon::prelude::*;
 
 fn pixel(value: Value, gray: bool) -> Result<[f32; 4], String> {
@@ -39,7 +39,7 @@ pub fn pixel_processor_with_dependencies(context: &CookContext) -> Result<(Image
     let gray = !context.b("color_mode");
     let kind = if gray { Kind::Gray } else { Kind::Color };
 
-    let (width, height) = craft_texture::clamp_size(context.w, context.h);
+    let (width, height) = waraq_texture::clamp_size(context.w, context.h);
     let frame = EvaluationContext {
         image_formats: context.input_formats,
         scope: super::FunctionScope::PixelProcessor,

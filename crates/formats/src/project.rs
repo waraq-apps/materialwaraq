@@ -5,12 +5,12 @@ mod project_files;
 pub use project_files::ProjectFiles;
 
 use crate::{FormatError, Result, sbs};
-use materialcraft_core::{Package, Value};
+use materialwaraq_core::{Package, Value};
 use std::collections::{BTreeMap, BTreeSet};
 #[cfg(not(target_arch = "wasm32"))]
 use std::io::Write;
 
-pub const EXT: &str = "mcraft";
+pub const EXT: &str = "mwaraq";
 pub const SBS_ENTRY: &str = "package.sbs";
 /// Most members one archive may hold; a header count is checked before any member is read.
 const MAX_ENTRIES: usize = 100_000;
@@ -81,7 +81,7 @@ fn resolve(owner: &str, reference: &str) -> Result<String> {
 }
 
 pub fn read(bytes: &[u8], identity: &str) -> Result<sbs::SbsRead> {
-    let mut archive = craft_zip::Archive::open(bytes, craft_zip::Limits { max_entries: MAX_ENTRIES as u64, max_total_bytes: MAX_TOTAL_EXPANDED_BYTES })
+    let mut archive = waraq_zip::Archive::open(bytes, waraq_zip::Limits { max_entries: MAX_ENTRIES as u64, max_total_bytes: MAX_TOTAL_EXPANDED_BYTES })
         .map_err(|error| bad(error.to_string()))?;
     if archive.has_duplicate_names() {
         return Err(bad("Invalid or duplicate archive entry"));
@@ -116,7 +116,7 @@ pub fn read(bytes: &[u8], identity: &str) -> Result<sbs::SbsRead> {
     }
 
     let root = roots.first().ok_or_else(|| bad("Missing SBS entry"))?.clone();
-    let prefix = format!("mcraft://{identity}!/");
+    let prefix = format!("mwaraq://{identity}!/");
     let mut packages = BTreeMap::new();
     let mut pending = vec![root.clone()];
     let mut warnings = Vec::new();

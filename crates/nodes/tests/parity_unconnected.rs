@@ -1,6 +1,6 @@
-use craft_texture::Kind;
-use materialcraft_core::{OutputFormat, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use waraq_texture::Kind;
+use materialwaraq_core::{OutputFormat, Value};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
 #[test]
@@ -63,6 +63,6 @@ fn fresh_catalog_defaults_have_expected_values() {
         assert_eq!(find(id).unwrap().param(parameter).unwrap().default, expected, "{id}.{parameter}");
     }
     for (op, expected) in [("const_float1", Value::Float(0.0)), ("const_float4", Value::Float4([0.0; 4])), ("while", Value::Int(32))] {
-        assert_eq!(materialcraft_nodes::function::default_value(op), Some(expected), "{op}");
+        assert_eq!(materialwaraq_nodes::function::default_value(op), Some(expected), "{op}");
     }
 }

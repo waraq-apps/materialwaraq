@@ -4,10 +4,10 @@ use std::fs::OpenOptions;
 use std::io::Read;
 use std::path::Path;
 
-use materialcraft_engine::core::NodeId;
-use materialcraft_engine::formats::material::MATERIAL_EXT;
-use materialcraft_engine::{Session, commands, file_cmds, inspect, material_cmds};
-use materialcraft_render::{Lighting, Maps, Scene, Settings};
+use materialwaraq_engine::core::NodeId;
+use materialwaraq_engine::formats::material::MATERIAL_EXT;
+use materialwaraq_engine::{Session, commands, file_cmds, inspect, material_cmds};
+use materialwaraq_render::{Lighting, Maps, Scene, Settings};
 use serde_json::{Value, json};
 
 use crate::budgets::{HQ_TRIANGLES, MAX_LOCAL_RENDER_SIDE, MAX_PNG_SIDE, check_png, encode_png};
@@ -82,7 +82,7 @@ impl Headless {
 
     /// The session a fresh server starts with: the atomic sample
     pub fn default_session() -> Session {
-        materialcraft_engine::sample_session()
+        materialwaraq_engine::sample_session()
     }
 
     fn trusted(&self) -> bool {
@@ -96,7 +96,7 @@ impl Headless {
     fn write(&self, path: &str, bytes: &[u8]) -> Result<(), AutomationError> {
         match &self.fs {
             Filesystem::Denied => Err(bad("file access is not granted: start the server with --write-root <dir>")),
-            Filesystem::TrustedLocal => materialcraft_engine::formats::write_atomic(Path::new(path), bytes).map_err(|e| AutomationError::Io(e.to_string())),
+            Filesystem::TrustedLocal => materialwaraq_engine::formats::write_atomic(Path::new(path), bytes).map_err(|e| AutomationError::Io(e.to_string())),
             Filesystem::Workspace(w) => w.write(path, bytes),
         }
     }
@@ -122,14 +122,14 @@ impl Headless {
     /// Run an engine command. Untrusted callers can't reach host paths through it
     pub fn command_run(&mut self, id: &str, params: Value) -> Result<Value, AutomationError> {
         if id == "material.cook" {
-            return Ok(materialcraft_engine::material_bake::cook(&self.session, &params, |path| {
-                self.read(path).map_err(|e| materialcraft_engine::EngineError::Other(e.to_string()))
+            return Ok(materialwaraq_engine::material_bake::cook(&self.session, &params, |path| {
+                self.read(path).map_err(|e| materialwaraq_engine::EngineError::Other(e.to_string()))
             })?);
         }
         if !self.trusted() {
             authorize_command(id, &params)?;
         }
-        Ok(materialcraft_engine::commands::execute_request(&mut self.session, id, &params)?)
+        Ok(materialwaraq_engine::commands::execute_request(&mut self.session, id, &params)?)
     }
 
     /// Run `[{id, params?}]` in order, stopping at the first error (reported with its index)
@@ -145,7 +145,7 @@ impl Headless {
         batch_reply(results, None)
     }
 
-    /// Open an `.sbs` or `.mcraft` package (or a `.mcmat` material's source), using the granted file access
+    /// Open an `.sbs` or `.mwaraq` package (or a `.mcmat` material's source), using the granted file access
     pub fn open(&mut self, path: &str) -> Result<Value, AutomationError> {
         self.load(path)?;
         Ok(self.inspect())
@@ -193,7 +193,7 @@ impl Headless {
             Filesystem::Denied => return Err(bad("file access is not granted")),
         };
         let files = file_cmds::save_files_at(&self.session, &destination)?;
-        let bytes = if file_cmds::is_mcraft(&path) {
+        let bytes = if file_cmds::is_mwaraq(&path) {
             let bytes = files.zip().map_err(|error| bad(error.to_string()))?;
             if let Some((writer, save_path)) = &workspace_write {
                 writer.write(save_path, &bytes)?;
@@ -203,7 +203,7 @@ impl Headless {
             bytes.len()
         } else {
             match &workspace_write {
-                None => materialcraft_engine::formats::project::write_files(Path::new(&path), &files).map_err(|error| bad(error.to_string()))?,
+                None => materialwaraq_engine::formats::project::write_files(Path::new(&path), &files).map_err(|error| bad(error.to_string()))?,
                 Some((writer, save_path)) => {
                     let parent = save_path.rsplit_once('/').map_or(String::new(), |(parent, _)| format!("{parent}/"));
                     for name in files.files.keys().filter(|name| *name != &files.entry) {
@@ -242,8 +242,8 @@ impl Headless {
     /// Export every output of a graph into folder `dir`
     pub fn export(&mut self, p: &Value) -> Result<Value, AutomationError> {
         let dir = p.get("dir").and_then(Value::as_str).ok_or_else(|| bad("`dir` is required"))?;
-        let (files, mut report) = materialcraft_engine::material_bake::export(&self.session, p, |path| {
-            self.read(path).map_err(|e| materialcraft_engine::EngineError::Other(e.to_string()))
+        let (files, mut report) = materialwaraq_engine::material_bake::export(&self.session, p, |path| {
+            self.read(path).map_err(|e| materialwaraq_engine::EngineError::Other(e.to_string()))
         })?;
         self.create_dir_all(dir)?;
 
@@ -314,7 +314,7 @@ impl Headless {
 
         let (w, h) = (options.width.unwrap_or(image.width()).clamp(16, maximum_side), options.height.unwrap_or(image.height()).clamp(16, maximum_side));
         let image = image.resize(w, h, true);
-        Ok((w, h, materialcraft_engine::graph_pixels::rgba8(&image, self.session.view2d.srgb)))
+        Ok((w, h, materialwaraq_engine::graph_pixels::rgba8(&image, self.session.view2d.srgb)))
     }
 
     fn render_3d(&mut self, o: &RenderOptions, max: u32) -> (u32, u32, Vec<u8>) {
@@ -338,21 +338,21 @@ impl Headless {
 
         let tiling = o.tiling.unwrap_or(v.tiling).clamp(0.1, 64.0);
         let depth = o.displacement.unwrap_or(v.height_scale).clamp(0.0, 0.5);
-        let view = materialcraft_engine::View3d { yaw: o.yaw.unwrap_or(v.yaw), pitch: o.pitch.unwrap_or(v.pitch), tiling, height_scale: depth, ..v.clone() };
+        let view = materialwaraq_engine::View3d { yaw: o.yaw.unwrap_or(v.yaw), pitch: o.pitch.unwrap_or(v.pitch), tiling, height_scale: depth, ..v.clone() };
         let mut settings = Settings { supersample: view.samples.max(2), ..Settings::for_view(&view) };
 
         let (w, h) = (o.width.unwrap_or(1024).clamp(16, max), o.height.unwrap_or(768).clamp(16, max));
         let maps = Maps::from_usages(self.session.material_maps());
         let (Some((_, scene)), Some(light)) = (&self.scene, &self.light) else { return (w, h, vec![0; (w * h * 4) as usize]) };
-        let triangles = if o.hq { HQ_TRIANGLES } else { materialcraft_render::relief_triangles(&view) };
-        let displaced = materialcraft_render::raised(scene, &maps, &view, triangles);
+        let triangles = if o.hq { HQ_TRIANGLES } else { materialwaraq_render::relief_triangles(&view) };
+        let displaced = materialwaraq_render::raised(scene, &maps, &view, triangles);
 
         if o.hq {
             settings.supersample = 3;
             settings.ao_rays = 8;
             settings.key_light = 2.5;
         }
-        (w, h, materialcraft_render::render(displaced.as_ref().unwrap_or(scene), &maps, light, &settings, w, h))
+        (w, h, materialwaraq_render::render(displaced.as_ref().unwrap_or(scene), &maps, light, &settings, w, h))
     }
 }
 

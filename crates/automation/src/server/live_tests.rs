@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use rmcp::handler::server::wrapper::Parameters;
 use serde_json::{Value, json};
 
-use super::{FilterParams, MaterialCraftMcp, SaveParams};
+use super::{FilterParams, MaterialWaraqMcp, SaveParams};
 use crate::BridgeClient;
 use crate::agents::SETTINGS_FILE;
 use crate::live::LiveConfig;
@@ -17,10 +17,10 @@ use crate::live::LiveConfig;
 const TOKEN: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const OTHER: &str = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
 
-/// A stand-in for the window's agent server (`craft_automation::server`): the challenge handshake
+/// A stand-in for the window's agent server (`waraq_automation::server`): the challenge handshake
 /// with `token`, then every request answered with `{"window": true}`. Every line is recorded.
 fn agent_server(token: &'static str) -> (u16, Arc<Mutex<Vec<Value>>>) {
-    use craft_automation::security::{AuthStep, ServerHandshake};
+    use waraq_automation::security::{AuthStep, ServerHandshake};
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let seen = Arc::new(Mutex::new(Vec::new()));
@@ -61,14 +61,14 @@ fn agent_server(token: &'static str) -> (u16, Arc<Mutex<Vec<Value>>>) {
 /// Publishes a window on `port` in `dir`, as the app's agent link does: the token file and the
 /// connection file naming it.
 fn publish(dir: &Path, port: u16) {
-    let token_file = dir.join(craft_control::agents::TOKEN_FILE);
+    let token_file = dir.join(waraq_control::agents::TOKEN_FILE);
     std::fs::write(&token_file, TOKEN).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    craft_control::agents::write_connection(dir, &craft_control::agents::Connection::new(port, token_file, "MaterialWaraq test")).unwrap();
+    waraq_control::agents::write_connection(dir, &waraq_control::agents::Connection::new(port, token_file, "MaterialWaraq test")).unwrap();
 }
 
 /// Edit › Preferences › AI Agents saved in `dir`, as the app saves them.
@@ -84,11 +84,11 @@ fn agent_folder(dir: &Path) -> PathBuf {
 
 /// A live session over the settings folder `dir`, with the launcher's switch given by `allowed`
 /// and no app to start.
-fn live(dir: &Path, allowed: fn(&crate::agents::AgentPrefs) -> bool) -> MaterialCraftMcp {
+fn live(dir: &Path, allowed: fn(&crate::agents::AgentPrefs) -> bool) -> MaterialWaraqMcp {
     let mut config = LiveConfig::new(dir.to_path_buf());
     config.allowed = allowed;
     config.default_folder = Some(agent_folder(dir));
-    MaterialCraftMcp::live(config)
+    MaterialWaraqMcp::live(config)
 }
 
 fn text(r: &rmcp::model::CallToolResult) -> String {
@@ -128,7 +128,7 @@ async fn a_server_without_the_token_gets_no_proof() {
     assert!(seen.iter().all(|line| line["method"] == "auth.challenge"), "nothing after the challenge: {seen:?}");
 }
 
-/// Switch off: the app doesn't listen (`materialcraft_ui_egui::agents` tests that side), so the
+/// Switch off: the app doesn't listen (`materialwaraq_ui_egui::agents` tests that side), so the
 /// session works without a window and says why the window tools can't run.
 #[tokio::test(flavor = "multi_thread")]
 async fn live_without_the_switch_works_without_a_window() {

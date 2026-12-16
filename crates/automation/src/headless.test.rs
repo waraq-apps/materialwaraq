@@ -4,17 +4,17 @@ mod end_merge_tests {
     use serde_json::json;
 
     #[test]
-    fn linked_material_source_opens_as_sbs_with_a_mcraft_name() {
-        use materialcraft_engine::{Session, core::Package, file_cmds};
+    fn linked_material_source_opens_as_sbs_with_a_mwaraq_name() {
+        use materialwaraq_engine::{Session, core::Package, file_cmds};
 
         let dir = tempfile::tempdir().unwrap();
         let mut source = Headless::new(Session::new(Package::new("Linked source")), Filesystem::TrustedLocal);
         source.command_run("file.new", json!({"template": "empty"})).unwrap();
         source.command_run("graph.node.add", json!({"def": "uniform"})).unwrap();
         let xml = file_cmds::save_bytes(&source.session).unwrap();
-        let archive = file_cmds::save_files_at(&source.session, "archive.mcraft").unwrap().zip().unwrap();
+        let archive = file_cmds::save_files_at(&source.session, "archive.mwaraq").unwrap().zip().unwrap();
 
-        for (name, bytes) in [("source.sbs", &xml), ("source.mcraft", &xml), ("archive.mcraft", &archive)] {
+        for (name, bytes) in [("source.sbs", &xml), ("source.mwaraq", &xml), ("archive.mwaraq", &archive)] {
             let path = dir.path().join(name);
             std::fs::write(&path, bytes).unwrap();
             let mut opened = Headless::new(Headless::default_session(), Filesystem::TrustedLocal);
@@ -28,7 +28,7 @@ mod end_merge_tests {
     #[cfg(unix)]
     #[test]
     fn trusted_reads_are_bounded_and_regular_files_only() {
-        let dir = std::env::temp_dir().join(format!("materialcraft-read-cap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("materialwaraq-read-cap-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let small = dir.join("small.txt");
         std::fs::write(&small, b"ok").unwrap();
@@ -53,7 +53,7 @@ mod end_merge_tests {
         use std::os::unix::fs::OpenOptionsExt;
         use std::time::Duration;
 
-        let path = std::env::temp_dir().join(format!("materialcraft-read-pipe-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("materialwaraq-read-pipe-{}", std::process::id()));
         assert!(std::process::Command::new("mkfifo").arg(&path).status().unwrap().success());
         let reader_path = path.clone();
         let (sender, receiver) = std::sync::mpsc::channel();
@@ -88,7 +88,7 @@ mod end_merge_tests {
 
     #[test]
     fn same_name_custom_mesh_reload_rebuilds_the_headless_scene() {
-        let mut headless = Headless::new(materialcraft_engine::new_session(), Filesystem::Denied);
+        let mut headless = Headless::new(materialwaraq_engine::new_session(), Filesystem::Denied);
         let first_mesh = b"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
         let second_mesh = b"v 0 0 0\nv 2 0 0\nv 0 1 0\nf 1 2 3\n";
         let options = RenderOptions { width: Some(16), height: Some(16), ..RenderOptions::default() };

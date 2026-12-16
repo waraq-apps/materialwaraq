@@ -1,14 +1,14 @@
-use super::{By, MaterialCraftApp, NodeT, Queryable, UiState, harness, json, save, settle};
+use super::{By, MaterialWaraqApp, NodeT, Queryable, UiState, harness, json, save, settle};
 use egui::accesskit::Role;
 
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn explorer_can_close_the_last_package_and_all_packages() {
-    use materialcraft_engine::{Session, core::Package};
+    use materialwaraq_engine::{Session, core::Package};
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(Session::new(Package::new("Untitled package")), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = MaterialWaraqApp::headless(Session::new(Package::new("Untitled package")), UiState::default());
+    app.ui.dock.close(materialwaraq_ui_egui::docking::Panel::Library);
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 4);
     harness.get(By::new().role(Role::TreeItem).label("Untitled package")).click_secondary();
@@ -32,24 +32,24 @@ fn explorer_can_close_the_last_package_and_all_packages() {
 
     harness.state_mut().run("file.newPackage", json!({"name": "Second"})).unwrap();
     let context = harness.ctx.clone();
-    materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "ui.closeAll");
+    materialwaraq_ui_egui::menus::invoke(harness.state_mut(), &context, "ui.closeAll");
     settle(&mut harness, 3);
 
-    assert!(materialcraft_ui_egui::unsaved::held(harness.state()).is_some());
+    assert!(materialwaraq_ui_egui::unsaved::held(harness.state()).is_some());
 
     harness.get_by_label("Cancel").click();
     settle(&mut harness, 3);
 
     assert_eq!(harness.state().session.open_packages().len(), 2);
 
-    materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "ui.closeAll");
+    materialwaraq_ui_egui::menus::invoke(harness.state_mut(), &context, "ui.closeAll");
     settle(&mut harness, 3);
     harness.get_by_label("Don't Save").click();
     settle(&mut harness, 5);
 
     assert!(harness.state().session.open_packages().is_empty());
     assert_eq!(harness.query_all(By::new().role(Role::TreeItem)).count(), 0);
-    assert!(materialcraft_ui_egui::unsaved::held(harness.state()).is_none());
+    assert!(materialwaraq_ui_egui::unsaved::held(harness.state()).is_none());
 
     save(&mut harness, &directory, "explorer-after-close-all");
 }
@@ -57,10 +57,10 @@ fn explorer_can_close_the_last_package_and_all_packages() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn explorer_resources_drag_into_the_graph() {
-    use materialcraft_engine::{core::Value, file_cmds, formats};
+    use materialwaraq_engine::{core::Value, file_cmds, formats};
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("file.newPackage", json!({"name": "Drag resources"})).unwrap();
     app.run("file.new", json!({"template": "empty"})).unwrap();
     app.session.preview_size = Some(16);
@@ -68,7 +68,7 @@ fn explorer_resources_drag_into_the_graph() {
     file_cmds::add_resource(&mut app.session, "Mask.svg", svg.to_vec(), None).unwrap();
     let bitmap = formats::encode(&formats::decode(svg, false).unwrap(), "png", formats::Depth::U8, true).unwrap();
     file_cmds::add_resource(&mut app.session, "Paint.png", bitmap, None).unwrap();
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    app.ui.dock.close(materialwaraq_ui_egui::docking::Panel::Library);
     let document = app.session.document_id;
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 6);
@@ -121,7 +121,7 @@ fn explorer_resources_drag_into_the_graph() {
 fn explorer_resources_folder_is_hidden_until_an_asset_is_imported() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut harness = harness(MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default()), 1600.0, 960.0);
+    let mut harness = harness(MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default()), 1600.0, 960.0);
     settle(&mut harness, 4);
     let resources = || By::new().role(Role::TreeItem).label("Resources");
 
@@ -129,7 +129,7 @@ fn explorer_resources_folder_is_hidden_until_an_asset_is_imported() {
 
     save(&mut harness, &directory, "explorer-empty-resources-hidden");
     let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2"/></svg>"#;
-    materialcraft_engine::file_cmds::add_resource(&mut harness.state_mut().session, "Mask.svg", svg.to_vec(), None).unwrap();
+    materialwaraq_engine::file_cmds::add_resource(&mut harness.state_mut().session, "Mask.svg", svg.to_vec(), None).unwrap();
     settle(&mut harness, 4);
 
     assert!(harness.query(resources()).is_some());
@@ -145,7 +145,7 @@ fn explorer_resources_folder_is_hidden_until_an_asset_is_imported() {
 fn explorer_folder_properties_and_saved_package_names() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.session.pkg.name = "Untitled".into();
     app.run("folder.create", json!({"name": "Tools"})).unwrap();
     app.run("folder.create", json!({"parent": "Resources", "name": "Masks"})).unwrap();
@@ -187,10 +187,10 @@ fn explorer_folder_properties_and_saved_package_names() {
     assert!(harness.query(tree("Folder attributes.sbs")).is_some());
 
     save(&mut harness, &directory, "explorer-folder-properties");
-    harness.state_mut().run("file.saveAs", json!({"path": directory.join("Folder attributes.mcraft")})).unwrap();
+    harness.state_mut().run("file.saveAs", json!({"path": directory.join("Folder attributes.mwaraq")})).unwrap();
     settle(&mut harness, 4);
 
-    assert!(harness.query(tree("Folder attributes.mcraft")).is_some());
+    assert!(harness.query(tree("Folder attributes.mwaraq")).is_some());
 
     let position = harness.get(tree("Resources")).rect().center();
     super::click_canvas(&mut harness, position);
@@ -225,7 +225,7 @@ fn explorer_folder_properties_and_saved_package_names() {
 fn explorer_selection_does_not_open_documents_or_graphs() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.session.pkg.name = "Source".into();
     app.run("graph.rename", json!({"name": "Material"})).unwrap();
     let output = app.run("graph.node.add", json!({"def": "output", "params": {"identifier": "result"}})).unwrap()["id"].as_u64().unwrap();
@@ -263,7 +263,7 @@ fn explorer_selection_does_not_open_documents_or_graphs() {
 
     let position = harness.get(By::new().role(Role::TreeItem).label("Result")).rect().center();
     super::double_click(&mut harness, position);
-    assert_eq!(harness.state().session.selection, vec![materialcraft_engine::core::NodeId(output)]);
-    assert_eq!(harness.state().session.view2d.node, Some(materialcraft_engine::core::NodeId(output)));
+    assert_eq!(harness.state().session.selection, vec![materialwaraq_engine::core::NodeId(output)]);
+    assert_eq!(harness.state().session.view2d.node, Some(materialwaraq_engine::core::NodeId(output)));
     save(&mut harness, &directory, "explorer-double-click-open");
 }

@@ -1,11 +1,11 @@
 use crate::function::{EvaluationContext, EvaluationState, FunctionScope, compile};
-use materialcraft_core::{FunctionGraph, Value};
+use materialwaraq_core::{FunctionGraph, Value};
 use std::collections::BTreeMap;
 
 fn constant_call(graph: &mut FunctionGraph, value: f32) -> u32 {
     let id = graph.add("instance", &[], None);
     let node = graph.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         graph: "constant".into(),
         label: String::new(),
         package: String::new(),
@@ -195,7 +195,7 @@ fn a_later_random_call_preserves_the_draws_in_a_sequence_assignment() {
         sampler.output = Some(sampler.add("rand", &[range], None));
         let sampled = graph.add("instance", &[], None);
         let node = graph.nodes.last_mut().unwrap();
-        node.instance = Some(materialcraft_core::GraphInstance {
+        node.instance = Some(materialwaraq_core::GraphInstance {
             graph: "next_sample".into(),
             label: String::new(),
             package: String::new(),
@@ -270,13 +270,13 @@ fn a_pattern_conditional_with_a_literal_test_leaves_unused_draws_for_later() {
             graph.output = Some(graph.add("instance", &[inner], None));
             let call = graph.nodes.last_mut().unwrap();
             call.inputs.insert(0, None);
-            call.instance = Some(materialcraft_core::GraphInstance {
+            call.instance = Some(materialwaraq_core::GraphInstance {
                 graph: "nested_choice".into(),
                 label: String::new(),
                 package: String::new(),
                 inputs: vec![
-                    materialcraft_core::GraphPort { identifier: "outer".into(), type_code: 256 },
-                    materialcraft_core::GraphPort { identifier: "inner".into(), type_code: 4 },
+                    materialwaraq_core::GraphPort { identifier: "outer".into(), type_code: 256 },
+                    materialwaraq_core::GraphPort { identifier: "inner".into(), type_code: 4 },
                 ],
                 outputs: Vec::new(),
                 defaults: BTreeMap::from([("outer".into(), Value::Float(0.0)), ("inner".into(), Value::Bool(false))]),
@@ -316,12 +316,12 @@ fn sample_function(graph: &mut FunctionGraph, body: FunctionGraph, argument: Opt
     let wires: Vec<_> = argument.iter().map(|(_, id)| *id).collect();
     let result = graph.add("instance", &wires, None);
     let node = graph.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(materialwaraq_core::GraphInstance {
         graph: "sample".into(),
         package: String::new(),
         label: String::new(),
         outputs: Vec::new(),
-        inputs: argument.iter().map(|(s, _)| materialcraft_core::GraphPort { identifier: (*s).into(), type_code: 256 }).collect(),
+        inputs: argument.iter().map(|(s, _)| materialwaraq_core::GraphPort { identifier: (*s).into(), type_code: 256 }).collect(),
         defaults: argument.iter().map(|(s, _)| ((*s).into(), Value::Float(0.0))).collect(),
     });
     node.source = Some(Ok(std::sync::Arc::new(body)));

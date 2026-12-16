@@ -1,4 +1,4 @@
-use materialcraft_core::PatternNodeKind;
+use materialwaraq_core::PatternNodeKind;
 use std::sync::OnceLock;
 
 use crate::{NodeDefinition, node};

@@ -1,6 +1,6 @@
 //! Preferences ▸ Graph: how the graph canvases respond and what opening a graph shows
 
-use craft_ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
+use waraq_ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
 
 use super::preferences_page::{GRAPH, GRAPH_TITLE};
 use crate::i18n::tr;
@@ -14,7 +14,7 @@ const SNAP: &str = "graph.snapToGrid";
 const GRID_SIZE: &str = "graph.gridSize";
 
 fn grid_sizes() -> std::ops::RangeInclusive<i64> {
-    i64::from(materialcraft_engine::graph_grid::MIN_GRID_SIZE)..=i64::from(materialcraft_engine::graph_grid::MAX_GRID_SIZE)
+    i64::from(materialwaraq_engine::graph_grid::MIN_GRID_SIZE)..=i64::from(materialwaraq_engine::graph_grid::MAX_GRID_SIZE)
 }
 
 pub(super) fn page(prefs: &Prefs) -> PageSpec<'_> {

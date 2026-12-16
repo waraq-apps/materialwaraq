@@ -3,18 +3,18 @@
 //! The graph reports a press, a drag start and a release once, in the pass that applies that input, so a second pass
 //! in the frame brings no events and runs nothing again; the menus below are shown every pass, as `Menu::context` asks.
 
-use craft_behavior::kurbo::Point;
-use craft_behavior::{EditEvent, Selection, SelectionChange, SelectionModel as _};
-use craft_ui::contract::{CollectionEvent, DropAt, DropPayload, LeadSource};
-use craft_ui::graph::{NodeEvent, NodeGraphResponse, NodeId as GraphNodeId, PortRef, WireEvent};
+use waraq_behavior::kurbo::Point;
+use waraq_behavior::{EditEvent, Selection, SelectionChange, SelectionModel as _};
+use waraq_ui::contract::{CollectionEvent, DropAt, DropPayload, LeadSource};
+use waraq_ui::graph::{NodeEvent, NodeGraphResponse, NodeId as GraphNodeId, PortRef, WireEvent};
 use egui::{Pos2, Ui, Vec2, pos2};
-use materialcraft_engine::core::NodeId;
+use materialwaraq_engine::core::NodeId;
 use serde_json::json;
 
 use super::editor_target::EditorTarget;
 use super::node_search::SearchWire;
 use super::{LibraryDrag, NODE_W, WireRef, wire_id};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::explorer::ExplorerTarget;
 use crate::graph_drag_payload::GraphDragPayload;
 
@@ -28,7 +28,7 @@ pub(super) fn given_selection(selected: &[NodeId], nodes: &[NodeId]) -> Selectio
 
 /// Maps the events, calls `annotations::apply`, `context_menu::show`, `wire_actions::wire_menu` and the node search
 /// open; `nodes` is the pass's node list the graph's `NodeId`s index.
-pub(crate) fn apply(app: &mut MaterialCraftApp, ui: &mut Ui, response: &NodeGraphResponse<()>, nodes: &[NodeId]) {
+pub(crate) fn apply(app: &mut MaterialWaraqApp, ui: &mut Ui, response: &NodeGraphResponse<()>, nodes: &[NodeId]) {
     let node = |id: &GraphNodeId| nodes.get(id.0 as usize).copied();
     for event in &response.collection.events {
         match event {
@@ -87,7 +87,7 @@ pub(crate) fn apply(app: &mut MaterialCraftApp, ui: &mut Ui, response: &NodeGrap
 }
 
 /// Applies a selection change to the session's nodes, as the replaced dispatch wrote them (`input.rs:75, :130`).
-fn select(app: &mut MaterialCraftApp, nodes: &[NodeId], change: SelectionChange<GraphNodeId>) {
+fn select(app: &mut MaterialWaraqApp, nodes: &[NodeId], change: SelectionChange<GraphNodeId>) {
     let mut selection = given_selection(&app.session.selection, nodes);
     selection.apply(change);
     app.session.selection = selection.items.iter().filter_map(|id| nodes.get(id.0 as usize).copied()).collect();
@@ -96,7 +96,7 @@ fn select(app: &mut MaterialCraftApp, nodes: &[NodeId], change: SelectionChange<
 
 /// The node move: its preview offset while it runs, one `graph.node.move` when it commits past half a unit
 /// (`input.rs:123-126`), nothing when it is cancelled.
-fn moved(app: &mut MaterialCraftApp, edit: &EditEvent<Vec2>) {
+fn moved(app: &mut MaterialWaraqApp, edit: &EditEvent<Vec2>) {
     match edit {
         EditEvent::Begin { .. } => app.graph.node_move = Some(Vec2::ZERO),
         EditEvent::Update { value, .. } => app.graph.node_move = Some(*value),
@@ -113,14 +113,14 @@ fn moved(app: &mut MaterialCraftApp, edit: &EditEvent<Vec2>) {
 
 /// A click on a node's body shows it in the 2D view; a click on the node already shown, or one that deselected it,
 /// keeps the current preview.
-fn clicked_node(app: &mut MaterialCraftApp, id: NodeId) {
+fn clicked_node(app: &mut MaterialWaraqApp, id: NodeId) {
     if app.session.selection.contains(&id) && app.session.view2d.node != Some(id) {
         app.run("view.2d", json!({"node": id.0}));
     }
 }
 
 /// A double click on a node previews its first output; an embedded graph opens only through its own edit action.
-fn activate(app: &mut MaterialCraftApp, id: NodeId) {
+fn activate(app: &mut MaterialWaraqApp, id: NodeId) {
     if app.session.graph().ok().and_then(|graph| graph.node(id).ok()).is_some_and(|node| node.def != "graph_instance") {
         app.run("view.2d", json!({"node": id.0, "port": 0}));
     }
@@ -128,13 +128,13 @@ fn activate(app: &mut MaterialCraftApp, id: NodeId) {
 
 /// The graph point of a menu opened at the screen point `at`, for the rows that add there; a node's or the canvas's
 /// menu is no wire's.
-fn menu_at(app: &mut MaterialCraftApp, at: Pos2) {
+fn menu_at(app: &mut MaterialWaraqApp, at: Pos2) {
     app.graph.menu_at = to_graph(app, at);
     app.graph.menu_wire = None;
 }
 
 /// What a node reported: a wire made, let go or detached, and clicks on its body and its ports.
-fn item(app: &mut MaterialCraftApp, nodes: &[NodeId], id: NodeId, event: &NodeEvent<()>) {
+fn item(app: &mut MaterialWaraqApp, nodes: &[NodeId], id: NodeId, event: &NodeEvent<()>) {
     match event {
         NodeEvent::Wired { from, to, detached, .. } => {
             // The graph orders the ends (output first), a reverse wire's included.
@@ -163,7 +163,7 @@ fn item(app: &mut MaterialCraftApp, nodes: &[NodeId], id: NodeId, event: &NodeEv
 /// A wire let go where no port took it: from an output, the node search for a node it feeds; from an input (a
 /// reverse wire), the search for a node whose output feeds it, unless it was released over a port that `refused` it.
 /// Both only inside the canvas and with the preference on.
-fn loose_end(app: &mut MaterialCraftApp, nodes: &[NodeId], from: PortRef, at: Pos2, refused: bool) {
+fn loose_end(app: &mut MaterialWaraqApp, nodes: &[NodeId], from: PortRef, at: Pos2, refused: bool) {
     let Some((end, output)) = port_ref(app, nodes, from) else { return };
     let screen = to_screen(app, at);
     if !app.ui.prefs.wire_drop_opens_node_search || !app.graph.view.contains(screen) {
@@ -180,7 +180,7 @@ fn loose_end(app: &mut MaterialCraftApp, nodes: &[NodeId], from: PortRef, at: Po
 }
 
 /// What a wire reported: a double click and a pull insert a reroute dot, a secondary press opens the wire's menu.
-fn wire(app: &mut MaterialCraftApp, event: WireEvent) {
+fn wire(app: &mut MaterialWaraqApp, event: WireEvent) {
     match event {
         WireEvent::DoubleClicked { wire, at, .. } | WireEvent::Pulled { wire, at, .. } => {
             // `graph.wire.insertDot` selects the dot it adds (`wire_cmds.rs:134`), so the pull's move carries it.
@@ -199,7 +199,7 @@ fn wire(app: &mut MaterialCraftApp, event: WireEvent) {
 
 /// A drop from the Explorer or the library at the graph point `at`: the dropped item's card lands with its top
 /// centre near the point.
-fn dropped(app: &mut MaterialCraftApp, at: Pos2, payload: &DropPayload) {
+fn dropped(app: &mut MaterialWaraqApp, at: Pos2, payload: &DropPayload) {
     let corner = [at.x - NODE_W * 0.5, at.y - 20.0];
     if let Some(graph) = payload.get::<GraphDragPayload>() {
         app.run("graph.instance.add", json!({"document": graph.document, "graph": graph.name, "at": corner}));
@@ -216,28 +216,28 @@ fn dropped(app: &mut MaterialCraftApp, at: Pos2, payload: &DropPayload) {
 /// Port `index` of `node` and whether it is an output, from the ports the canvas published this pass, which list
 /// each node's inputs and then its outputs: the index scheme of the node's kind. Node 7 with inputs `a`, `b` and
 /// output `o` publishes `a`, `b`, `o`, so index 2 is `o`, an output.
-fn port(app: &MaterialCraftApp, node: NodeId, index: usize) -> Option<(String, bool)> {
+fn port(app: &MaterialWaraqApp, node: NodeId, index: usize) -> Option<(String, bool)> {
     app.graph.ports.iter().filter(|hit| hit.node == node).nth(index).map(|hit| (hit.port.clone(), hit.output))
 }
 
 /// The node and port id `at` names, through the pass's node list, and whether the port is an output.
-fn port_ref(app: &MaterialCraftApp, nodes: &[NodeId], at: PortRef) -> Option<(WireRef, bool)> {
+fn port_ref(app: &MaterialWaraqApp, nodes: &[NodeId], at: PortRef) -> Option<(WireRef, bool)> {
     let node = nodes.get(at.node.0 as usize).copied()?;
     port(app, node, at.port).map(|(port, output)| ((node, port), output))
 }
 
 /// The wire of id `id` among the wires the canvas published this pass.
-fn wire_ref(app: &MaterialCraftApp, id: u64) -> Option<WireRef> {
+fn wire_ref(app: &MaterialWaraqApp, id: u64) -> Option<WireRef> {
     app.graph.wires.iter().map(|(wire, _)| wire).find(|wire| wire_id(wire) == id).cloned()
 }
 
 /// The graph point under the screen point `at`, through the view the canvas showed this pass.
-fn to_graph(app: &MaterialCraftApp, at: Pos2) -> Pos2 {
+fn to_graph(app: &MaterialWaraqApp, at: Pos2) -> Pos2 {
     let point = app.ui.graph_camera.view(app.graph.view).to_doc(at);
     pos2(point.x as f32, point.y as f32)
 }
 
 /// The screen point of the graph point `at`, through the view the canvas showed this pass.
-fn to_screen(app: &MaterialCraftApp, at: Pos2) -> Pos2 {
+fn to_screen(app: &MaterialWaraqApp, at: Pos2) -> Pos2 {
     app.ui.graph_camera.view(app.graph.view).to_screen(Point::new(f64::from(at.x), f64::from(at.y)))
 }

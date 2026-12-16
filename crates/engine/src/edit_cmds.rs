@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::{Connection, NodeId};
+use materialwaraq_core::{Connection, NodeId};
 
 use crate::Clip;
 use crate::commands::{CommandSpec, always, bad, has_graph, has_selection, ids_param, point};

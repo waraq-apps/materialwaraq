@@ -1,6 +1,6 @@
 use super::{embedded::encode_embedded, sbs_writer::SbsWriter, xml::xml_escape};
 use crate::Result;
-use materialcraft_core::Resource;
+use materialwaraq_core::Resource;
 use std::fmt::Write;
 
 pub(super) fn write(content: &mut String, resource: &Resource, writer: &mut SbsWriter) -> Result<()> {

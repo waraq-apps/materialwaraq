@@ -1,4 +1,4 @@
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum EditorTarget {
@@ -8,11 +8,11 @@ pub(crate) enum EditorTarget {
 }
 
 impl EditorTarget {
-    pub(crate) fn annotation_active(app: &MaterialCraftApp) -> bool {
+    pub(crate) fn annotation_active(app: &MaterialWaraqApp) -> bool {
         app.session.annotation_selection.is_some() && app.session.annotation_target == app.graph.annotation_target
     }
 
-    pub(crate) fn resolve(app: &MaterialCraftApp) -> Self {
+    pub(crate) fn resolve(app: &MaterialWaraqApp) -> Self {
         if app.function_editor.as_ref().is_some_and(|editor| editor.current(app).is_some()) {
             Self::Function
         } else if crate::pattern::active(app) {

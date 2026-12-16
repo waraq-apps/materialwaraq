@@ -5,7 +5,7 @@ use super::{
     sbs_writer::SbsWriter,
     warnings::Warnings,
 };
-use materialcraft_core::{BaseParameter, BaseParameters, ParameterInheritance};
+use materialwaraq_core::{BaseParameter, BaseParameters, ParameterInheritance};
 use roxmltree::Node as XmlNode;
 use std::fmt::Write as _;
 

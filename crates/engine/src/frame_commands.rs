@@ -1,7 +1,7 @@
 use crate::commands::{CommandSpec, bad, boolp, has_graph, point, strp, u64p};
 use crate::graph_cmds::nodes_rect;
 use crate::{AnnotationSelection, Result, Session, cmd};
-use materialcraft_core::Frame;
+use materialwaraq_core::Frame;
 use serde_json::{Value as J, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
@@ -28,7 +28,7 @@ fn rect_of(parameters: &J) -> Option<[f32; 4]> {
 }
 
 fn color_of(parameters: &J) -> Option<[f32; 4]> {
-    materialcraft_core::parse_color(parameters.get("color")?)
+    materialwaraq_core::parse_color(parameters.get("color")?)
 }
 
 fn frame_add(session: &mut Session, parameters: &J) -> Result<J> {
@@ -41,7 +41,7 @@ fn frame_add(session: &mut Session, parameters: &J) -> Result<J> {
     };
 
     let title = strp(parameters, "title").unwrap_or("Frame").to_string();
-    let color = color_of(parameters).unwrap_or([materialcraft_core::srgb_to_linear(0.102), materialcraft_core::srgb_to_linear(0.553), 1.0, 0.251]);
+    let color = color_of(parameters).unwrap_or([materialwaraq_core::srgb_to_linear(0.102), materialwaraq_core::srgb_to_linear(0.553), 1.0, 0.251]);
     let title_visible = boolp(parameters, "titleVisible").unwrap_or(true);
     let description = strp(parameters, "description").unwrap_or("").to_string();
 

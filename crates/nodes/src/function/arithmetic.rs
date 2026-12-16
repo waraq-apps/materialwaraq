@@ -1,5 +1,5 @@
 use super::value_type::{dimensions, floats, integer_value, integers, intermediate_float_value as float_value};
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 /// Runtime arithmetic treats subnormals as signed zero at its inputs and rounded results.
 pub(crate) fn flush_subnormal(value: f32) -> f32 {

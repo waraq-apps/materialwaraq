@@ -1,9 +1,9 @@
 //! Focused optimization benchmarks: release, ignored, serial, with --nocapture
 use std::{collections::BTreeMap, hint::black_box, sync::Mutex, time::Instant};
 
-use materialcraft_core::{Connection, FunctionGraph, Graph, Package, PatternGraph, PatternNodeKind, Value};
-use materialcraft_eval::{Cache, Options, cook};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use materialwaraq_core::{Connection, FunctionGraph, Graph, Package, PatternGraph, PatternNodeKind, Value};
+use materialwaraq_eval::{Cache, Options, cook};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 
 fn median_ms(mut run: impl FnMut()) -> f64 {
     let mut samples = [0.0; 3];
@@ -44,7 +44,7 @@ fn optimization_baseline() {
             let variables: BTreeMap<_, _> = (0..count).map(|index| (format!("input_{index}"), Value::Float(index as f32))).collect();
             let context = CookContext {
                 input_formats: &[],
-                format: materialcraft_core::OutputFormat::F32,
+                format: materialwaraq_core::OutputFormat::F32,
                 w: size,
                 h: size,
                 seed: 7,

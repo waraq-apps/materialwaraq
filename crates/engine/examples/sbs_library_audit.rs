@@ -5,8 +5,8 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let report = std::env::args().nth(1).ok_or("usage: sbs_library_audit <report.json>")?;
     let start = std::time::Instant::now();
-    let files = materialcraft_formats::sbs::library::files();
-    let library = materialcraft_engine::NodeLibrary::load(&files);
+    let files = materialwaraq_formats::sbs::library::files();
+    let library = materialwaraq_engine::NodeLibrary::load(&files);
     let mut graphs = 0;
     let mut functions = 0;
     let mut function_errors = Vec::new();
@@ -25,8 +25,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(function) = &graph.function {
                 functions += 1;
                 let mut resolved = function.clone();
-                materialcraft_nodes::function::resolve_instances(&mut resolved, package, &library.packages);
-                if let Err(error) = materialcraft_nodes::function::compile(&resolved, 0) {
+                materialwaraq_nodes::function::resolve_instances(&mut resolved, package, &library.packages);
+                if let Err(error) = materialwaraq_nodes::function::compile(&resolved, 0) {
                     function_errors.push(serde_json::json!({"package": path, "graph": graph.sbs_path(), "error": error}));
                 }
             }
@@ -39,7 +39,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "import_warnings": library.warnings, "function_compile_errors": function_errors,
         "elapsed_seconds": start.elapsed().as_secs_f64(), "external_runtime_validated": false,
     });
-    materialcraft_formats::write_atomic(std::path::Path::new(&report), &serde_json::to_vec_pretty(&result)?)?;
+    materialwaraq_formats::write_atomic(std::path::Path::new(&report), &serde_json::to_vec_pretty(&result)?)?;
     eprintln!(
         "{} packages, {graphs} graphs, {} import warnings, {} function compile errors, {} resource declarations without bytes ({:.2}s).",
         library.packages.len(),

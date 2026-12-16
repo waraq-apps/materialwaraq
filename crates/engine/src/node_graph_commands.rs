@@ -29,7 +29,7 @@ fn resolve(session: &Session) -> std::result::Result<Value, String> {
             Ok(json!({"kind": "function", "node": id, "parameter": "function"}))
         }
         "graph_instance" => {
-            let (index, _) = materialcraft_eval::instance_graph(&session.pkg, node).ok_or("the referenced graph is missing")?;
+            let (index, _) = materialwaraq_eval::instance_graph(&session.pkg, node).ok_or("the referenced graph is missing")?;
             let path = node.instance.as_ref().filter(|instance| !instance.package.is_empty()).map(|instance| instance.package.as_str());
             let document = match path {
                 Some(path) => session.open_packages().into_iter().find(|entry| entry.2 == Some(path)).map(|entry| entry.0),

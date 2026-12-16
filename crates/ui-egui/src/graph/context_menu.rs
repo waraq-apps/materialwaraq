@@ -1,24 +1,24 @@
-use craft_ui::contract::ShowContainer as _;
+use waraq_ui::contract::ShowContainer as _;
 use egui::{Pos2, Ui};
-use materialcraft_engine::core::NodeId;
+use materialwaraq_engine::core::NodeId;
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
-fn item(command: &str, label: &str, params: Value) -> craft_menu::Node {
-    craft_menu::Node::Item(craft_menu::Item::new(craft_keymap::CommandRef::with_params(command, params), crate::i18n::tr(label)))
+fn item(command: &str, label: &str, params: Value) -> waraq_menu::Node {
+    waraq_menu::Node::Item(waraq_menu::Item::new(waraq_keymap::CommandRef::with_params(command, params), crate::i18n::tr(label)))
 }
 
-fn submenu(label: &str, children: Vec<craft_menu::Node>) -> craft_menu::Node {
-    craft_menu::Node::submenu(crate::i18n::tr(label), children)
+fn submenu(label: &str, children: Vec<waraq_menu::Node>) -> waraq_menu::Node {
+    waraq_menu::Node::submenu(crate::i18n::tr(label), children)
 }
 
 /// Shows graph context rows from a collection context request or an empty canvas request.
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, graph: &craft_ui::graph::NodeGraphResponse<()>, nodes: &[NodeId]) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, graph: &waraq_ui::graph::NodeGraphResponse<()>, nodes: &[NodeId]) {
     let request = graph.collection.menu.as_ref();
     let event_at = graph.collection.events.iter().rev().find_map(|event| match event {
-        craft_ui::contract::CollectionEvent::ContextMenu(request) => Some((Some(request.key), request.at)),
-        craft_ui::contract::CollectionEvent::EmptyContextMenu { at, .. } => Some((None, *at)),
+        waraq_ui::contract::CollectionEvent::ContextMenu(request) => Some((Some(request.key), request.at)),
+        waraq_ui::contract::CollectionEvent::EmptyContextMenu { at, .. } => Some((None, *at)),
         _ => None,
     });
     let target_index = event_at.and_then(|(node, _)| node).or_else(|| request.map(|request| request.key));
@@ -40,18 +40,18 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, graph: &craft_ui::gr
     let at = app.graph.menu_at;
     let instance = target.is_some_and(|id| app.session.graph().ok().and_then(|graph| graph.node(id).ok()).is_some_and(|node| node.def == "graph_instance"));
     let rows = if instance { target.map_or_else(Vec::new, |node| super::instance_context_menu::rows(app, node, at)) } else { rows(app, target, at) };
-    let menu = craft_ui::menu::Menu::context(crate::i18n::tr("Graph context menu"), &graph.collection.response);
-    let _ = menu.show(ui, |ui, _| craft_menu::context::rows_with_icons(ui, &rows, super::add_node_menu::node_icon));
+    let menu = waraq_ui::menu::Menu::context(crate::i18n::tr("Graph context menu"), &graph.collection.response);
+    let _ = menu.show(ui, |ui, _| waraq_menu::context::rows_with_icons(ui, &rows, super::add_node_menu::node_icon));
 }
 
-fn rows(app: &MaterialCraftApp, node: Option<NodeId>, at: Pos2) -> Vec<craft_menu::Node> {
+fn rows(app: &MaterialWaraqApp, node: Option<NodeId>, at: Pos2) -> Vec<waraq_menu::Node> {
     let point = json!([at.x, at.y]);
     let mut rows = Vec::new();
     if node.is_some() {
         rows.push(item("graph.node.edit", "Edit graph", Value::Null));
-        rows.push(craft_menu::Node::Separator);
+        rows.push(waraq_menu::Node::Separator);
     }
-    let entries = materialcraft_engine::nodes::catalog()
+    let entries = materialwaraq_engine::nodes::catalog()
         .iter()
         .filter(|definition| definition.id != "dot")
         .map(|definition| (definition.id, definition.label, if definition.id == "output" { "Output" } else { definition.category }));
@@ -64,7 +64,7 @@ fn rows(app: &MaterialCraftApp, node: Option<NodeId>, at: Pos2) -> Vec<craft_men
         item("graph.frame.add", "Add Frame", json!({"rect": [at.x, at.y, 400.0, 260.0]})),
         item("graph.pin.add", "Add Navigation pin", json!({"at": point})),
         item("graph.node.add", "Add Dot node", json!({"def": "dot", "at": point})),
-        craft_menu::Node::Separator,
+        waraq_menu::Node::Separator,
     ]);
     if let Some(node) = node {
         rows.extend(crate::material_preview_menu::rows(app, app.session.graph, node));
@@ -85,11 +85,11 @@ fn rows(app: &MaterialCraftApp, node: Option<NodeId>, at: Pos2) -> Vec<craft_men
     rows
 }
 
-pub(super) fn instance_output_rows(app: &MaterialCraftApp, node: NodeId) -> Vec<craft_menu::Node> {
+pub(super) fn instance_output_rows(app: &MaterialWaraqApp, node: NodeId) -> Vec<waraq_menu::Node> {
     output_rows(app, Some(node))
 }
 
-fn output_rows(app: &MaterialCraftApp, node: Option<NodeId>) -> Vec<craft_menu::Node> {
+fn output_rows(app: &MaterialWaraqApp, node: Option<NodeId>) -> Vec<waraq_menu::Node> {
     let Some(graph) = app.session.graph().ok() else { return Vec::new() };
     let targets: Vec<_> = graph
         .nodes
@@ -99,7 +99,7 @@ fn output_rows(app: &MaterialCraftApp, node: Option<NodeId>) -> Vec<craft_menu::
             if candidate.def == "output" {
                 return vec![(candidate.id, 0, super::node_label(candidate))];
             }
-            materialcraft_engine::eval::ports(&app.session.pkg, graph, candidate)
+            materialwaraq_engine::eval::ports(&app.session.pkg, graph, candidate)
                 .1
                 .into_iter()
                 .enumerate()

@@ -1,5 +1,5 @@
 use crate::{FunctionGraphTarget, Result, Session, commands::bad};
-use materialcraft_core::{NodeId, PatternGraph, Value};
+use materialwaraq_core::{NodeId, PatternGraph, Value};
 use serde_json::Value as Json;
 
 #[derive(Clone, Debug)]
@@ -42,7 +42,7 @@ impl SelectionTarget {
         if node.def != "fx_map" {
             return Err(bad("graph selection", "the node is not an FX-Map"));
         }
-        let value = node.params.get("pattern").or_else(|| materialcraft_nodes::find(&node.def)?.param("pattern").map(|parameter| &parameter.default));
+        let value = node.params.get("pattern").or_else(|| materialwaraq_nodes::find(&node.def)?.param("pattern").map(|parameter| &parameter.default));
         match value {
             Some(Value::PatternGraph(graph)) => Ok(graph),
             _ => Err(bad("graph selection", "missing FX-Map graph")),

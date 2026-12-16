@@ -1,16 +1,16 @@
 //! Publish a procedural archive or bake its outputs for MaterialX.
-use craft_ui::contract::{Bind, Entry, Show as _, ShowContainer as _};
-use craft_ui::form::{Field, FieldGroup};
-use craft_ui::pickers::Select;
-use craft_ui::text::NumberField;
+use waraq_ui::contract::{Bind, Entry, Show as _, ShowContainer as _};
+use waraq_ui::form::{Field, FieldGroup};
+use waraq_ui::pickers::Select;
+use waraq_ui::text::NumberField;
 use egui::Ui;
 
 use super::{ExportSettings, ExportTab, TextureDepth, outputs, size_entries};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// The tab's fields and, on MaterialX, the outputs of the root graph; true when Browse was pressed on the destination
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings, tab: ExportTab) -> bool {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, settings: &mut ExportSettings, tab: ExportTab) -> bool {
     // Set only where the destination row exists (not in the browser)
     let browse = std::cell::Cell::new(false);
     let material = &mut settings.material;
@@ -37,8 +37,8 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut Expor
         Field::new(tr("Destination")).show(ui, |ui, _| {
             let path = if tab == ExportTab::Mcmat { &mut material.archive } else { &mut material.folder };
             browse.set(
-                craft_ui::patterns::form_dialogs::PathRow::new(tr("Destination"), Bind::bound(path))
-                    .browse_look(craft_ui::patterns::form_dialogs::BrowseLook::Icon)
+                waraq_ui::patterns::form_dialogs::PathRow::new(tr("Destination"), Bind::bound(path))
+                    .browse_look(waraq_ui::patterns::form_dialogs::BrowseLook::Icon)
                     .show(ui)
                     .browse,
             );
@@ -70,15 +70,15 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut Expor
 
 /// A folder for MaterialX, an archive path for MCMAT
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn ask_destination(app: &mut MaterialCraftApp, tab: ExportTab, root: &str) {
-    use materialcraft_engine::formats::material::MATERIAL_EXT;
+pub(super) fn ask_destination(app: &mut MaterialWaraqApp, tab: ExportTab, root: &str) {
+    use materialwaraq_engine::formats::material::MATERIAL_EXT;
 
     let dialog = if tab == ExportTab::Mcmat {
         let graph = root.rsplit('/').next().unwrap_or(root);
-        let file = format!("{}.{MATERIAL_EXT}", materialcraft_engine::formats::safe_file_name(graph));
-        craft_host::PickRequest::save("export").file_name(file).filter("MaterialWaraq material", &[MATERIAL_EXT])
+        let file = format!("{}.{MATERIAL_EXT}", materialwaraq_engine::formats::safe_file_name(graph));
+        waraq_host::PickRequest::save("export").file_name(file).filter("MaterialWaraq material", &[MATERIAL_EXT])
     } else {
-        craft_host::PickRequest::folder("export")
+        waraq_host::PickRequest::folder("export")
     };
     crate::native_dialogs::ask(app, dialog, crate::native_dialogs::Then::ExportDestination(tab));
 }

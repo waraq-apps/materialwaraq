@@ -1,5 +1,5 @@
-use craft_texture::{Image, Limits};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Limits};
+use materialwaraq_core::OutputFormat;
 use std::collections::BTreeMap;
 
 use super::coordinates::PixelPlanes;

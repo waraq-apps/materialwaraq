@@ -1,12 +1,12 @@
 //! Preferences ▸ Projects: the 3D view a new package and a reset start from
 
-use craft_ui::buttons::Button;
-use craft_ui::contract::{Entry, Props as _, Show as _};
-use craft_ui::display::{Shade, Text};
-use craft_ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
-use craft_ui::style::TypeRole;
+use waraq_ui::buttons::Button;
+use waraq_ui::contract::{Entry, Props as _, Show as _};
+use waraq_ui::display::{Shade, Text};
+use waraq_ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
+use waraq_ui::style::TypeRole;
 use egui::Ui;
-use materialcraft_engine::view_cmds::ENVIRONMENTS;
+use materialwaraq_engine::view_cmds::ENVIRONMENTS;
 
 use super::edit_view;
 use super::preferences_page::{PROJECTS, PROJECTS_TITLE};

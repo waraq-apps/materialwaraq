@@ -1,4 +1,4 @@
-use materialcraft_engine::{core::ValueType, execute, new_session};
+use materialwaraq_engine::{core::ValueType, execute, new_session};
 use serde_json::json;
 
 #[test]
@@ -16,7 +16,7 @@ fn swaps_cannot_bypass_connection_type_checks() {
     let parameters = json!({"wires": [{"to": blur.0, "toPort": "input"}, {"to": processor.0, "toPort": "scalar"}]});
     let before = session.pkg.clone();
     let history = session.history();
-    assert!(!materialcraft_engine::wire_swap::available(&session, &parameters));
+    assert!(!materialwaraq_engine::wire_swap::available(&session, &parameters));
     assert!(execute(&mut session, "graph.wire.swap", &parameters).is_err());
     assert_eq!(session.pkg, before);
     assert_eq!(session.history(), history);

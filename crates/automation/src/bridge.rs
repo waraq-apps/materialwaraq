@@ -1,9 +1,9 @@
 //! Client for the running app's control channel: one JSON request per line, replies matched by
 //! `id`. Keeps one connection, reconnects once on failure.
 //!
-//! Two ways in: `materialcraft --control <port>` takes the token in an `auth` request
+//! Two ways in: `materialwaraq --control <port>` takes the token in an `auth` request
 //! ([`BridgeClient::new`]); the server the app runs for agents (the Waraq Hub's switch,
-//! `craft_automation::agents::AgentLink`) takes the challenge handshake ([`BridgeClient::signed_in`]):
+//! `waraq_automation::agents::AgentLink`) takes the challenge handshake ([`BridgeClient::signed_in`]):
 //! the app first proves it holds the token, and the token itself never crosses the wire.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -22,7 +22,7 @@ type Conn = (BufReader<OwnedReadHalf>, OwnedWriteHalf);
 
 /// How a connection proves it may drive the app.
 enum Auth {
-    /// `{"method":"auth","params":{"token"}}` first (`materialcraft --control`).
+    /// `{"method":"auth","params":{"token"}}` first (`materialwaraq --control`).
     Token,
     /// The challenge handshake (the agent server of the open window).
     Handshake,
@@ -80,16 +80,16 @@ impl BridgeClient {
                 "cannot connect to MaterialWaraq on 127.0.0.1:{} ({e}): it may have quit or stopped taking agents; open MaterialWaraq again and check that Waraq Hub › Settings › AI agents lets agents use it",
                 self.port
             ),
-            Auth::Token => format!("cannot connect to 127.0.0.1:{} ({e}); start the app with `materialcraft --control {}`", self.port, self.port),
+            Auth::Token => format!("cannot connect to 127.0.0.1:{} ({e}); start the app with `materialwaraq --control {}`", self.port, self.port),
         }
     }
 
-    /// The challenge handshake (`craft_automation::security::ServerHandshake`): send a nonce, check
+    /// The challenge handshake (`waraq_automation::security::ServerHandshake`): send a nonce, check
     /// the app's proof that it holds the token, then send this side's proof. Nothing derived from the
     /// token is sent before the app has proved itself, so a program that took the port of an app that
     /// quit learns nothing.
     async fn handshake(&self, conn: &mut Conn) -> Result<(), AutomationError> {
-        use craft_automation::security::{AUTH_METHOD, CHALLENGE_METHOD, ProofRole, generate_nonce, handshake_proof, proof_matches};
+        use waraq_automation::security::{AUTH_METHOD, CHALLENGE_METHOD, ProofRole, generate_nonce, handshake_proof, proof_matches};
         let refused = |why: &str| AutomationError::Bridge(format!("MaterialWaraq on 127.0.0.1:{} refused the agent connection: {why}", self.port));
         let client_nonce = generate_nonce().map_err(|e| AutomationError::Bridge(e.to_string()))?;
         let challenge = self.auth_frame(conn, CHALLENGE_METHOD, json!({"clientNonce": client_nonce})).await?;
@@ -135,10 +135,10 @@ impl BridgeClient {
         // The agent server reads requests of at most 1 MiB; say so before sending a longer one.
         if let Auth::Handshake = self.auth {
             let len = serde_json::to_string(&params).map_or(0, |p| p.len());
-            if len > craft_automation::security::MAX_REQUEST_BYTES - 1024 {
+            if len > waraq_automation::security::MAX_REQUEST_BYTES - 1024 {
                 return Err(AutomationError::BadRequest(format!(
                     "`{method}` is {len} bytes, over the {} bytes MaterialWaraq's window takes in one request; send less at once",
-                    craft_automation::security::MAX_REQUEST_BYTES
+                    waraq_automation::security::MAX_REQUEST_BYTES
                 )));
             }
         }

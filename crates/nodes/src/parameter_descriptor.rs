@@ -1,4 +1,4 @@
-use materialcraft_core::{BaseParameter, BaseParameters, Node, Package, Value, ValueType};
+use materialwaraq_core::{BaseParameter, BaseParameters, Node, Package, Value, ValueType};
 
 /// Parameter metadata shared by commands, Properties, and dynamic-value validation
 #[derive(Clone, Debug)]

@@ -1,6 +1,6 @@
 use crate::commands::{CommandSpec, bad, has_graph, point, strp, u64p};
 use crate::{AnnotationSelection, AnnotationTarget, Result, Session, cmd};
-use materialcraft_core::Pin;
+use materialwaraq_core::Pin;
 use serde_json::{Value, json};
 
 /// Register navigation pin creation, description/position editing and deletion.

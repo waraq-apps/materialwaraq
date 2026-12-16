@@ -3,7 +3,7 @@ use crate::{
     commands::{CommandSpec, bad, has_package, strp},
     folder_path,
 };
-use materialcraft_core::{Package, Value as GraphValue};
+use materialwaraq_core::{Package, Value as GraphValue};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -129,7 +129,7 @@ fn paste(session: &mut Session, parameters: &Value) -> Result<Value> {
                 } else if clipboard.document != session.document_id {
                     let package =
                         clipboard.path.clone().ok_or_else(|| bad("explorer.paste", "save the source package or copy the referenced graphs together"))?;
-                    node.instance = Some(materialcraft_core::GraphInstance {
+                    node.instance = Some(materialwaraq_core::GraphInstance {
                         label: String::new(),
                         package,
                         graph: name.clone(),

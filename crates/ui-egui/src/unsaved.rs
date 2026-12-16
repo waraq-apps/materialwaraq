@@ -9,13 +9,13 @@
 //! the guard with the [`Guarded`] action at `app.unsaved`, carries out its steps on the session and runs the action
 //! once the guard finishes
 
-use craft_quit::{CloseGuard, CloseScope, GuardStep};
-use craft_ui::contract::Bind;
-use craft_ui::dialog::{UnsavedAnswer, UnsavedChangesDialog};
-use craft_ui::shell::embed::CloseDecision;
+use waraq_quit::{CloseGuard, CloseScope, GuardStep};
+use waraq_ui::contract::Bind;
+use waraq_ui::dialog::{UnsavedAnswer, UnsavedChangesDialog};
+use waraq_ui::shell::embed::CloseDecision;
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 mod guarded;
 pub use guarded::Guarded;
@@ -34,7 +34,7 @@ pub(crate) struct Pending {
 
 /// The window's close decision: `Hold` (starting a quit guard) while unsaved work or a held save exists, `Close` once
 /// the quit is confirmed.
-pub fn close_requested(app: &mut MaterialCraftApp) -> CloseDecision {
+pub fn close_requested(app: &mut MaterialWaraqApp) -> CloseDecision {
     if app.quit_confirmed {
         return CloseDecision::Close;
     }
@@ -48,29 +48,29 @@ pub fn close_requested(app: &mut MaterialCraftApp) -> CloseDecision {
 }
 
 /// What the prompt holds, for readers outside the crate.
-pub fn held(app: &MaterialCraftApp) -> Option<&Guarded> {
+pub fn held(app: &MaterialWaraqApp) -> Option<&Guarded> {
     app.unsaved.as_ref().map(|pending| &pending.then)
 }
 
 /// Does throwing this session away lose work?
-pub fn needs_confirmation(session: &materialcraft_engine::Session) -> bool {
+pub fn needs_confirmation(session: &materialwaraq_engine::Session) -> bool {
     session.open_packages().iter().any(|entry| entry.3)
 }
 
 /// Whether a held action waits for a Save dialog or a download to answer.
-pub(crate) fn saving(app: &MaterialCraftApp) -> bool {
+pub(crate) fn saving(app: &MaterialWaraqApp) -> bool {
     app.unsaved.as_ref().is_some_and(|pending| pending.saving)
 }
 
 /// The prompt's Save started a save that answers later: the held action waits for [`finish_save_dialog`].
-pub(crate) fn wait_for_save(app: &mut MaterialCraftApp) {
+pub(crate) fn wait_for_save(app: &mut MaterialWaraqApp) {
     if let Some(pending) = &mut app.unsaved {
         pending.saving = true;
     }
 }
 
 /// Run `action`, asking first about each modified package it would close. An action already held keeps the prompt
-pub fn guard(app: &mut MaterialCraftApp, action: Guarded) {
+pub fn guard(app: &mut MaterialWaraqApp, action: Guarded) {
     if app.unsaved.is_some() {
         return;
     }
@@ -90,20 +90,20 @@ pub fn guard(app: &mut MaterialCraftApp, action: Guarded) {
     advance(app, Pending { guard, then: action, step, saving: false });
 }
 
-fn modified(app: &MaterialCraftApp, document: u64) -> bool {
+fn modified(app: &MaterialWaraqApp, document: u64) -> bool {
     app.session.open_packages().iter().any(|entry| entry.0 == document && entry.3)
 }
 
-fn modified_documents(app: &MaterialCraftApp) -> Vec<u64> {
+fn modified_documents(app: &MaterialWaraqApp) -> Vec<u64> {
     app.session.open_packages().into_iter().filter(|entry| entry.3).map(|entry| entry.0).collect()
 }
 
-fn activate(app: &mut MaterialCraftApp, document: u64) -> bool {
+fn activate(app: &mut MaterialWaraqApp, document: u64) -> bool {
     app.run("package.activate", json!({"document": document})).is_some()
 }
 
 /// Carry out the guard's steps until one needs the user (a question, a Save dialog, a download) or the guard ends
-fn advance(app: &mut MaterialCraftApp, mut pending: Pending) {
+fn advance(app: &mut MaterialWaraqApp, mut pending: Pending) {
     loop {
         pending.step = match pending.step {
             GuardStep::Ask(document) => {
@@ -149,7 +149,7 @@ fn advance(app: &mut MaterialCraftApp, mut pending: Pending) {
 
 /// Save the active package for the prompt. Returns the guard with its next step when the save finished at once;
 /// `None` when it answers later, with the prompt held at `app.unsaved` until [`finish_save_dialog`]
-fn save(app: &mut MaterialCraftApp, mut pending: Pending, document: u64) -> Option<Pending> {
+fn save(app: &mut MaterialWaraqApp, mut pending: Pending, document: u64) -> Option<Pending> {
     if app.host.files().browser_saves() {
         app.unsaved = Some(pending);
         crate::web_files::PackageSave::save_then(app);
@@ -169,8 +169,8 @@ fn save(app: &mut MaterialCraftApp, mut pending: Pending, document: u64) -> Opti
         return Some(pending);
     }
 
-    let archive = app.session.path.as_deref().is_some_and(materialcraft_engine::file_cmds::is_mcraft);
-    let name = format!("{}.{}", materialcraft_engine::formats::safe_file_name(&app.session.pkg.name), if archive { "mcraft" } else { "sbs" });
+    let archive = app.session.path.as_deref().is_some_and(materialwaraq_engine::file_cmds::is_mwaraq);
+    let name = format!("{}.{}", materialwaraq_engine::formats::safe_file_name(&app.session.pkg.name), if archive { "mwaraq" } else { "sbs" });
     pending.saving = true;
     app.unsaved = Some(pending);
     let then = crate::native_dialogs::Then::SavePackage { document, copy: false, before_action: true };
@@ -179,7 +179,7 @@ fn save(app: &mut MaterialCraftApp, mut pending: Pending, document: u64) -> Opti
 }
 
 /// Run an allowed action
-pub(crate) fn perform(app: &mut MaterialCraftApp, action: Guarded) {
+pub(crate) fn perform(app: &mut MaterialWaraqApp, action: Guarded) {
     match action {
         Guarded::Package { document, reload } => {
             if activate(app, document) {
@@ -209,7 +209,7 @@ pub(crate) fn perform(app: &mut MaterialCraftApp, action: Guarded) {
 }
 
 /// The Save / Don't Save / Cancel question for the package the held action asks about
-pub fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
     let Some(pending) = &app.unsaved else { return };
     // While a save runs, the question is not open
     let GuardStep::Ask(document) = pending.step else { return };
@@ -221,7 +221,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
         return;
     }
 
-    // The framework asks the one unsaved-changes question every Craft app asks: its words and order are fixed
+    // The framework asks the one unsaved-changes question every Waraq app asks: its words and order are fixed
     let dialog = UnsavedChangesDialog::new(scope, app.session.pkg.name.clone()).remaining(remaining);
     // `app.unsaved`'s Ask step is the open state
     let mut open = true;
@@ -230,7 +230,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
     }
 }
 
-fn answer_prompt(app: &mut MaterialCraftApp, answer: UnsavedAnswer) {
+fn answer_prompt(app: &mut MaterialWaraqApp, answer: UnsavedAnswer) {
     let Some(mut pending) = app.unsaved.take() else { return };
     pending.step = if answer.apply_to_all { pending.guard.answer_all(answer.answer) } else { pending.guard.answer(answer.answer) };
     advance(app, pending);
@@ -238,7 +238,7 @@ fn answer_prompt(app: &mut MaterialCraftApp, answer: UnsavedAnswer) {
 
 /// The Save dialog or download of a held action has answered: the guard moves on when `saved`, otherwise the action
 /// stops with the package open
-pub(crate) fn finish_save_dialog(app: &mut MaterialCraftApp, saved: bool) {
+pub(crate) fn finish_save_dialog(app: &mut MaterialWaraqApp, saved: bool) {
     if !app.unsaved.as_ref().is_some_and(|pending| pending.saving) {
         return;
     }

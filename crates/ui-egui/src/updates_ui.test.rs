@@ -7,17 +7,17 @@ use egui_kittest::kittest::Queryable as _;
 use super::*;
 use crate::menus;
 use crate::state::UiState;
-use materialcraft_engine::sample_session;
+use materialwaraq_engine::sample_session;
 
 const COMMAND: &str = "ui.help.checkForUpdates";
 
 /// A pins file that does not exist: the tests do not read the launcher's real choices
 fn no_pins() -> std::path::PathBuf {
-    std::env::temp_dir().join("materialcraft-updates-test-missing").join("pins.json")
+    std::env::temp_dir().join("materialwaraq-updates-test-missing").join("pins.json")
 }
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(sample_session(), UiState::default());
+fn app() -> MaterialWaraqApp {
+    let mut app = MaterialWaraqApp::headless(sample_session(), UiState::default());
     app.updates_rt.updater = Some(Updater::new(&crate::UPDATE_APP, "0.1.0").with_pins_path(no_pins()));
 
     app
@@ -25,12 +25,12 @@ fn app() -> MaterialCraftApp {
 
 /// An app whose checks answer "nothing newer" instead of asking GitHub; the receiver hears each
 /// check start, and the counter says how many did
-fn app_with_source() -> (MaterialCraftApp, Receiver<()>, Arc<AtomicUsize>) {
+fn app_with_source() -> (MaterialWaraqApp, Receiver<()>, Arc<AtomicUsize>) {
     let mut app = app();
     let (tx, rx) = channel();
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = calls.clone();
-    let source: craft_update::updater::CheckSource = Arc::new(move || {
+    let source: waraq_update::updater::CheckSource = Arc::new(move || {
         counted.fetch_add(1, Ordering::SeqCst);
         let _ = tx.send(());
         Ok(None)
@@ -39,10 +39,10 @@ fn app_with_source() -> (MaterialCraftApp, Receiver<()>, Arc<AtomicUsize>) {
     (app, rx, calls)
 }
 
-fn release() -> craft_update::Release {
-    craft_update::Release {
+fn release() -> waraq_update::Release {
+    waraq_update::Release {
         tag: "v99.0.0".into(),
-        version: craft_update::parse_version("99.0.0"),
+        version: waraq_update::parse_version("99.0.0"),
         name: "MaterialWaraq 99.0.0".into(),
         html_url: "https://github.com/waraq-apps/materialwaraq/releases/tag/v99.0.0".into(),
         ..Default::default()
@@ -65,7 +65,7 @@ fn offer(updater: &mut Updater) {
     }
 }
 
-pub(super) fn open_prompt(app: &mut MaterialCraftApp) {
+pub(super) fn open_prompt(app: &mut MaterialWaraqApp) {
     app.updates_rt.updater = Some(Updater::new(&crate::UPDATE_APP, "0.1.0").with_pins_path(no_pins()));
     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
     offer(updater);
@@ -73,10 +73,10 @@ pub(super) fn open_prompt(app: &mut MaterialCraftApp) {
 
 #[test]
 fn the_update_app_names_this_repository() {
-    assert_eq!(crate::UPDATE_APP.id, "materialcraft");
+    assert_eq!(crate::UPDATE_APP.id, "materialwaraq");
     assert_eq!(crate::UPDATE_APP.name, "MaterialWaraq");
     assert_eq!(crate::UPDATE_APP.repo, "waraq-apps/materialwaraq");
-    assert_eq!(crate::UPDATE_APP.bundle_id(), "ai.storyteller.materialcraft");
+    assert_eq!(crate::UPDATE_APP.bundle_id(), "com.waraqapps.materialwaraq");
     assert!(crate::UPDATE_APP.icon_png.is_some());
 }
 
@@ -102,7 +102,7 @@ fn a_new_app_is_idle_and_does_not_check_at_start() {
 /// One whole desktop-sized frame of the app; the first one only installs the fonts. egui's default screen is 10000
 /// points square, where every library tile is in view and the headless app's inline jobs cook every library graph
 /// in one pass.
-fn frame(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+fn frame(app: &mut MaterialWaraqApp, ctx: &egui::Context) {
     let mut raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 960.0))), ..Default::default() };
     eframe::App::raw_input_hook(app, ctx, &mut raw);
     let mut output = ctx.run_ui(raw, |ui| {
@@ -117,7 +117,7 @@ fn frame(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 fn the_menu_command_starts_a_check_on_the_next_frame() {
     let (mut app, checks, _) = app_with_source();
     let ctx = egui::Context::default();
-    MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
+    MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
     frame(&mut app, &ctx);
     menus::invoke(&mut app, &ctx, COMMAND);
     assert!(app.updates_rt.check_requested);
@@ -151,7 +151,7 @@ fn the_check_at_start_runs_only_when_turned_on() {
 fn result_window_shows_every_status_but_idle() {
     let (mut app, _, _) = app_with_source();
     let ctx = egui::Context::default();
-    MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
+    MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
     for source_status in ["upToDate", "failed"] {
         app.updates_rt.updater = Some(
             Updater::new(&crate::UPDATE_APP, "0.1.0")
@@ -161,8 +161,8 @@ fn result_window_shows_every_status_but_idle() {
         frame(&mut app, &ctx);
         std::thread::sleep(std::time::Duration::from_millis(5));
         frame(&mut app, &ctx);
-        let host = craft_ui::shell::WindowDialogs::of(&ctx, &craft_ui::runtime::env::WindowKey::main());
-        host.with(|host| assert!(host.get::<craft_update::stack_dialogs::UpdateCheckDialog>().is_some()));
+        let host = waraq_ui::shell::WindowDialogs::of(&ctx, &waraq_ui::runtime::env::WindowKey::main());
+        host.with(|host| assert!(host.get::<waraq_update::stack_dialogs::UpdateCheckDialog>().is_some()));
     }
 }
 
@@ -173,20 +173,20 @@ fn an_offered_release_opens_the_prompt_over_the_window() {
     offer(app.updates_rt.updater.as_mut().unwrap());
 
     let ctx = egui::Context::default();
-    MaterialCraftApp::install_headless_runtime(&ctx, None).expect("runtime");
-    let host = craft_ui::shell::WindowDialogs::of(&ctx, &craft_ui::runtime::env::WindowKey::main());
+    MaterialWaraqApp::install_headless_runtime(&ctx, None).expect("runtime");
+    let host = waraq_ui::shell::WindowDialogs::of(&ctx, &waraq_ui::runtime::env::WindowKey::main());
     // The prompt waits in the window's startup queue, so the whole window draws.
     for _ in 0..3 {
         frame(&mut app, &ctx);
     }
-    host.with(|host| assert!(host.get::<craft_update::stack_dialogs::UpdatePromptDialog>().is_some()));
+    host.with(|host| assert!(host.get::<waraq_update::stack_dialogs::UpdatePromptDialog>().is_some()));
     assert!(prompt_open(&app));
 }
 
 /// The whole window around `app`, with the runtime installed, as the eframe driver runs it.
-fn window(app: MaterialCraftApp) -> egui_kittest::Harness<'static, MaterialCraftApp> {
+fn window(app: MaterialWaraqApp) -> egui_kittest::Harness<'static, MaterialWaraqApp> {
     let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(4);
@@ -194,7 +194,7 @@ fn window(app: MaterialCraftApp) -> egui_kittest::Harness<'static, MaterialCraft
 }
 
 /// An app whose requested check runs until the returned sender goes away.
-fn app_with_a_running_check() -> (MaterialCraftApp, std::sync::mpsc::Sender<()>) {
+fn app_with_a_running_check() -> (MaterialWaraqApp, std::sync::mpsc::Sender<()>) {
     let mut app = app();
     let (release, wait) = channel::<()>();
     let wait = std::sync::Mutex::new(wait);
@@ -232,7 +232,7 @@ fn the_prompt_and_the_modal_results_hold_the_keyboard() {
 
     let (app, release) = app_with_a_running_check();
     let checking = window(app);
-    let host = craft_ui::shell::WindowDialogs::of(&checking.ctx, &craft_ui::runtime::env::WindowKey::main());
+    let host = waraq_ui::shell::WindowDialogs::of(&checking.ctx, &waraq_ui::runtime::env::WindowKey::main());
     host.with(|host| assert!(host.get::<UpdateCheckDialog>().is_some(), "the result dialog is open"));
     assert_eq!(Modality::capture(checking.state(), &checking.ctx), Modality::Blocked(Blocker::Dialog), "the result dialog is modal");
     drop(release);

@@ -1,8 +1,8 @@
 use super::{FunctionEditor, FunctionTarget, canvas::canvas};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use egui::Ui;
 
-pub(crate) fn show_graph(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show_graph(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let index = app.session.graph;
     let mut editor = app.function_editor.take().filter(|editor| editor.graph == index).unwrap_or_else(|| FunctionEditor::standalone(index));
     if editor.target == FunctionTarget::Graph {

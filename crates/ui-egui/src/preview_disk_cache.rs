@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, SystemTime};
 
-use craft_host::queue::Cancel;
+use waraq_host::queue::Cancel;
 use image::ImageDecoder;
 use sha2::{Digest, Sha256};
 
 use super::preview_cache_settings::{PreviewCacheLimits, PreviewCacheSettings, PreviewCacheState};
 
-const MAX_SCAN_ENTRIES: usize = materialcraft_engine::LibraryCachePrefs::MAX_PREVIEWS as usize * 2;
+const MAX_SCAN_ENTRIES: usize = materialwaraq_engine::LibraryCachePrefs::MAX_PREVIEWS as usize * 2;
 const MAX_FILE_BYTES: u64 = 128 * 1024;
 const MAX_EXECUTABLE_BYTES: u64 = 1 << 30;
 const MAX_DECODE_BYTES: u64 = 1024 * 1024;
@@ -29,14 +29,14 @@ pub(super) struct PreviewDiskCache {
 impl PreviewDiskCache {
     pub fn configured(settings: PreviewCacheSettings) -> Option<Self> {
         // Only an explicit override may enable persistence in scripted runs
-        let root = match std::env::var_os("MATERIALCRAFT_CACHE_DIR") {
+        let root = match std::env::var_os("MATERIALWARAQ_CACHE_DIR") {
             Some(path) if path.is_empty() => return None,
             Some(path) => PathBuf::from(path),
-            None if cfg!(test) || std::env::var_os("MATERIALCRAFT_NO_PREFS").is_some() => return None,
+            None if cfg!(test) || std::env::var_os("MATERIALWARAQ_NO_PREFS").is_some() => return None,
             // A Nightly profile owns its previews, never the stable per-user cache.
             None if crate::data_root::root().is_some() => crate::data_root::sub("cache")?,
             // The shared resolver honors redirected Windows profiles and absolute XDG paths
-            None => craft_update::Paths::per_user("materialcraft").ok()?.cache,
+            None => waraq_update::Paths::per_user("materialwaraq").ok()?.cache,
         };
         Self::open(root.join("previews"), settings)
     }
@@ -80,7 +80,7 @@ impl PreviewDiskCache {
 
     fn path(&self, key: [u8; 32], side: u32) -> PathBuf {
         let mut hash = Sha256::new();
-        hash.update(b"materialcraft-preview-png-v1");
+        hash.update(b"materialwaraq-preview-png-v1");
         hash.update(self.renderer);
         hash.update(key);
         hash.update(side.to_le_bytes());
@@ -130,7 +130,7 @@ impl PreviewDiskCache {
         }
 
         let mut bytes = Vec::new();
-        craft_png::write_8bit(&mut bytes, side, side, craft_png::Layout::Rgba, pixels).map_err(io::Error::other)?;
+        waraq_png::write_8bit(&mut bytes, side, side, waraq_png::Layout::Rgba, pixels).map_err(io::Error::other)?;
         if bytes.len() as u64 > MAX_FILE_BYTES {
             return Ok(());
         }
@@ -153,7 +153,7 @@ impl PreviewDiskCache {
         }
 
         self.reserve(Some(path), bytes.len() as u64, limits)?;
-        craft_atomic::WriteOptions::default().with_new_file_permissions(craft_atomic::NewFilePermissions::Private).atomic_write(path, &bytes)
+        waraq_atomic::WriteOptions::default().with_new_file_permissions(waraq_atomic::NewFilePermissions::Private).atomic_write(path, &bytes)
     }
 
     pub fn enabled(&self) -> bool {
@@ -240,15 +240,15 @@ fn digest_name(stem: &str) -> bool {
     stem.len() == 64 && stem.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
-/// craft-atomic's staging file of a cache file: `.{file}.{pid}-{n}.craft_tmp`, where `file` is the cache file's name or
-/// its first part (older craft-atomic cut it to 64 characters).
+/// waraq-atomic's staging file of a cache file: `.{file}.{pid}-{n}.waraq_tmp`, where `file` is the cache file's name or
+/// its first part (older waraq-atomic cut it to 64 characters).
 fn staging_name(name: &str) -> bool {
-    let Some((file, suffix)) = name.strip_prefix('.').and_then(|name| name.strip_suffix(".craft_tmp")).and_then(|name| name.rsplit_once('.')) else {
+    let Some((file, suffix)) = name.strip_prefix('.').and_then(|name| name.strip_suffix(".waraq_tmp")).and_then(|name| name.rsplit_once('.')) else {
         return false;
     };
     let stem = file.split_once('.').map_or(file, |(stem, _)| stem);
 
-    // craft_atomic stages `{digest}.png` as `.{digest}.png.{pid}-{n}.craft_tmp`.
+    // waraq_atomic stages `{digest}.png` as `.{digest}.png.{pid}-{n}.waraq_tmp`.
     let suffix = suffix.strip_prefix("png.").unwrap_or(suffix);
     digest_name(stem) && suffix.split_once('-').is_some_and(|(pid, counter)| pid.parse::<u32>().is_ok_and(|pid| pid > 0) && counter.parse::<u64>().is_ok())
 }

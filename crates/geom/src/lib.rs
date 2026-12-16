@@ -1,4 +1,4 @@
-//! # materialcraft-geom
+//! # materialwaraq-geom
 //!
 //! Geometry for MaterialWaraq: the [`Mesh`] type with normals and MikkTSpace tangents, built-in
 //! [`primitives`] (material ball, sphere, cube, …), a [`Bvh`] for ray casts and box queries,

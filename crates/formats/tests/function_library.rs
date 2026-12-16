@@ -1,4 +1,4 @@
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 
 const LIBRARY: &str = r#"<package><dependencies><dependency><uid v="9"/><filename v="sbs://functions.sbs"/></dependency></dependencies><content>
 <group><identifier v="Functions"/><content><group><identifier v="Math"/><content>
@@ -68,7 +68,7 @@ fn unknown_operations_keep_their_data_and_output() {
     let graph = read.pkg.graph_by_name("Functions/Math/Pi").unwrap().1.function.as_ref().unwrap();
     assert_eq!(graph.nodes.len(), 1);
     assert_eq!(graph.output, Some(1));
-    assert!(materialcraft_nodes::function::compile(graph, 0).err().unwrap().contains("Missing"));
+    assert!(materialwaraq_nodes::function::compile(graph, 0).err().unwrap().contains("Missing"));
     let bytes = write_sbs(&read.pkg).unwrap();
     let saved = read_sbs(&bytes, "saved.sbs", &|_| None).unwrap();
     let graph = saved.pkg.graph_by_name("Functions/Math/Pi").unwrap().1.function.as_ref().unwrap();
@@ -164,7 +164,7 @@ fn supplied_function_package_round_trip() {
     eprintln!("Round-tripped and compared all {} converted function bodies against the supplied package", read.pkg.graphs.len());
 }
 
-fn assert_same_body(source: &materialcraft_core::Graph, converted: &materialcraft_core::Graph) {
+fn assert_same_body(source: &materialwaraq_core::Graph, converted: &materialwaraq_core::Graph) {
     let before = source.function.as_ref().unwrap();
     let after = converted.function.as_ref().unwrap();
     assert_eq!(before.nodes.len(), after.nodes.len(), "{}", source.sbs_path());
@@ -183,11 +183,11 @@ fn assert_same_body(source: &materialcraft_core::Graph, converted: &materialcraf
 
 #[test]
 fn bundled_vector_equality_compares_each_lane() {
-    use materialcraft_core::Value;
-    use materialcraft_nodes::function::{EvaluationContext, EvaluationState, FunctionScope, compile, resolve_instances};
+    use materialwaraq_core::Value;
+    use materialwaraq_nodes::function::{EvaluationContext, EvaluationState, FunctionScope, compile, resolve_instances};
     use std::collections::BTreeMap;
 
-    let bytes = materialcraft_formats::sbs::library::read("sbs://functions.sbs").unwrap();
+    let bytes = materialwaraq_formats::sbs::library::read("sbs://functions.sbs").unwrap();
     let package = read_sbs(&bytes, "functions.sbs", &|_| None).unwrap().pkg;
     for width in [3, 4] {
         let name = format!("Equality_Float{width}");
@@ -263,7 +263,7 @@ fn bundled_library_has_complete_bodies_and_current_export_metadata() {
 
 #[test]
 fn library_aliases_reject_paths_outside_the_asset_root() {
-    use materialcraft_formats::sbs::library::relative_path;
+    use materialwaraq_formats::sbs::library::relative_path;
 
     assert_eq!(relative_path("sbs://folder/file.sbs").unwrap(), "folder/file.sbs");
     for invalid in ["sbs://../private", "sbs:///etc/passwd", "sbs://folder/../../private", "sbs://%2e%2e/private", "sbs://C:/private", "sbs://folder\\private"]
@@ -274,7 +274,7 @@ fn library_aliases_reject_paths_outside_the_asset_root() {
 
 #[test]
 fn library_relative_resources_stay_with_the_owning_package() {
-    use materialcraft_formats::sbs::library::resolve;
+    use materialwaraq_formats::sbs::library::resolve;
 
     assert_eq!(resolve("sbs://functions.sbs", "resources/tile.png").unwrap(), "sbs://resources/tile.png");
     assert_eq!(resolve("sbs://nested/functions.sbs", "resources/tile.png").unwrap(), "sbs://nested/resources/tile.png");
@@ -288,11 +288,11 @@ fn library_relative_resources_stay_with_the_owning_package() {
 
 #[test]
 fn duplicate_leaf_names_require_their_package_folder() {
-    let mut package = materialcraft_core::Package::new("Folders");
+    let mut package = materialwaraq_core::Package::new("Folders");
     for folder in ["A", "B"] {
-        let mut graph = materialcraft_core::Graph::new("Same");
+        let mut graph = materialwaraq_core::Graph::new("Same");
         graph.folder = folder.into();
-        graph.function = Some(materialcraft_core::FunctionGraph::constant(materialcraft_core::Value::Float(1.0)));
+        graph.function = Some(materialwaraq_core::FunctionGraph::constant(materialwaraq_core::Value::Float(1.0)));
         package.graphs.push(graph);
     }
 

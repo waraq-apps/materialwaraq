@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{ExposedParameter, FunctionGraph, Graph, GraphInstance, GraphPort, NodeId, Package, Value},
     execute, file_cmds, formats,
@@ -162,7 +162,7 @@ fn redundant_legacy_function_connectors_preserve_wires_without_repeating_evaluat
 #[test]
 fn functions_link_across_documents_and_keep_independent_undo() {
     let mut session = Session::new(source());
-    session.path = Some(std::env::temp_dir().join("materialcraft-function-source.sbs").to_string_lossy().into_owned());
+    session.path = Some(std::env::temp_dir().join("materialwaraq-function-source.sbs").to_string_lossy().into_owned());
     let mut target_package = Package::new("Caller");
     let mut graph = Graph::new("Caller");
     graph.function = Some(FunctionGraph::default());
@@ -194,14 +194,14 @@ fn functions_link_across_documents_and_keep_independent_undo() {
 #[test]
 fn processor_calls_recook_when_source_changes_and_round_trip_without_copying_source() {
     let mut session = Session::new(source());
-    let directory = std::env::temp_dir().join(format!("materialcraft-function-links-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-function-links-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let source_path = directory.join("source.sbs");
     let target_path = directory.join("target.sbs");
     execute(&mut session, "file.saveAs", &json!({"path": source_path})).unwrap();
     let mut target_package = Package::new("Processors");
     let mut processor_graph = Graph::new("Processors");
-    processor_graph.format = materialcraft_engine::core::OutputFormat::F32;
+    processor_graph.format = materialwaraq_engine::core::OutputFormat::F32;
     target_package.graphs.push(processor_graph);
     file_cmds::open_bytes(&mut session, &formats::sbs::write_sbs(&target_package).unwrap(), Some(target_path.to_string_lossy().into())).unwrap();
     let document = session.document_id;
@@ -357,7 +357,7 @@ fn unconnected_instance_inputs_use_the_source_defaults() {
 fn function_instance_inputs_follow_current_source_values() {
     for linked in [false, true] {
         let mut session = Session::new(source());
-        session.path = Some(std::env::temp_dir().join("materialcraft-function-input-source.sbs").to_string_lossy().into_owned());
+        session.path = Some(std::env::temp_dir().join("materialwaraq-function-input-source.sbs").to_string_lossy().into_owned());
         execute(&mut session, "graph.exposed.set", &json!({"id": "amount", "value": 0.25})).unwrap();
         if linked {
             let mut package = Package::new("Calls");
@@ -513,7 +513,7 @@ fn nested_calls_propagate_edits_and_reject_indirect_cycles() {
 
 #[test]
 fn function_edits_refresh_main_instances_through_a_closed_middle_package() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-nested-function-files-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-nested-function-files-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let mut session = Session::new(source());
     execute(&mut session, "file.saveAs", &json!({"path": directory.join("source.sbs")})).unwrap();

@@ -1,7 +1,7 @@
 //! Render package font outlines in normalized text coordinates.
 use std::collections::BTreeMap;
 
-use craft_font_catalog::{FontOutline, RunGlyph, RunInput, ShapePlanCache, shape_run};
+use waraq_font_catalog::{FontOutline, RunGlyph, RunInput, ShapePlanCache, shape_run};
 use harfrust::{Direction, Shaper};
 use read_fonts::{TableProvider, tables::glyf::Glyph as StoredGlyph, types::GlyphId};
 use vello_common::{
@@ -221,7 +221,7 @@ pub fn text_with_font(context: &CookContext<'_>, bytes: &[u8]) -> CookResult {
     let data = harfrust::ShaperData::new(&font);
     let shaper = data.shaper(&font).build();
     let plans = ShapePlanCache::default();
-    let (w, h) = craft_texture::clamp_size(context.w, context.h);
+    let (w, h) = waraq_texture::clamp_size(context.w, context.h);
     let width = u16::try_from(w).map_err(|_| "text width exceeds the raster size")?;
     let height = u16::try_from(h).map_err(|_| "text height exceeds the raster size")?;
     let mut drawing = Drawing {

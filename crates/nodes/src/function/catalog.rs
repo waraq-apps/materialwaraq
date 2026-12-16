@@ -1,5 +1,5 @@
 use super::FunctionDefinition;
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 pub const FUNCTIONS: &[FunctionDefinition] = &[
     FunctionDefinition { id: "const_float1", label: "Float", inputs: &[], category: "Constant" },

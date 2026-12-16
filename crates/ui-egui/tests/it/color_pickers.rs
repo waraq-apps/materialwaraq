@@ -4,12 +4,12 @@ use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
 };
-use materialcraft_engine::core::{NodeId, Value};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_engine::core::{NodeId, Value};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 use serde_json::json;
 
-fn harness(color: [f32; 4]) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(color: [f32; 4]) -> (Harness<'static, MaterialWaraqApp>, NodeId) {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     let id = NodeId(app.run("graph.node.add", json!({"def": "uniform"})).unwrap()["id"].as_u64().unwrap());
     app.run("graph.node.param", json!({"id": id.0, "param": "color", "value": color})).unwrap();
     app.session.reset_history();
@@ -17,10 +17,10 @@ fn harness(color: [f32; 4]) -> (Harness<'static, MaterialCraftApp>, NodeId) {
         .with_size(vec2(1600.0, 1000.0))
         .with_step_dt(1.0 / 60.0)
         .with_context_setup(|ctx: &egui::Context| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -30,7 +30,7 @@ fn harness(color: [f32; 4]) -> (Harness<'static, MaterialCraftApp>, NodeId) {
     (h, id)
 }
 
-fn color(h: &Harness<'static, MaterialCraftApp>, id: NodeId) -> [f32; 4] {
+fn color(h: &Harness<'static, MaterialWaraqApp>, id: NodeId) -> [f32; 4] {
     match h.state().session.graph().unwrap().node(id).unwrap().params.get("color") {
         Some(Value::Color(color)) => *color,
         other => panic!("the node's colour: {other:?}"),
@@ -38,12 +38,12 @@ fn color(h: &Harness<'static, MaterialCraftApp>, id: NodeId) -> [f32; 4] {
 }
 
 /// Opens the Color parameter's well: the node shows a caption named Color over it.
-fn open_well(h: &mut Harness<'static, MaterialCraftApp>) {
+fn open_well(h: &mut Harness<'static, MaterialWaraqApp>) {
     h.get_all_by_label("Color").find(|node| node.accesskit_node().role() != egui::accesskit::Role::Label).expect("the Color well").click();
     h.run_steps(6);
 }
 
-fn press(h: &mut Harness<'static, MaterialCraftApp>, at: Pos2, pressed: bool) {
+fn press(h: &mut Harness<'static, MaterialWaraqApp>, at: Pos2, pressed: bool) {
     h.event(Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
     h.step();
 }

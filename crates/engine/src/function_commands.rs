@@ -1,6 +1,6 @@
 use crate::commands::{CommandSpec, bad, has_graph};
 use crate::{FunctionGraphTarget, Result, Session, cmd};
-use materialcraft_core::FunctionGraph;
+use materialwaraq_core::FunctionGraph;
 use serde_json::{Value as Json, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {

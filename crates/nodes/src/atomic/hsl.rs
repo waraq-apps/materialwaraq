@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::function::pixel_divide;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::Kind;
+use waraq_texture::Kind;
 
 pub(super) fn definition() -> NodeDefinition {
     node("hsl", "HSL", ATOMIC)

@@ -1,7 +1,7 @@
 use crate::NodeOutput;
-use craft_texture::{Image, Kind, Limits, MAX_SIDE};
-use materialcraft_core::{OutputFormat, Package};
-use materialcraft_nodes::CookContext;
+use waraq_texture::{Image, Kind, Limits, MAX_SIDE};
+use materialwaraq_core::{OutputFormat, Package};
+use materialwaraq_nodes::CookContext;
 
 /// A power-of-two resize after a bitmap's initial conversion leaves only its base texture level.
 pub(super) fn base_level_only(image: &Image, size: (u32, u32), kind: Kind, source: OutputFormat, output: OutputFormat) -> bool {
@@ -17,12 +17,12 @@ pub(super) fn base_level_only(image: &Image, size: (u32, u32), kind: Kind, sourc
 /// Odd-sized normalized PNG resources use the same stored and sampled levels as bound rasters.
 pub(super) fn resize_bitmap(context: &CookContext, package: &Package) -> Option<NodeOutput> {
     let grayscale = !context.b("color_mode");
-    if !grayscale && context.bitmap_color_space() == materialcraft_nodes::BitmapColorSpace::Srgb {
+    if !grayscale && context.bitmap_color_space() == materialwaraq_nodes::BitmapColorSpace::Srgb {
         return None;
     }
     let name = context.text("resource");
     let resource = package.resource(name)?;
-    let info = materialcraft_core::png_raster_info(resource.bytes.as_slice())?;
+    let info = materialwaraq_core::png_raster_info(resource.bytes.as_slice())?;
     let [width, height] = info.size;
     // Check the header first so ordinary power-of-two bitmaps still request their decoded image only once.
     if info.grayscale != grayscale || (width.is_power_of_two() && height.is_power_of_two()) || (width, height) == (context.w, context.h) {
@@ -35,7 +35,7 @@ pub(super) fn resize_bitmap(context: &CookContext, package: &Package) -> Option<
 
 /// Non-power-of-two external rasters filter each axis directly, storing the result between passes.
 pub(super) fn resize(image: &Image, size: (u32, u32), kind: Kind, source: OutputFormat, output: OutputFormat) -> Option<NodeOutput> {
-    let size = craft_texture::clamp_size(size.0, size.1);
+    let size = waraq_texture::clamp_size(size.0, size.1);
     let (width, height) = (image.width(), image.height());
     if (width.is_power_of_two() && height.is_power_of_two()) || (width, height) == size || width.max(height) > MAX_SIDE || image.kind() != kind {
         return None;

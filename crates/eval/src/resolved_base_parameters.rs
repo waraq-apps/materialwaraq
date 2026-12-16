@@ -1,5 +1,5 @@
-use materialcraft_core::{BaseParameter, BaseParameters, Graph, OutputFormat, ParameterInheritance, Value};
-use materialcraft_nodes::function::compile_with_literal_inputs;
+use materialwaraq_core::{BaseParameter, BaseParameters, Graph, OutputFormat, ParameterInheritance, Value};
+use materialwaraq_nodes::function::compile_with_literal_inputs;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Default, serde::Serialize)]
@@ -41,7 +41,7 @@ impl ResolvedBaseParameters {
         Self {
             size,
             dynamic_size: graph.absolute_output_size.is_none() && parent.is_some_and(|base| base.dynamic_size),
-            bound_size: graph.output_size_setting().0 != materialcraft_core::SizeMode::Absolute && parent.is_some_and(|base| base.bound_size),
+            bound_size: graph.output_size_setting().0 != materialwaraq_core::SizeMode::Absolute && parent.is_some_and(|base| base.bound_size),
             bound_seed: false,
             bound_image: false,
             size_underflow,
@@ -59,7 +59,7 @@ impl ResolvedBaseParameters {
     fn graph_function_value(
         self,
         parameter: BaseParameter,
-        function: &materialcraft_core::FunctionGraph,
+        function: &materialwaraq_core::FunctionGraph,
         options: &crate::Options<'_>,
         variables: &BTreeMap<String, Value>,
     ) -> Result<(Value, bool, bool), String> {
@@ -86,7 +86,7 @@ impl ResolvedBaseParameters {
     pub(crate) fn evaluate_graph_size(&mut self, graph: &Graph, options: &crate::Options<'_>, variables: &BTreeMap<String, Value>) -> Result<(), String> {
         let Some(function) = &graph.output_size_function else { return Ok(()) };
         let parent = options.parent_base.map(|base| (base.size, base.size_underflow));
-        let (size, size_underflow) = if graph.output_size_setting().0 == materialcraft_core::SizeMode::Absolute {
+        let (size, size_underflow) = if graph.output_size_setting().0 == materialwaraq_core::SizeMode::Absolute {
             ([0; 2], [0; 2])
         } else {
             parent.unwrap_or_else(|| (graph.parent_size_px(), [0; 2]))
@@ -115,7 +115,7 @@ impl ResolvedBaseParameters {
         let dimensions = |base: Self| (base.size, base.size_underflow);
         let size_mode = BaseParameter::OutputSize.inheritance(base);
         let (size_base, underflow) = size_mode.resolve(([1; 2], [0; 2]), input.map(dimensions), dimensions(parent));
-        let (size, size_underflow) = materialcraft_core::offset_dimensions(size_base, underflow, base.size);
+        let (size, size_underflow) = materialwaraq_core::offset_dimensions(size_base, underflow, base.size);
 
         let inherited_pixel_size = base.pixel_size_mode.resolve([1.0; 2], input.map(|base| base.pixel_size), parent.pixel_size);
         Self {

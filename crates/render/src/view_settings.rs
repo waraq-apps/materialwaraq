@@ -1,4 +1,4 @@
-use materialcraft_geom::view::{HeightTechnique, UNITS_PER_MESH_UNIT, View3d};
+use materialwaraq_geom::view::{HeightTechnique, UNITS_PER_MESH_UNIT, View3d};
 
 use crate::{Light, Look, Maps, Relief, Scene, Settings, VIEW_TRIANGLES};
 
@@ -24,7 +24,7 @@ impl Settings {
             transparency: view.transparency,
             alpha_view: view.alpha_view,
             fov: view.vertical_fov(),
-            ortho: view.projection == materialcraft_geom::view::Projection::Orthographic,
+            ortho: view.projection == materialwaraq_geom::view::Projection::Orthographic,
             clip: (!view.auto_clip).then(|| [view.near_clip / UNITS_PER_MESH_UNIT, view.far_clip / UNITS_PER_MESH_UNIT]),
             background: view.background,
             background_color: view.background_color,
@@ -74,7 +74,7 @@ pub fn relief_triangles(view: &View3d) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_geom::view::{Background, Projection, Shader};
+    use materialwaraq_geom::view::{Background, Projection, Shader};
 
     #[test]
     fn the_camera_settings_follow_the_view() {
@@ -133,9 +133,9 @@ mod tests {
 
     #[test]
     fn a_switched_off_normal_map_leaves_the_relief_to_shade_itself() {
-        use craft_texture::Image;
+        use waraq_texture::Image;
 
-        let scene = Scene::new(materialcraft_geom::primitives::plane(2.0, 1));
+        let scene = Scene::new(materialwaraq_geom::primitives::plane(2.0, 1));
         let slope = Image::gray(8, 8, |x, _| x as f32 / 7.0);
         let maps = Maps { height: Some(slope), normal: Some(Image::gray(1, 1, |_, _| 0.5).to_color()), ..Maps::default() };
         let view = View3d { height_scale: 0.5, ..View3d::default() };

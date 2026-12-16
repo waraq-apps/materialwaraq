@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{FunctionGraph, Graph, Package, Resource, ResourceBytes, Value},
     execute, file_cmds,
@@ -82,7 +82,7 @@ fn with_library_files(test: &str, verify: fn(&std::path::Path)) {
     }
 
     // A child process isolates the library root without mutating the test runner's environment
-    let root = std::env::temp_dir().join(format!("materialcraft-linked-resources-{}-{test}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("materialwaraq-linked-resources-{}-{test}", std::process::id()));
     std::fs::create_dir_all(root.join("assets/sbs/resources")).unwrap();
     std::fs::create_dir_all(root.join("assets/sbs/nested/resources")).unwrap();
     std::fs::write(root.join("assets/sbs/resources/tile.svg"), TILE).unwrap();
@@ -104,7 +104,7 @@ fn with_library_files(test: &str, verify: fn(&std::path::Path)) {
     let status = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", &format!("linked_resources::{test}"), "--nocapture"])
         .env(CHILD_ROOT, &root)
-        .env("MATERIALCRAFT_SBS_DIR", root.join("assets/sbs"))
+        .env("MATERIALWARAQ_SBS_DIR", root.join("assets/sbs"))
         .status()
         .unwrap();
     std::fs::remove_dir_all(root).unwrap();
@@ -115,7 +115,7 @@ fn with_library_files(test: &str, verify: fn(&std::path::Path)) {
 #[test]
 fn saving_a_catalog_source_updates_open_callers() {
     with_library_files("saving_a_catalog_source_updates_open_callers", |root| {
-        use materialcraft_engine::NodeLibrary;
+        use materialwaraq_engine::NodeLibrary;
         use std::sync::Arc;
 
         let alias = "sbs://nested/source.sbs";
@@ -146,7 +146,7 @@ fn saving_a_catalog_source_updates_open_callers() {
 
 fn verify_library_resources(root: &std::path::Path) {
     let library =
-        materialcraft_engine::NodeLibrary::load(&["sbs://nested/caller.sbs".into(), "sbs://nested/source.sbs".into(), "sbs://nested/source.sbs".into()]);
+        materialwaraq_engine::NodeLibrary::load(&["sbs://nested/caller.sbs".into(), "sbs://nested/source.sbs".into(), "sbs://nested/source.sbs".into()]);
     assert!(library.warnings.is_empty(), "{:?}", library.warnings);
     assert_eq!(library.packages.len(), 2);
     assert!(library.packages.values().all(|package| package.dependencies.is_empty()), "shared sources must not be retained again inside each package");

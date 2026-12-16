@@ -2,20 +2,20 @@
 
 use std::sync::Arc;
 
-use craft_behavior::IconId;
-use craft_ui::bars::{Bar, BarKind};
-use craft_ui::buttons::{IconButton, PopupMark, ToggleButton};
-use craft_ui::contract::{Bind, PopupKind, Props as _, Show as _, ShowContainer as _, Trigger};
-use craft_ui::display::Divider;
-use craft_ui::menu::{Menu, MenuItem};
-use craft_ui::primitives::IconSpec;
-use craft_ui::runtime::commands::{ClipItem, ClipboardHandle};
+use waraq_behavior::IconId;
+use waraq_ui::bars::{Bar, BarKind};
+use waraq_ui::buttons::{IconButton, PopupMark, ToggleButton};
+use waraq_ui::contract::{Bind, PopupKind, Props as _, Show as _, ShowContainer as _, Trigger};
+use waraq_ui::display::Divider;
+use waraq_ui::menu::{Menu, MenuItem};
+use waraq_ui::primitives::IconSpec;
+use waraq_ui::runtime::commands::{ClipItem, ClipboardHandle};
 use egui::Ui;
 use serde_json::json;
 
 use super::output_choice::OutputChoice;
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// What a control of the bar asked for this pass, applied after the bar: the bar's body and its trailing group are
@@ -37,7 +37,7 @@ fn icon(name: &'static str) -> IconSpec<'static> {
     IconSpec::svg(IconId::new(name))
 }
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown>) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, shown: Option<&Shown>) {
     let view = app.session.view2d.clone();
     let choices = shown.map(|shown| OutputChoice::all(app, shown)).unwrap_or_default();
     let mut acts = Vec::new();
@@ -95,20 +95,20 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown
 
 /// Choose an image file to draw behind transparent pixels, or remove the one in use
 #[cfg(not(target_arch = "wasm32"))]
-fn background_image(app: &mut MaterialCraftApp) {
+fn background_image(app: &mut MaterialWaraqApp) {
     if app.session.view2d.background.is_some() {
         app.run("view.2d", json!({"background": serde_json::Value::Null}));
     } else {
-        let dialog = craft_host::PickRequest::open("import").filter("Images", &["png", "jpg", "jpeg", "tga", "bmp", "tif", "tiff", "exr", "hdr", "dds", "svg"]);
+        let dialog = waraq_host::PickRequest::open("import").filter("Images", &["png", "jpg", "jpeg", "tga", "bmp", "tif", "tiff", "exr", "hdr", "dds", "svg"]);
         crate::native_dialogs::ask(app, dialog, crate::native_dialogs::Then::BackgroundImage);
     }
 }
 
 /// Put the image on the clipboard as the view draws it; `None` when nothing was copied (no image, a refused buffer, a
 /// clipboard that would not take it), each with a toast saying so.
-pub(crate) fn copy_image(app: &mut MaterialCraftApp, context: &egui::Context) -> Option<serde_json::Value> {
+pub(crate) fn copy_image(app: &mut MaterialWaraqApp, context: &egui::Context) -> Option<serde_json::Value> {
     let Some((width, height, pixels)) = &app.view2d.shown else { return None };
-    let snapshot = materialcraft_engine::DisplaySnapshot::image(*width, *height, pixels.clone(), app.view2d.shown_premultiplied);
+    let snapshot = materialwaraq_engine::DisplaySnapshot::image(*width, *height, pixels.clone(), app.view2d.shown_premultiplied);
     let (result, output) = app.run_with_display_snapshot("view.2d.copyImage", json!({}), snapshot);
     let (width, height, pixels, premultiplied) = output?.into_image()?;
 

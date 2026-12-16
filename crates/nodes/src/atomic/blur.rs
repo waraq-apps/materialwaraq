@@ -1,7 +1,7 @@
 use super::{ATOMIC, box_filter, input_resize};
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::Image;
-use materialcraft_core::Value;
+use waraq_texture::Image;
+use materialwaraq_core::Value;
 
 pub(super) fn definition() -> NodeDefinition {
     node("blur", "Blur", ATOMIC)

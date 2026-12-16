@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     Session,
     core::{FunctionGraph, NodeId, Value},
     execute, formats, new_session,
@@ -100,7 +100,7 @@ fn native_dynamic_output_size_is_not_discarded_on_load() {
 
 #[test]
 fn inherited_size_functions_use_nominal_input_size_before_preview_capping() {
-    use materialcraft_engine::core::{BaseParameter, ValueType};
+    use materialwaraq_engine::core::{BaseParameter, ValueType};
 
     let mut session = new_session();
     session.preview_size = Some(16);
@@ -141,7 +141,7 @@ fn inherited_size_functions_use_nominal_input_size_before_preview_capping() {
 
 #[test]
 fn every_base_function_preserves_its_type_inheritance_and_value_in_sbs() {
-    use materialcraft_engine::core::{BaseParameter, ParameterInheritance};
+    use materialwaraq_engine::core::{BaseParameter, ParameterInheritance};
 
     let mut session = new_session();
     session.preview_size = Some(16);
@@ -183,7 +183,7 @@ fn every_base_function_preserves_its_type_inheritance_and_value_in_sbs() {
     assert_eq!(result.base.pixel_size, [0.25, 0.5]);
     assert_eq!(result.base.tiling, [false, true]);
     assert_eq!(result.base.pixel_ratio, 1);
-    assert_eq!(result.base.format, materialcraft_engine::core::OutputFormat::F32);
+    assert_eq!(result.base.format, materialwaraq_engine::core::OutputFormat::F32);
 }
 
 #[test]
@@ -229,14 +229,14 @@ fn empty_and_wrong_type_functions_remain_editable_but_report_cook_errors() {
 
 #[test]
 fn instance_parameter_functions_work_without_stored_literals_and_use_instance_size() {
-    use materialcraft_engine::core::{Graph, OutputFormat, Package, ValueType};
+    use materialwaraq_engine::core::{Graph, OutputFormat, Package, ValueType};
 
     let mut source = Graph::new("Source");
     source.format = OutputFormat::F32;
     let color = source.add_node("uniform", [0.0; 2]);
     source.node_mut(color).unwrap().params.insert("color_mode".into(), Value::Bool(false));
     source.node_mut(color).unwrap().functions.insert("color".into(), FunctionGraph::input("amount", ValueType::Float4));
-    source.exposed.push(materialcraft_engine::core::ExposedParameter {
+    source.exposed.push(materialwaraq_engine::core::ExposedParameter {
         connectable: false,
         description: String::new(),
         editor: None,
@@ -301,7 +301,7 @@ fn color_boolean_enum_and_text_parameters_use_typed_function_outputs() {
 
         assert_eq!(result.error, None, "{parameter}");
 
-        let expected = materialcraft_engine::nodes::find(definition).unwrap().param(parameter).unwrap().default.coerce_json(&json!(value)).unwrap();
+        let expected = materialwaraq_engine::nodes::find(definition).unwrap().param(parameter).unwrap().default.coerce_json(&json!(value)).unwrap();
 
         assert_eq!(result.parameters[parameter], expected);
     }
@@ -334,9 +334,9 @@ fn native_channel_parameters_accept_scalar_functions_without_changing_their_bodi
             let owner = node(&mut session, definition);
             let function = FunctionGraph::constant(Value::Float(0.25));
             command(&mut session, "graph.node.function", json!({"id": owner, "param": parameter, "function": function}));
-            let target = materialcraft_engine::FunctionGraphTarget::Dynamic { node: owner, parameter: (*parameter).into() };
+            let target = materialwaraq_engine::FunctionGraphTarget::Dynamic { node: owner, parameter: (*parameter).into() };
 
-            assert!(materialcraft_engine::function_inspection::warnings_for(session.graph().unwrap(), &target, &function).is_empty());
+            assert!(materialwaraq_engine::function_inspection::warnings_for(session.graph().unwrap(), &target, &function).is_empty());
 
             let result = &session.cook().nodes[&owner];
 
@@ -409,7 +409,7 @@ fn base_functions_inherit_from_the_primary_input_and_bypasses_keep_input_dimensi
 
 #[test]
 fn setting_a_base_literal_keeps_inheritance_and_removes_only_its_driver() {
-    use materialcraft_engine::core::{BaseParameter, ParameterInheritance};
+    use materialwaraq_engine::core::{BaseParameter, ParameterInheritance};
 
     let mut session = new_session();
     let owner = node(&mut session, "uniform");

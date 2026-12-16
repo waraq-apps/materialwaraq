@@ -17,13 +17,13 @@ pub struct Row {
 impl Row {
     /// The framework's menu row for this row: its label translated, with the English kept for search, at the path of
     /// its menu and submenu. The command board gives it its shortcut, enabled and checked state.
-    pub fn to_craft(&self) -> craft_menu::Row {
+    pub fn to_waraq(&self) -> waraq_menu::Row {
         let menu = crate::i18n::tr(self.menu);
         let path: Vec<&str> = std::iter::once(menu).chain(self.sub.map(crate::i18n::tr)).collect();
         if self.label == "-" {
-            return craft_menu::Row::separator(&path);
+            return waraq_menu::Row::separator(&path);
         }
 
-        craft_menu::Row::new(&path, self.id, crate::i18n::tr(self.label)).english(self.label)
+        waraq_menu::Row::new(&path, self.id, crate::i18n::tr(self.label)).english(self.label)
     }
 }

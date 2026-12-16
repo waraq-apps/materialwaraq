@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use materialcraft_core::{Value, ValueType};
-use materialcraft_nodes::function::{FunctionScope, SystemVariable, node_types};
+use materialwaraq_core::{Value, ValueType};
+use materialwaraq_nodes::function::{FunctionScope, SystemVariable, node_types};
 
 use crate::{FunctionGraphTarget, FunctionVariable, Result, Session, commands::bad};
 

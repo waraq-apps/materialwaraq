@@ -1,5 +1,5 @@
-use craft_texture::Image;
-use materialcraft_core::Value;
+use waraq_texture::Image;
+use materialwaraq_core::Value;
 use std::collections::BTreeMap;
 
 /// Inputs shared by one function evaluation
@@ -9,7 +9,7 @@ pub struct EvaluationContext<'a> {
     pub size: [f32; 2],
     pub images: &'a [Option<Image>],
     /// Stored formats of image slots supplied by the caller.
-    pub image_formats: &'a [materialcraft_core::OutputFormat],
+    pub image_formats: &'a [materialwaraq_core::OutputFormat],
     pub tile: bool,
     pub variables: &'a BTreeMap<String, Value>,
 }

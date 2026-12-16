@@ -1,8 +1,8 @@
 use super::{NodeSearch, PortHit, WireRef};
-use craft_behavior::Selection;
-use craft_ui::canvas::ViewRequest;
+use waraq_behavior::Selection;
+use waraq_ui::canvas::ViewRequest;
 use egui::{Pos2, Rect, Vec2};
-use materialcraft_engine::core::NodeId;
+use materialwaraq_engine::core::NodeId;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 pub struct GraphView {
@@ -19,7 +19,7 @@ pub struct GraphView {
     pub frames: Vec<(u64, Rect)>,
     pub comments: Vec<(u64, Rect)>,
     pub pins: Vec<(u64, Rect)>,
-    pub(crate) annotation_target: materialcraft_engine::AnnotationTarget,
+    pub(crate) annotation_target: materialwaraq_engine::AnnotationTarget,
     pub(crate) pin_description_focus: Option<u64>,
     /// The canvas rectangle last frame
     pub view: Rect,
@@ -38,7 +38,7 @@ pub struct GraphView {
     /// Wires on screen last frame: the wire and its bezier control points
     pub wires: Vec<(WireRef, [Pos2; 4])>,
     /// The frame being moved and its offset
-    pub(crate) moving: Option<(craft_ui::graph::AnnotationKey, Vec2)>,
+    pub(crate) moving: Option<(waraq_ui::graph::AnnotationKey, Vec2)>,
     /// The node-move preview offset, in graph units: set while the selected nodes are dragged, cleared on commit or
     /// cancel
     pub(crate) node_move: Option<Vec2>,

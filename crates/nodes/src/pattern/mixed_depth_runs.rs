@@ -1,6 +1,6 @@
 use std::{borrow::Cow, sync::LazyLock};
 
-use materialcraft_core::{PatternNode, PatternNodeKind};
+use materialwaraq_core::{PatternNode, PatternNodeKind};
 
 use super::{
     pattern_stamp::{DrawPosition, DrawRun, PatternStamp},

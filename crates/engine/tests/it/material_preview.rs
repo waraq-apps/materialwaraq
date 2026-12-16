@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     MaterialPreview, MaterialSource, Session,
     core::{Graph, MaterialChannel, NodeId, OutputFormat, Package, Value},
     execute, new_session,
@@ -246,7 +246,7 @@ fn source_cycles_are_rejected_without_recursion() {
 
 #[test]
 fn diffuse_usage_previews_as_base_color_and_unknown_usages_stay_unassigned() {
-    use materialcraft_engine::core::ComponentUsage;
+    use materialwaraq_engine::core::ComponentUsage;
 
     let mut session = new_session();
     session.preview_size = Some(16);
@@ -268,7 +268,7 @@ fn extracted_graph_outputs_remain_unclassified() {
     execute(&mut session, "graph.createFromSelection", &json!({"name": "Extracted"})).unwrap();
     let (_, graph) = session.pkg.graph_by_name("Extracted").unwrap();
     let output = graph.nodes.iter().find(|node| node.def == "output").unwrap();
-    assert_eq!(materialcraft_engine::eval::output_usage(output), "any");
+    assert_eq!(materialwaraq_engine::eval::output_usage(output), "any");
 }
 
 #[test]
@@ -289,23 +289,23 @@ fn opening_a_package_respects_the_output_preview_preference() {
     let mut source = new_session();
     execute(&mut source, "file.new", &json!({"template": "pbr"})).unwrap();
     execute(&mut source, "graph.delete", &json!({"graph": 0})).unwrap();
-    let bytes = materialcraft_engine::file_cmds::save_bytes(&source).unwrap();
+    let bytes = materialwaraq_engine::file_cmds::save_bytes(&source).unwrap();
     let mut destination = new_session();
     destination.view_outputs_on_open = false;
 
-    materialcraft_engine::file_cmds::open_bytes(&mut destination, &bytes, None).unwrap();
+    materialwaraq_engine::file_cmds::open_bytes(&mut destination, &bytes, None).unwrap();
 
     assert_eq!(destination.material_preview.graph, None);
 
     destination.view_outputs_on_open = true;
-    materialcraft_engine::file_cmds::open_bytes(&mut destination, &bytes, None).unwrap();
+    materialwaraq_engine::file_cmds::open_bytes(&mut destination, &bytes, None).unwrap();
 
     assert_eq!(destination.material_preview.graph, Some(0));
 }
 
 #[test]
 fn reloading_a_package_respects_the_output_preview_preference() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-reload-preview-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-reload-preview-{}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let mut session = new_session();
     let path = directory.join("preview.sbs");

@@ -1,5 +1,5 @@
 use crate::{Port, ports_with_connections};
-use materialcraft_core::{Graph, GraphIndex, NodeId, Package};
+use materialwaraq_core::{Graph, GraphIndex, NodeId, Package};
 use std::collections::BTreeMap;
 
 /// Port definitions resolved once for a cook, alongside borrowed graph lookups
@@ -12,7 +12,7 @@ pub(crate) struct PreparedGraph<'a> {
 }
 
 impl<'a> PreparedGraph<'a> {
-    pub fn new(package: &Package, graph: &'a Graph, options: &crate::Options<'_>, variables: &BTreeMap<String, materialcraft_core::Value>) -> Self {
+    pub fn new(package: &Package, graph: &'a Graph, options: &crate::Options<'_>, variables: &BTreeMap<String, materialwaraq_core::Value>) -> Self {
         let index = GraphIndex::new(graph);
         let needed = options.only.as_deref().map(|roots| index.required_nodes(roots));
         let order: Vec<_> = index.topo_order().into_iter().filter(|id| needed.as_ref().is_none_or(|needed| needed.contains(id))).collect();
@@ -32,13 +32,13 @@ impl<'a> PreparedGraph<'a> {
 
     pub fn input_base(&self, id: NodeId, cooked: &crate::Cooked) -> Option<crate::ResolvedBaseParameters> {
         let node = self.index.node(id)?;
-        let definition = materialcraft_nodes::find(&node.def);
+        let definition = materialwaraq_nodes::find(&node.def);
         let primary = definition.and_then(|definition| if node.disabled { definition.bypass_input } else { definition.primary_input });
         let mut base = self
             .ports(id)
             .0
             .iter()
-            .filter(|port| port.kind != materialcraft_nodes::PortKind::Value && primary.is_none_or(|primary| port.id == primary))
+            .filter(|port| port.kind != materialwaraq_nodes::PortKind::Value && primary.is_none_or(|primary| port.id == primary))
             .find_map(|port| self.source_base(id, &port.id, cooked))?;
 
         // Only bypassed generators take their image dimensions from the input

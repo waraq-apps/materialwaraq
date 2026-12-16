@@ -1,4 +1,4 @@
-use materialcraft_core::FunctionGraph;
+use materialwaraq_core::FunctionGraph;
 use std::collections::BTreeMap;
 
 pub fn warnings(graph: &FunctionGraph) -> Vec<String> {
@@ -47,7 +47,7 @@ pub fn warnings(graph: &FunctionGraph) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_core::Value;
+    use materialwaraq_core::Value;
 
     #[test]
     fn warnings_ignore_unused_nodes_and_allow_partial_outputs_with_a_value_source() {

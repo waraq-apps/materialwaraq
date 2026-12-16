@@ -1,6 +1,6 @@
 use super::{FunctionScope, Program, arithmetic, function_call::PatternTarget, instruction::Instruction, sequence_prefix::Visit, value_type, vector};
 use crate::random::FunctionRandom;
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 struct Step<'a> {

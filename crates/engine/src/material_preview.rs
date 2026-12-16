@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};
 
-use craft_texture::Image;
-use materialcraft_core::{MaterialChannel, Package};
+use waraq_texture::Image;
+use materialwaraq_core::{MaterialChannel, Package};
 use serde::{Deserialize, Serialize};
 
 use crate::{MaterialSource, Session};
@@ -26,7 +26,7 @@ impl MaterialPreview {
         {
             for node in graph.nodes.iter().filter(|node| node.def == "output") {
                 let source = MaterialSource { graph: index, node: node.id, port: "output".into() };
-                if let Some(channel) = MaterialChannel::from_id(materialcraft_eval::output_usage(node))
+                if let Some(channel) = MaterialChannel::from_id(materialwaraq_eval::output_usage(node))
                     && source.is_image(package)
                 {
                     sources.entry(channel).or_insert(source);
@@ -94,7 +94,7 @@ impl Session {
         cooked.image(source.node, port)
     }
 
-    fn preview_cooked(&self, graph: usize) -> Option<&materialcraft_eval::Cooked> {
+    fn preview_cooked(&self, graph: usize) -> Option<&materialwaraq_eval::Cooked> {
         if self.cooked_graph == Some(graph) { Some(&self.cooked) } else { self.material_cooked.get(&graph) }
     }
 

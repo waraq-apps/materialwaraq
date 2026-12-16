@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use materialcraft_engine::{CameraPrefs, HistoryPrefs, LibraryCachePrefs};
+use materialwaraq_engine::{CameraPrefs, HistoryPrefs, LibraryCachePrefs};
 
 /// Preferences (Edit ▸ Preferences)
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -27,7 +27,7 @@ pub struct Prefs {
     /// 3D view camera: pan limit and speed
     pub camera: CameraPrefs,
     /// The 3D view a reset and a new document start from (3D view ▸ Scene ▸ Save Current State As Default)
-    pub default_view3d: Option<materialcraft_engine::View3d>,
+    pub default_view3d: Option<materialwaraq_engine::View3d>,
     /// How many packages File ▸ Recent packages lists
     pub recent_limit: usize,
     /// Scrolling up zooms out in the graph, the 2D view and the 3D view
@@ -44,7 +44,7 @@ pub struct Prefs {
     pub show_toolbar: bool,
     /// The app's own theme, mode and size choice over the app's defaults (`appearance::root_env`). A file without it
     /// loads the fresh-install choice, which follows the defaults; the old `brightness` value is the migration's.
-    pub appearance: craft_theme::AppChoice,
+    pub appearance: waraq_theme::AppChoice,
     /// The accent laid over the theme (`appearance::root_env`), under the key production's files used.
     pub accent: crate::theme::Accent,
 }
@@ -68,7 +68,7 @@ impl Default for Prefs {
             library_cache: LibraryCachePrefs::default(),
             thumbnails: true,
             snap_to_grid: true,
-            grid_size: materialcraft_engine::graph_grid::GRID_SPACING,
+            grid_size: materialwaraq_engine::graph_grid::GRID_SPACING,
             library_list: false,
             show_home: true,
             camera: CameraPrefs::default(),
@@ -80,7 +80,7 @@ impl Default for Prefs {
             wire_drop_opens_node_search: true,
             view_outputs_on_open: true,
             show_toolbar: true,
-            appearance: craft_theme::AppChoice::new(None, None, None),
+            appearance: waraq_theme::AppChoice::new(None, None, None),
             accent: crate::theme::Accent::default(),
         }
     }
@@ -105,7 +105,7 @@ mod tests {
         assert_eq!(old.appearance, Prefs::default().appearance);
 
         let (theme, mode) = crate::appearance::brightness_choices()[3].clone();
-        let appearance = craft_theme::AppChoice::new(Some(theme), Some(mode), Some(craft_theme::Size::Comfortable));
+        let appearance = waraq_theme::AppChoice::new(Some(theme), Some(mode), Some(waraq_theme::Size::Comfortable));
         assert_ne!(appearance, old.appearance);
         let p = Prefs {
             camera: CameraPrefs { pan_limit: 8.0, pan_speed: 0.5 },
@@ -131,7 +131,7 @@ mod tests {
     fn the_default_3d_view_persists() {
         assert_eq!(Prefs::default().default_view3d, None);
 
-        let view = materialcraft_engine::View3d { scene: "sphere".into(), focal_length: 50.0, show_grid: true, ..Default::default() };
+        let view = materialwaraq_engine::View3d { scene: "sphere".into(), focal_length: 50.0, show_grid: true, ..Default::default() };
         let saved = serde_json::to_value(Prefs { default_view3d: Some(view.clone()), ..Prefs::default() }).unwrap();
         assert_eq!(saved["defaultView3d"]["focalLength"], 50.0);
         assert_eq!(serde_json::from_value::<Prefs>(saved).unwrap().default_view3d, Some(view));

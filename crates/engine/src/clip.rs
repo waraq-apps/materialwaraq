@@ -1,4 +1,4 @@
-use materialcraft_core::{Connection, Node};
+use materialwaraq_core::{Connection, Node};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

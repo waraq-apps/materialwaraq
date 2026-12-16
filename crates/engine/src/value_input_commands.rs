@@ -1,4 +1,4 @@
-use materialcraft_core::ValueType;
+use materialwaraq_core::ValueType;
 use serde_json::{Value as JsonValue, json};
 
 use crate::commands::{CommandSpec, bad, has_graph, node_param, strp};
@@ -32,7 +32,7 @@ fn edit(session: &mut Session, parameters: &JsonValue) -> Result<JsonValue> {
         .find(|value_type| value_type.label() == type_name)
         .ok_or_else(|| bad(COMMAND, format!("unknown value type `{type_name}`")))?;
     let node = session.graph()?.node(id)?;
-    let definition = materialcraft_nodes::find(&node.def);
+    let definition = materialwaraq_nodes::find(&node.def);
     if definition.is_some_and(|definition| definition.input_index(&name).is_some()) {
         return Err(bad(COMMAND, "an image input already uses that name"));
     }

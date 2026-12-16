@@ -1,14 +1,14 @@
 use super::ExplorerTarget;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use serde_json::json;
 
 /// Activate the target package before dispatching its Explorer action.
-pub(super) fn activate(app: &mut MaterialCraftApp, document: u64) -> bool {
+pub(super) fn activate(app: &mut MaterialWaraqApp, document: u64) -> bool {
     document == app.session.document_id || app.run("package.activate", json!({"document": document})).is_some()
 }
 
 /// Dispatch an Explorer action using the selected item and its owning package.
-pub(super) fn invoke(app: &mut MaterialCraftApp, target: ExplorerTarget, command: &str) {
+pub(super) fn invoke(app: &mut MaterialWaraqApp, target: ExplorerTarget, command: &str) {
     if command == "graph.resource.add" {
         let mut parameters = target.parameters();
         parameters["document"] = json!(target.document());
@@ -51,7 +51,7 @@ pub(super) fn invoke(app: &mut MaterialCraftApp, target: ExplorerTarget, command
         "package.close" | "file.reload" => {
             crate::unsaved::guard(app, crate::unsaved::Guarded::Package { document: target.document(), reload: command == "file.reload" })
         }
-        "file.save" | "file.saveAs" | "file.saveCopyAs" | "file.exportMaterial" | "file.sendToTextureCraft" => {
+        "file.save" | "file.saveAs" | "file.saveCopyAs" | "file.exportMaterial" | "file.sendToTextureWaraq" => {
             crate::windows::file_action(app, command);
         }
         crate::menus::EXPLORER_COMPUTE => compute_outputs(app, &target),
@@ -84,7 +84,7 @@ pub(crate) fn is_package_file(path: &str) -> bool {
 }
 
 /// Cook the graph's outputs, or every graph of the package with outputs, at full size
-fn compute_outputs(app: &mut MaterialCraftApp, target: &ExplorerTarget) {
+fn compute_outputs(app: &mut MaterialWaraqApp, target: &ExplorerTarget) {
     let graphs: Vec<usize> = match target {
         ExplorerTarget::Graph { index, .. } => vec![*index],
         _ => app.session.pkg.graphs.iter().enumerate().filter(|(_, graph)| graph.function.is_none()).map(|(index, _)| index).collect(),
@@ -105,26 +105,26 @@ fn compute_outputs(app: &mut MaterialCraftApp, target: &ExplorerTarget) {
 
 /// Return the active package path for native file actions.
 #[cfg(not(target_arch = "wasm32"))]
-fn package_path(app: &MaterialCraftApp) -> Option<String> {
+fn package_path(app: &MaterialWaraqApp) -> Option<String> {
     app.session.open_packages().into_iter().find(|entry| entry.0 == app.session.document_id).and_then(|entry| entry.2.map(str::to_string))
 }
 
 /// Reveal the active package file when supported by the platform.
 #[cfg(not(target_arch = "wasm32"))]
-fn show_in_folder(app: &mut MaterialCraftApp) {
+fn show_in_folder(app: &mut MaterialWaraqApp) {
     let Some(path) = package_path(app) else { return };
-    if let Err(error) = craft_update::process::reveal(std::path::Path::new(&path)) {
+    if let Err(error) = waraq_update::process::reveal(std::path::Path::new(&path)) {
         app.toast(format!("{}: {error}", crate::i18n::tr("Could not show the package file")), true);
     }
 }
 
 /// Reveal the active package file when supported by the platform.
 #[cfg(target_arch = "wasm32")]
-fn show_in_folder(_: &mut MaterialCraftApp) {}
+fn show_in_folder(_: &mut MaterialWaraqApp) {}
 
 /// Open every package file the active package links, next to it in the Explorer
 #[cfg(not(target_arch = "wasm32"))]
-fn open_dependencies(app: &mut MaterialCraftApp) {
+fn open_dependencies(app: &mut MaterialWaraqApp) {
     let document = app.session.document_id;
     let paths: Vec<String> = app.session.pkg.dependencies.keys().filter(|path| is_package_file(path)).cloned().collect();
     for path in paths {
@@ -135,10 +135,10 @@ fn open_dependencies(app: &mut MaterialCraftApp) {
 
 /// Native dependency-file actions are unavailable in the browser.
 #[cfg(target_arch = "wasm32")]
-fn open_dependencies(_: &mut MaterialCraftApp) {}
+fn open_dependencies(_: &mut MaterialWaraqApp) {}
 
 /// Apply a graph or folder rename the in-place editor committed, then select the renamed row.
-pub(super) fn rename(app: &mut MaterialCraftApp, target: &ExplorerTarget, name: &str) {
+pub(super) fn rename(app: &mut MaterialWaraqApp, target: &ExplorerTarget, name: &str) {
     if !activate(app, target.document()) {
         return;
     }

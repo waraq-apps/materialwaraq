@@ -1,7 +1,7 @@
 use super::pattern_stamp::PatternStamp;
 use super::stamp_cache::{self, Key, Properties};
 use crate::function::{EvaluationState, PatternExpression, Program, flush_subnormal};
-use materialcraft_core::{Value, ValueType};
+use materialwaraq_core::{Value, ValueType};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// A scalar tint whose two branches use the same seeded value. One branch

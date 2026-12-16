@@ -1,6 +1,6 @@
-use craft_ui::contract::ShowContainer as _;
-use craft_ui::runtime::memory::SaveKey;
-use craft_ui::sections::{HeaderStrength, Section};
+use waraq_ui::contract::ShowContainer as _;
+use waraq_ui::runtime::memory::SaveKey;
+use waraq_ui::sections::{HeaderStrength, Section};
 use egui::Ui;
 
 /// A collapsible section that starts open. The open state is remembered per section kind (`id`), not per target.
@@ -18,6 +18,6 @@ fn shown(ui: &mut Ui, id: &str, title: &str, open: bool, mut body: impl FnMut(&m
     let _ = Section::new(title.to_owned())
         .strength(HeaderStrength::Band)
         .initially_open(open)
-        .remember(SaveKey::named(format!("materialcraft.properties.{id}")))
+        .remember(SaveKey::named(format!("materialwaraq.properties.{id}")))
         .show(ui, |ui, _| body(ui));
 }

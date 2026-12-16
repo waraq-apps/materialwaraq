@@ -18,19 +18,19 @@ mod uv_overlay;
 mod view2d_state;
 mod viewport;
 
-use craft_behavior::canvas::{ZoomFloor, ZoomScheme};
-use craft_behavior::kurbo::Point;
-use craft_keymap::CommandRef;
-use craft_tracked::Tracked;
-use craft_ui::contract::{LeastHeight, MostHeight, Props as _, Show as _, ShowContainer as _, Sizing};
-use craft_ui::display::Divider;
-use craft_ui::layout_components::{Row, Stack};
-use craft_ui::rails::{LastUsed, RailTool, ToolRail, ToolSlot};
-use craft_ui::runtime::env::with_env;
+use waraq_behavior::canvas::{ZoomFloor, ZoomScheme};
+use waraq_behavior::kurbo::Point;
+use waraq_keymap::CommandRef;
+use waraq_tracked::Tracked;
+use waraq_ui::contract::{LeastHeight, MostHeight, Props as _, Show as _, ShowContainer as _, Sizing};
+use waraq_ui::display::Divider;
+use waraq_ui::layout_components::{Row, Stack};
+use waraq_ui::rails::{LastUsed, RailTool, ToolRail, ToolSlot};
+use waraq_ui::runtime::env::with_env;
 use egui::{Rect, Ui};
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::commands::VIEW2D_SCOPE;
 use crate::i18n::tr;
 use crate::state::ImageCamera;
@@ -68,19 +68,19 @@ const fn rungs() -> [f64; RUNG_COUNT] {
 pub const ZOOM_SCHEME: ZoomScheme = ZoomScheme::new(&RUNGS, ZoomFloor::ShorterSide(2.0), 64.0);
 
 /// The tools of the strip beside the image: the color sampler is the only one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, craft_ui::contract::MemoProps, craft_ui::contract::PlainData)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, waraq_ui::contract::MemoProps, waraq_ui::contract::PlainData)]
 enum StripTool {
     Sampler,
 }
 
 /// The window title of the 2D view: what it shows, then the view's name.
-pub fn title(app: &MaterialCraftApp) -> String {
+pub fn title(app: &MaterialWaraqApp) -> String {
     let name = app.session.view2d_image().and_then(|(node, _)| shown_name(app, node));
     format!("{} - {}", name.unwrap_or_default(), tr("2D View"))
 }
 
 /// The name of what is shown: the port of a node with several outputs, else the node
-fn shown_name(app: &MaterialCraftApp, node: materialcraft_engine::core::NodeId) -> Option<String> {
+fn shown_name(app: &MaterialWaraqApp, node: materialwaraq_engine::core::NodeId) -> Option<String> {
     let ports = app.session.output_ports(node);
     if ports.len() > 1 {
         let port = if app.session.view2d.node == Some(node) { app.session.view2d.port } else { 0 };
@@ -93,7 +93,7 @@ fn shown_name(app: &MaterialCraftApp, node: materialcraft_engine::core::NodeId) 
 }
 
 /// The shown image's rect, computed from the `ImageCamera` view in `area`; `None` with no image.
-pub(crate) fn image_rect(app: &MaterialCraftApp, area: Rect) -> Option<Rect> {
+pub(crate) fn image_rect(app: &MaterialWaraqApp, area: Rect) -> Option<Rect> {
     let (_, image) = app.session.view2d_image()?;
     let view = viewport::image_view(app, area, image);
     let far = Point::new(f64::from(image.width()), f64::from(image.height()));
@@ -102,7 +102,7 @@ pub(crate) fn image_rect(app: &MaterialCraftApp, area: Rect) -> Option<Rect> {
 
 /// Runs the 2D view's command `id` (`view2d.fit`, `view2d.tiled`, `view2d.channel.*`); true when the id was its own.
 /// A held key repeats it, as the view's keys always did.
-pub(crate) fn fired(app: &mut MaterialCraftApp, id: &str) -> bool {
+pub(crate) fn fired(app: &mut MaterialWaraqApp, id: &str) -> bool {
     let Some(command) = id.strip_prefix("view2d.") else { return false };
     match command {
         "fit" => app.ui.image_camera = ImageCamera::default(),
@@ -120,7 +120,7 @@ pub(crate) fn fired(app: &mut MaterialCraftApp, id: &str) -> bool {
 
 /// The 2D view in `ui`: the top bar, the image, the panel row while an image shows with a panel on, the bottom bar.
 /// The bars take their content height and the image fills what they and the panel row leave.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let shown = Shown::current(app);
     let view = &app.session.view2d;
     let (information, histogram) = (shown.is_some() && view.information, shown.is_some() && view.histogram);
@@ -174,7 +174,7 @@ fn tool_strip(ui: &mut Ui) {
 /// The Information and Histogram panels side by side, 55 to 45 with a rule between; one alone fills the row. Each
 /// panel builds its own `Panel` and takes its share as a weight. The row takes the panels' height, at most its share of
 /// the view.
-fn panels(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, information: bool, histogram: bool) {
+fn panels(app: &mut MaterialWaraqApp, ui: &mut Ui, shown: &Shown, information: bool, histogram: bool) {
     Row::new().sizing(Sizing::FillWidth).most_height(MostHeight::Share(PANELS_SHARE)).least_height(LeastHeight::ViewPanels).show(ui, |ui, _| {
         if information {
             information_panel::show(app, ui, shown, INFORMATION_WEIGHT);
@@ -189,11 +189,11 @@ fn panels(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, information: b
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn save_image(app: &mut MaterialCraftApp) {
+pub(crate) fn save_image(app: &mut MaterialWaraqApp) {
     let Some((node, image)) = app.session.view2d_image().map(|(node, image)| (node, image.clone())) else { return };
 
     let name = shown_name(app, node).unwrap_or_else(|| "image".into());
     let dialog =
-        craft_host::PickRequest::save("export").file_name(format!("{name}.png")).filter("PNG", &["png"]).filter("OpenEXR", &["exr"]).filter("TGA", &["tga"]);
+        waraq_host::PickRequest::save("export").file_name(format!("{name}.png")).filter("PNG", &["png"]).filter("OpenEXR", &["exr"]).filter("TGA", &["tga"]);
     crate::native_dialogs::ask(app, dialog, crate::native_dialogs::Then::SaveImage(Box::new(image)));
 }

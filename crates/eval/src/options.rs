@@ -1,12 +1,12 @@
-use craft_texture::Image;
-use materialcraft_core::{NodeId, OutputFormat, Value};
+use waraq_texture::Image;
+use materialwaraq_core::{NodeId, OutputFormat, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::AtomicBool;
 
 /// What to cook and how
 #[derive(Clone)]
 pub struct Options<'a> {
-    pub environment: materialcraft_core::EvaluationEnvironment,
+    pub environment: materialwaraq_core::EvaluationEnvironment,
     pub parent_tiling: Option<[bool; 2]>,
     pub parent_pixel_ratio: Option<i32>,
     pub parent_base: Option<crate::ResolvedBaseParameters>,
@@ -39,7 +39,7 @@ pub struct Options<'a> {
     /// Graph addresses being cooked around this one, outermost first (cycle detection)
     pub graph_stack: Vec<usize>,
     /// Root package supplies the shared registry when evaluating an external graph
-    pub registry: Option<&'a materialcraft_core::Package>,
+    pub registry: Option<&'a materialwaraq_core::Package>,
     pub resource_root: Option<&'a crate::ResourceDecoder<'a>>,
 }
 

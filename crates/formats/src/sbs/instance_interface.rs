@@ -1,13 +1,13 @@
 //! Preserve typed graph inputs, including unconnected inputs, when localizing graph references.
 use super::xml::{child_element, child_value, children_named, xml_escape};
-use materialcraft_core::GraphPort;
+use materialwaraq_core::GraphPort;
 use roxmltree::Node;
 use std::{collections::BTreeSet, fmt::Write};
 
 pub(super) const MAX_INPUTS: usize = 4096;
 
 pub(super) fn read(element: Node<'_, '_>) -> Option<Result<Vec<GraphPort>, String>> {
-    let interface = child_element(element, "materialcraftInterface")?;
+    let interface = child_element(element, "materialwaraqInterface")?;
     Some((|| {
         let mut inputs = Vec::new();
         let mut names = BTreeSet::new();
@@ -36,16 +36,16 @@ pub(super) fn write(out: &mut String, inputs: &[GraphPort]) -> Result<(), String
     // Validate before writing because the XML escaper drops unsupported characters
     let mut names = BTreeSet::new();
     for port in inputs {
-        if port.identifier.is_empty() || !port.identifier.chars().all(craft_xml::is_xml_char) || !names.insert(&port.identifier) {
+        if port.identifier.is_empty() || !port.identifier.chars().all(waraq_xml::is_xml_char) || !names.insert(&port.identifier) {
             return Err("Invalid or duplicate graph input identifier".into());
         }
     }
 
-    out.push_str("<materialcraftInterface>");
+    out.push_str("<materialwaraqInterface>");
     for port in inputs {
         let _ = write!(out, "<input><identifier v=\"{}\"/><type v=\"{}\"/></input>", xml_escape(&port.identifier), port.type_code);
     }
-    out.push_str("</materialcraftInterface>");
+    out.push_str("</materialwaraqInterface>");
     Ok(())
 }
 
@@ -56,7 +56,7 @@ mod tests {
     #[test]
     fn interface_rejects_duplicate_malformed_and_excess_inputs() {
         let parse = |body: &str| {
-            let xml = format!("<compInstance><materialcraftInterface>{body}</materialcraftInterface></compInstance>");
+            let xml = format!("<compInstance><materialwaraqInterface>{body}</materialwaraqInterface></compInstance>");
             let document = roxmltree::Document::parse(&xml).unwrap();
             read(document.root_element()).unwrap()
         };

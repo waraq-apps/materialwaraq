@@ -98,7 +98,7 @@ pub fn package(text: &str, name: &str, identities: &BTreeMap<String, String>) ->
 
     let before = semantics(&document);
     let mut edits = Vec::new();
-    let format_version = materialcraft_formats::sbs::output_format_version(xml::value(root, "formatVersion"));
+    let format_version = materialwaraq_formats::sbs::output_format_version(xml::value(root, "formatVersion"));
     for (tag, version) in [("formatVersion", format_version), ("updaterVersion", env!("CARGO_PKG_VERSION"))] {
         if xml::child(root, tag).is_none() {
             let offset = root.first_element_child().ok_or("package has no content")?.range().start;
@@ -234,8 +234,8 @@ pub fn verify_references(text: &str, owner: &str, available: &BTreeSet<String>) 
             return Err("converted references must be package-relative".into());
         }
 
-        let resolved = materialcraft_formats::sbs::library::resolve(&format!("sbs://{owner}"), reference)?;
-        let relative = materialcraft_formats::sbs::library::relative_path(&resolved)?;
+        let resolved = materialwaraq_formats::sbs::library::resolve(&format!("sbs://{owner}"), reference)?;
+        let relative = materialwaraq_formats::sbs::library::relative_path(&resolved)?;
         if !available.contains(relative) {
             return Err(format!("{owner}: reference does not resolve: {reference}").into());
         }

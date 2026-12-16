@@ -1,31 +1,31 @@
-use craft_ui::shell::embed::CloseDecision;
+use waraq_ui::shell::embed::CloseDecision;
 use egui_kittest::kittest::Queryable as _;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::unsaved::{Guarded, close_requested, guard, held};
 
 /// The prompt drawn on its own, answered by its buttons
-fn prompt(app: MaterialCraftApp) -> egui_kittest::Harness<'static, MaterialCraftApp> {
+fn prompt(app: MaterialWaraqApp) -> egui_kittest::Harness<'static, MaterialWaraqApp> {
     let mut harness = egui_kittest::Harness::builder()
         .with_size(egui::vec2(700.0, 350.0))
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| crate::unsaved::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut MaterialWaraqApp| crate::unsaved::show(app, ui), app);
     harness.run();
     harness
 }
 
-fn answer(harness: &mut egui_kittest::Harness<'static, MaterialCraftApp>, button: &str) {
+fn answer(harness: &mut egui_kittest::Harness<'static, MaterialWaraqApp>, button: &str) {
     harness.get_by_label(button).click();
     harness.run();
 }
 
 #[test]
 fn opening_packages_preserves_the_existing_unsaved_document() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
     app.session.modified = true;
-    let bytes = |name: &str| materialcraft_engine::formats::sbs::write_sbs(&materialcraft_engine::core::Package::new(name)).unwrap();
+    let bytes = |name: &str| materialwaraq_engine::formats::sbs::write_sbs(&materialwaraq_engine::core::Package::new(name)).unwrap();
     crate::web_files::load(&mut app, "first.sbs", bytes("First"), false);
     crate::web_files::load(&mut app, "second.sbs", bytes("Second"), false);
     assert!(app.unsaved.is_none());
@@ -40,7 +40,7 @@ fn opening_packages_preserves_the_existing_unsaved_document() {
 
 #[test]
 fn quitting_asks_about_each_modified_package() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
     app.session.modified = true;
     app.run("file.newPackage", serde_json::json!({"name": "Second"})).unwrap();
     app.session.modified = true;
@@ -61,7 +61,7 @@ fn quitting_asks_about_each_modified_package() {
 
 #[test]
 fn a_pending_action_is_kept_even_if_the_package_was_saved_elsewhere() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
     app.session.modified = true;
     guard(&mut app, Guarded::Quit);
 
@@ -76,7 +76,7 @@ fn a_pending_action_is_kept_even_if_the_package_was_saved_elsewhere() {
 
 #[test]
 fn closing_one_package_only_prompts_for_that_packages_edits() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), crate::UiState::default());
     app.session.modified = true;
     app.run("file.newPackage", serde_json::json!({"name": "Second"})).unwrap();
     let second = app.session.document_id;
@@ -101,8 +101,8 @@ fn closing_one_package_only_prompts_for_that_packages_edits() {
 /// Close All asks to close, not to quit (review on #347): the prompt's words follow the scope.
 #[test]
 fn close_all_asks_the_close_question() {
-    for (action, scope) in [(Guarded::Menu { id: "ui.closeAll".into() }, craft_quit::CloseScope::Close), (Guarded::Quit, craft_quit::CloseScope::Quit)] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    for (action, scope) in [(Guarded::Menu { id: "ui.closeAll".into() }, waraq_quit::CloseScope::Close), (Guarded::Quit, waraq_quit::CloseScope::Quit)] {
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
         app.session.modified = true;
         guard(&mut app, action);
         assert_eq!(app.unsaved.as_ref().map(|pending| pending.guard.scope()), Some(scope));

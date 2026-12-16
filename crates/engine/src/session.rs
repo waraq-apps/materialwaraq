@@ -4,9 +4,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use craft_texture::Image;
-use materialcraft_core::{Graph, NodeId, Package, ResourceBytes};
-use materialcraft_eval::{Cache, Cooked, Options};
+use waraq_texture::Image;
+use materialwaraq_core::{Graph, NodeId, Package, ResourceBytes};
+use materialwaraq_eval::{Cache, Cooked, Options};
 use serde::{Deserialize, Serialize};
 
 use crate::snapshot::Snapshot;
@@ -51,7 +51,7 @@ pub const WARNING_PREFIX: &str = "Warning: ";
 pub(crate) type ResolvedEntries = (Vec<(String, usize)>, Arc<Vec<crate::node_library::LibraryEntry>>);
 
 pub struct Session {
-    pub environment: materialcraft_core::EvaluationEnvironment,
+    pub environment: materialwaraq_core::EvaluationEnvironment,
     pub document_id: u64,
     /// False after closing the last document; `pkg` then holds only cleared storage.
     pub(crate) document_open: bool,
@@ -105,7 +105,7 @@ pub struct Session {
     /// Cooked node outputs, shared with background cooks.
     pub cache: Arc<Mutex<Cache>>,
     /// A mesh loaded for the 3D view (`scene: "custom"`): its file name and geometry.
-    pub custom_mesh: Option<(String, Arc<materialcraft_geom::Mesh>)>,
+    pub custom_mesh: Option<(String, Arc<materialwaraq_geom::Mesh>)>,
     /// Changes on each successful mesh load, including loads under the same name
     pub custom_mesh_generation: u64,
     pub(crate) display_snapshot: Option<DisplaySnapshot>,
@@ -473,14 +473,14 @@ impl Session {
         let hashes = resources.iter().map(|(_, bytes)| bytes.content_hash()).collect();
         decoded.lock().unwrap_or_else(PoisonError::into_inner).retain_resources(&hashes);
         move |requested: &str| {
-            let (name, space) = materialcraft_nodes::BitmapColorSpace::split_resource_key(requested);
+            let (name, space) = materialwaraq_nodes::BitmapColorSpace::split_resource_key(requested);
             let (_, bytes) = resources.iter().find(|(name_candidate, _)| name_candidate == name)?;
             let key = (bytes.content_hash(), space);
             if let Some(image) = decoded.lock().unwrap_or_else(PoisonError::into_inner).get(&key) {
                 return Some(image);
             }
 
-            let image = materialcraft_formats::decode_with_color_space(bytes.as_slice(), space).ok()?;
+            let image = materialwaraq_formats::decode_with_color_space(bytes.as_slice(), space).ok()?;
             decoded.lock().unwrap_or_else(PoisonError::into_inner).insert(key, image.clone());
             Some(image)
         }
@@ -515,7 +515,7 @@ impl Session {
     }
 
     /// Take the sampling history from published graph previews before starting another cook.
-    pub fn preview_sampling(&self) -> BTreeMap<usize, Arc<materialcraft_eval::PreviewSampling>> {
+    pub fn preview_sampling(&self) -> BTreeMap<usize, Arc<materialwaraq_eval::PreviewSampling>> {
         self.cooked_graph
             .into_iter()
             .map(|graph| (graph, &self.cooked))
@@ -553,7 +553,7 @@ impl Session {
         let dec = self.resource_decoder();
         let mut opts = Options::new(&dec);
         opts.environment = self.environment;
-        materialcraft_eval::cook(&self.pkg, gi, &opts, &self.cache)
+        materialwaraq_eval::cook(&self.pkg, gi, &opts, &self.cache)
     }
 
     /// Cook if the graph changed since the last cook.
@@ -588,7 +588,7 @@ impl Session {
 
     /// Show a mesh file in the 3D view (OBJ, glTF, GLB).
     pub fn load_mesh_bytes(&mut self, name: &str, bytes: &[u8]) -> Result<()> {
-        let mesh = materialcraft_formats::mesh::load_mesh(name, bytes)?;
+        let mesh = materialwaraq_formats::mesh::load_mesh(name, bytes)?;
         self.custom_mesh = Some((name.to_string(), Arc::new(mesh)));
         self.custom_mesh_generation = self.custom_mesh_generation.wrapping_add(1);
         self.view3d.scene = "custom".into();
@@ -601,7 +601,7 @@ impl Session {
         let mut placeholders = 0;
         for node in self.graph().map(|g| g.nodes.as_slice()).unwrap_or_default() {
             let Some(error) = self.cooked.nodes.get(&node.id).and_then(|r| r.error.as_deref()) else { continue };
-            if node.def == materialcraft_core::MISSING_NODE {
+            if node.def == materialwaraq_core::MISSING_NODE {
                 placeholders += 1;
             } else {
                 failed.push((node.id, error));

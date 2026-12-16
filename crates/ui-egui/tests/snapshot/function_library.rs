@@ -1,7 +1,7 @@
-use super::{By, Harness, MaterialCraftApp, Queryable, UiState, harness, json, save, settle, vec2};
-use materialcraft_engine::{FunctionGraphTarget, core::NodeId};
+use super::{By, Harness, MaterialWaraqApp, Queryable, UiState, harness, json, save, settle, vec2};
+use materialwaraq_engine::{FunctionGraphTarget, core::NodeId};
 
-fn drag(harness: &mut Harness<'static, MaterialCraftApp>, label: &str, offset: egui::Vec2) {
+fn drag(harness: &mut Harness<'static, MaterialWaraqApp>, label: &str, offset: egui::Vec2) {
     let item = By::new().role(egui::accesskit::Role::ListItem).label(label);
     harness.get(item.clone()).scroll_to_me();
     settle(harness, 2);
@@ -25,7 +25,7 @@ fn bottom_library_drags_functions_into_function_and_processor_canvases() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
     for kind in ["function", "pixel_processor", "value_processor"] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
         app.run("file.new", json!({"kind": if kind == "function" { "function" } else { "material" }, "name": "Library instance"})).unwrap();
         let owner = if kind == "function" { None } else { Some(NodeId(app.run("graph.node.add", json!({"def": kind})).unwrap()["id"].as_u64().unwrap())) };
         app.ui.library_search = "sbs://functions.sbs#Functions/Math/Pi".into();
@@ -86,7 +86,7 @@ fn bottom_library_drags_functions_into_function_and_processor_canvases() {
         missing.attributes.label.clear();
         missing.folder = "Functions/Test".into();
         missing.function = Some(Default::default());
-        let mut package = materialcraft_engine::core::Package::new("Missing library");
+        let mut package = materialwaraq_engine::core::Package::new("Missing library");
         package.graphs.push(missing);
         harness.state_mut().session.pkg.dependencies.insert("sbs://missing-functions.sbs".into(), std::sync::Arc::new(package));
 
@@ -126,7 +126,7 @@ fn bottom_library_drags_functions_into_function_and_processor_canvases() {
 fn bundled_even_count_opens_as_an_editable_arithmetic_tree() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.run("file.open", json!({"path": "sbs://functions.sbs"})).unwrap();
     app.run("graph.open", json!({"graph": "Functions/Math/Parity/EvenCount"})).unwrap();
     app.ui.library_search = "EvenCount".into();
@@ -149,7 +149,7 @@ fn samplers_drag_into_both_processor_canvases() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
     for definition in ["pixel_processor", "value_processor"] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
         let owner = NodeId(app.run("graph.node.add", json!({"def": definition})).unwrap()["id"].as_u64().unwrap());
         app.ui.library_search = "Sample".into();
         app.ui.prefs.snap_to_grid = false;

@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, core::Package, execute};
+use materialwaraq_engine::{Session, core::Package, execute};
 use serde_json::{Value, json};
 
 fn run(session: &mut Session, command: &str, parameters: Value) -> Value {
@@ -45,7 +45,7 @@ fn numbered_explorer_names_increment_across_conflicts() {
 
 #[test]
 fn graph_duplication_uses_the_destination_item_namespace() {
-    use materialcraft_engine::core::{Graph, Resource, ResourceBytes};
+    use materialwaraq_engine::core::{Graph, Resource, ResourceBytes};
     let mut package = Package::new("Names");
     let mut graph = Graph::new("Surface");
     graph.folder = "Tools".into();
@@ -65,7 +65,7 @@ fn graph_duplication_uses_the_destination_item_namespace() {
 
 #[test]
 fn graph_from_selection_avoids_folder_and_resource_names() {
-    use materialcraft_engine::core::{Graph, Resource, ResourceBytes};
+    use materialwaraq_engine::core::{Graph, Resource, ResourceBytes};
     let mut package = Package::new("Names");
     let mut graph = Graph::new("Canvas");
     let node = graph.add_node("output", [0.0, 0.0]);
@@ -85,7 +85,7 @@ fn graph_from_selection_avoids_folder_and_resource_names() {
 
 #[test]
 fn explorer_moves_and_renames_cannot_collide_with_resources() {
-    use materialcraft_engine::core::{Resource, ResourceBytes};
+    use materialwaraq_engine::core::{Resource, ResourceBytes};
     let mut session = Session::new(Package::new("Names"));
     run(&mut session, "folder.create", json!({"name": "Folder"}));
     run(&mut session, "file.new", json!({"name": "Graph", "template": "empty"}));
@@ -94,17 +94,17 @@ fn explorer_moves_and_renames_cannot_collide_with_resources() {
         resource.folder = folder.into();
         session.pkg.resources.push(resource);
     }
-    let before = materialcraft_engine::file_cmds::save_bytes(&session).unwrap();
+    let before = materialwaraq_engine::file_cmds::save_bytes(&session).unwrap();
 
     assert!(execute(&mut session, "folder.rename", &json!({"folder": "Folder", "name": "Taken"})).is_err());
     assert!(execute(&mut session, "graph.rename", &json!({"graph": 0, "name": "Taken"})).is_err());
     assert!(execute(&mut session, "explorer.move", &json!({"graph": 0, "parent": "Folder"})).is_err());
-    assert_eq!(materialcraft_engine::file_cmds::save_bytes(&session).unwrap(), before);
+    assert_eq!(materialwaraq_engine::file_cmds::save_bytes(&session).unwrap(), before);
 }
 
 #[test]
 fn package_paste_places_root_resources_in_the_destination_folder() {
-    use materialcraft_engine::core::{Resource, ResourceBytes};
+    use materialwaraq_engine::core::{Resource, ResourceBytes};
     let mut session = Session::new(Package::new("Copy"));
     let mut resource = Resource::new("Tile", "tile.png", ResourceBytes::new(vec![1]));
     resource.folder = String::new();
@@ -120,7 +120,7 @@ fn package_paste_places_root_resources_in_the_destination_folder() {
 }
 
 fn linked_functions() -> Session {
-    use materialcraft_engine::core::{FunctionGraph, Graph, Value as GraphValue};
+    use materialwaraq_engine::core::{FunctionGraph, Graph, Value as GraphValue};
     let mut package = Package::new("Linked functions");
     let mut source = Graph::new("Source");
     source.folder = "Tools/Math".into();
@@ -205,7 +205,7 @@ fn folder_removal_does_not_remove_similarly_named_siblings() {
 
 #[test]
 fn save_copy_keeps_document_identity_and_reload_is_atomic() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-explorer-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("materialwaraq-explorer-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let original = directory.join("original.sbs");
     let copy = directory.join("copy.sbs");
@@ -224,7 +224,7 @@ fn save_copy_keeps_document_identity_and_reload_is_atomic() {
     assert_eq!(session.path, path);
     assert!(session.modified);
     assert_eq!(session.history().len(), history);
-    let copied = materialcraft_engine::formats::sbs::read_sbs(&std::fs::read(&copy).unwrap(), "copy.sbs", &|_| None).unwrap();
+    let copied = materialwaraq_engine::formats::sbs::read_sbs(&std::fs::read(&copy).unwrap(), "copy.sbs", &|_| None).unwrap();
     assert!(copied.pkg.folder_paths().contains("Unsaved"));
     assert!(execute(&mut session, "file.reload", &json!({})).is_err());
 
@@ -255,7 +255,7 @@ fn folder_names_and_depth_are_bounded() {
 
 #[test]
 fn copied_folders_keep_unreferenced_resources_in_the_copied_subtree() {
-    use materialcraft_engine::core::{Resource, ResourceBytes};
+    use materialwaraq_engine::core::{Resource, ResourceBytes};
     let mut package = Package::new("Resources");
     let mut resource = Resource::new("Mask", "mask.png", ResourceBytes::new(vec![1, 2, 3]));
     resource.folder = "Tools/Images".into();

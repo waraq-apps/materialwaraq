@@ -1,7 +1,7 @@
 //! The Nightly profile's private data root, selected once by the desktop app after the Launcher
 //! protocol validated it. Stable leaves it unset, so every path below keeps its old resolution.
 //!
-//! The app crate owns the launch profile (`apps/materialcraft/src/launch_profile.rs`); this module
+//! The app crate owns the launch profile (`apps/materialwaraq/src/launch_profile.rs`); this module
 //! only remembers the validated folder for the libraries that write beside the user's settings.
 
 use std::path::{Path, PathBuf};

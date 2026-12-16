@@ -14,13 +14,13 @@ fn finish_args(manifest: &str) -> Vec<&str> {
 #[test]
 fn flatpak_update_permissions() {
     let manifests = [
-        include_str!("../../../packaging/linux/flatpak/ai.storyteller.MaterialCraft.bundle.yml"),
-        include_str!("../../../packaging/linux/flatpak/ai.storyteller.MaterialCraft.yml"),
+        include_str!("../../../packaging/linux/flatpak/com.waraqapps.MaterialWaraq.bundle.yml"),
+        include_str!("../../../packaging/linux/flatpak/com.waraqapps.MaterialWaraq.yml"),
     ];
     let args = manifests.map(finish_args);
     assert_eq!(args[0], args[1], "source and release permissions must agree");
     for permissions in args {
-        for required in ["--share=network", "--talk-name=org.freedesktop.Flatpak", "--filesystem=xdg-data/ArtCraft/versions:ro"] {
+        for required in ["--share=network", "--talk-name=org.freedesktop.Flatpak", "--filesystem=xdg-data/Waraq/versions:ro"] {
             assert!(permissions.contains(&required), "missing update permission: {required}");
         }
     }

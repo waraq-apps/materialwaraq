@@ -1,15 +1,15 @@
 //! Material graph node kinds and their data colours.
 
-use craft_behavior::IconId;
-use craft_ui::{
+use waraq_behavior::IconId;
+use waraq_ui::{
     graph::{NodeFooter, NodeHeader, NodeKind, NodeShape, PortDirection},
     primitives::{Draw, IconSpec, Priority, TextRun, ThumbRequest},
     style::{Corners, DataColor, StyleCx, SurfaceKind},
 };
-use materialcraft_engine::{core::Node, eval::Port};
+use materialwaraq_engine::{core::Node, eval::Port};
 
 use crate::{
-    MaterialCraftApp,
+    MaterialWaraqApp,
     graph::node_colors::NodeColors,
     thumbs::{NodeFace, NodeThumb},
 };
@@ -32,9 +32,9 @@ pub(crate) fn port_y(index: usize, count: usize, side: f32) -> f32 {
 
 /// The header band every graph type's cards share, in `tone`: a white, centred title, elided when too long, and no
 /// icon. An overlay band keeps its title, white over a dark shadow, while it clears under the pointer.
-pub(crate) fn node_header(tone: craft_theme::Rgba, cx: &StyleCx<'_>) -> NodeHeader {
-    let title = DataColor::new(craft_ui::style::rgba_color(cx.token_group::<NodeColors>().header_title()));
-    NodeHeader::new(DataColor::new(craft_ui::style::rgba_color(tone)), HEADER_HEIGHT).ink(title).centered().keeps_title()
+pub(crate) fn node_header(tone: waraq_theme::Rgba, cx: &StyleCx<'_>) -> NodeHeader {
+    let title = DataColor::new(waraq_ui::style::rgba_color(cx.token_group::<NodeColors>().header_title()));
+    NodeHeader::new(DataColor::new(waraq_ui::style::rgba_color(tone)), HEADER_HEIGHT).ink(title).centered().keeps_title()
 }
 
 /// A material graph node rendered by the framework graph.
@@ -73,7 +73,7 @@ impl NodeKind<()> for MaterialKind {
     }
     fn port_tone(&self, port: usize, cx: &StyleCx<'_>) -> Option<DataColor> {
         let kind = self.ins.get(port).or_else(|| self.outs.get(port.saturating_sub(self.ins.len())))?.kind;
-        Some(DataColor::new(craft_ui::style::rgba_color(cx.token_group::<NodeColors>().port(kind))))
+        Some(DataColor::new(waraq_ui::style::rgba_color(cx.token_group::<NodeColors>().port(kind))))
     }
     fn header(&self, cx: &StyleCx<'_>) -> Option<NodeHeader> {
         if self.dot {
@@ -99,7 +99,7 @@ impl NodeKind<()> for MaterialKind {
             let (id, uv) = texture;
             draw.surface(rect.shrink(image_inset), SurfaceKind::Well, Corners::All);
             if self.disabled {
-                draw.faded(1.0 - craft_theme::Opacity::DISABLED, |draw| draw.texture(rect.shrink(image_inset * 2.0), id, uv));
+                draw.faded(1.0 - waraq_theme::Opacity::DISABLED, |draw| draw.texture(rect.shrink(image_inset * 2.0), id, uv));
             } else {
                 draw.texture(rect.shrink(image_inset * 2.0), id, uv);
             }
@@ -115,10 +115,10 @@ impl NodeKind<()> for MaterialKind {
 
 impl MaterialKind {
     /// Build the graph face from a node and the evaluated port lists.
-    pub(crate) fn new(app: &MaterialCraftApp, ctx: &egui::Context, node: &Node, ins: Vec<Port>, outs: Vec<Port>) -> Self {
+    pub(crate) fn new(app: &MaterialWaraqApp, ctx: &egui::Context, node: &Node, ins: Vec<Port>, outs: Vec<Port>) -> Self {
         let preview = app.ui.prefs.thumbnails && super::node_style::shows_preview(&outs) && !app.graph.thumbnails_cleared;
         let result = app.session.cooked.nodes.get(&node.id);
-        let image = result.and_then(|r| r.outputs.first()).and_then(materialcraft_engine::eval::NodeOutput::as_image);
+        let image = result.and_then(|r| r.outputs.first()).and_then(materialwaraq_engine::eval::NodeOutput::as_image);
         let thumbnail_side = NODE_W;
         let texture = image
             .filter(|_| preview)
@@ -144,7 +144,7 @@ impl MaterialKind {
                 }
             })
         });
-        let value = result.and_then(|r| r.outputs.first()).and_then(materialcraft_engine::eval::NodeOutput::as_value).map(super::value_text::value_text);
+        let value = result.and_then(|r| r.outputs.first()).and_then(materialwaraq_engine::eval::NodeOutput::as_value).map(super::value_text::value_text);
         let status = result
             .map(|r| if r.error.is_some() { "warning".to_string() } else { "".to_string() })
             .filter(|s| !s.is_empty())
@@ -165,14 +165,14 @@ impl MaterialKind {
 }
 
 /// The localized description of a node definition or its limited preview.
-pub(crate) fn tooltip(app: &MaterialCraftApp, node: materialcraft_engine::core::NodeId) -> Option<String> {
+pub(crate) fn tooltip(app: &MaterialWaraqApp, node: materialwaraq_engine::core::NodeId) -> Option<String> {
     let graph = app.session.graph().ok()?;
     let node = graph.node(node).ok()?;
     if let Some(error) = app.session.cooked.nodes.get(&node.id).and_then(|result| result.error.as_ref()) {
         return Some(error.clone());
     }
     let result = app.session.cooked.nodes.get(&node.id);
-    let image = result.and_then(|result| result.outputs.first()).and_then(materialcraft_engine::eval::NodeOutput::as_image);
+    let image = result.and_then(|result| result.outputs.first()).and_then(materialwaraq_engine::eval::NodeOutput::as_image);
     if let (Some(image), Some(limit), Some(result)) = (image, app.session.preview_size, result)
         && let Some(graph) = app.session.graph().ok()
         && let [width, height] = graph.size_px()
@@ -188,6 +188,6 @@ pub(crate) fn tooltip(app: &MaterialCraftApp, node: materialcraft_engine::core::
         ));
     }
     // The hint names the node over its description.
-    let description = materialcraft_engine::nodes::find(&node.def).map(|definition| crate::i18n::tr(definition.description).to_string());
+    let description = materialwaraq_engine::nodes::find(&node.def).map(|definition| crate::i18n::tr(definition.description).to_string());
     description.filter(|text| !text.is_empty()).map(|text| format!("{}\n{text}", super::node_style::node_label(node)))
 }

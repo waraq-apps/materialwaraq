@@ -1,5 +1,5 @@
 use crate::{Result, SelectionTarget, Session, commands::bad};
-use materialcraft_core::NodeId;
+use materialwaraq_core::NodeId;
 use serde_json::Value as Json;
 
 const COMMAND: &str = "graph.wire.swap";

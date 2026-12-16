@@ -1,6 +1,6 @@
 use super::{SBS_ENTRY, bad, references, remap};
 use crate::{Result, sbs};
-use materialcraft_core::{Package, ResourceBytes};
+use materialwaraq_core::{Package, ResourceBytes};
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};
 use std::io::{Cursor, Seek, Write};
@@ -33,7 +33,7 @@ impl ProjectFiles {
         let mut pending = references(package);
         let mut visited = BTreeSet::new();
         while let Some(path) = pending.pop() {
-            if !visited.insert(path.clone()) || (!archive && !path.starts_with("mcraft://")) {
+            if !visited.insert(path.clone()) || (!archive && !path.starts_with("mwaraq://")) {
                 continue;
             }
 
@@ -131,7 +131,7 @@ impl ProjectFiles {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn write_archive(&self, path: &std::path::Path) -> Result<usize> {
         let mut length = 0;
-        craft_atomic::atomic_write_with(path, |file| {
+        waraq_atomic::atomic_write_with(path, |file| {
             self.write_zip(std::io::BufWriter::new(&mut *file)).map_err(std::io::Error::other)?.flush()?;
             length = usize::try_from(file.metadata()?.len()).map_err(std::io::Error::other)?;
             Ok(())
@@ -143,11 +143,11 @@ impl ProjectFiles {
 
     /// Write an archive to a seekable destination without buffering the whole archive
     pub fn write_zip<W: Write + Seek>(&self, destination: W) -> Result<W> {
-        let mut writer = craft_zip::Writer::to_writer(destination);
+        let mut writer = waraq_zip::Writer::to_writer(destination);
         writer.add_directory("resources/").map_err(|error| bad(error.to_string()))?;
         for (name, bytes) in &self.files {
             let is_text = name.ends_with(".sbs") || name.ends_with(".svg");
-            let compression = if is_text { craft_zip::Compression::Deflated } else { craft_zip::Compression::Stored };
+            let compression = if is_text { waraq_zip::Compression::Deflated } else { waraq_zip::Compression::Stored };
 
             writer.add(name, bytes.as_slice(), compression).map_err(|error| bad(error.to_string()))?;
         }

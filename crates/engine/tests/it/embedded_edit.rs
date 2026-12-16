@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, NodeId, PatternGraph, PatternNodeKind, Value},
     execute, new_session,
@@ -73,14 +73,14 @@ fn function_swaps_compare_output_pin_identity_not_values() {
         let parameters = json!({"function": target, "wires": [{"to": subtract, "toPort": "0"}, {"to": interpolation, "toPort": "0"}]});
         let before = session.pkg.clone();
         let history = session.history();
-        assert!(!materialcraft_engine::wire_swap::available(&session, &parameters));
+        assert!(!materialwaraq_engine::wire_swap::available(&session, &parameters));
         assert!(execute(&mut session, "graph.wire.swap", &parameters).is_err(), "{kind}");
         assert_eq!(session.pkg, before);
         assert_eq!(session.history(), history);
 
         execute(&mut session, "graph.function.edit", &json!({"target": target, "edit": {"action": "connect", "from": second, "to": subtract, "input": 0}}))
             .unwrap();
-        assert!(materialcraft_engine::wire_swap::available(&session, &parameters));
+        assert!(materialwaraq_engine::wire_swap::available(&session, &parameters));
         execute(&mut session, "graph.wire.swap", &parameters).unwrap();
         let graph = target.current(&session).unwrap();
         assert_eq!(graph.node(subtract).unwrap().inputs, [Some(first), Some(first)]);
@@ -93,7 +93,7 @@ fn material_swaps_compare_output_pin_identity_not_node_identity() {
     let mut session = new_session();
     execute(&mut session, "file.new", &json!({"template": "empty"})).unwrap();
     let graph = session.graph_mut().unwrap();
-    let source = graph.add_node(materialcraft_engine::core::MISSING_NODE, [0.0, 0.0]);
+    let source = graph.add_node(materialwaraq_engine::core::MISSING_NODE, [0.0, 0.0]);
     graph.node_mut(source).unwrap().params.insert("outputs".into(), Value::Text("first:gray,second:gray".into()));
     let first = graph.add_node("levels", [300.0, 0.0]);
     let second = graph.add_node("levels", [300.0, 200.0]);
@@ -102,13 +102,13 @@ fn material_swaps_compare_output_pin_identity_not_node_identity() {
     let parameters = json!({"wires": [{"to": first.0, "toPort": "input"}, {"to": second.0, "toPort": "input"}]});
     let before = session.pkg.clone();
     let history = session.history();
-    assert!(!materialcraft_engine::wire_swap::available(&session, &parameters));
+    assert!(!materialwaraq_engine::wire_swap::available(&session, &parameters));
     assert!(execute(&mut session, "graph.wire.swap", &parameters).is_err());
     assert_eq!(session.pkg, before);
     assert_eq!(session.history(), history);
 
     session.graph_mut().unwrap().connect(source, "second", second, "input").unwrap();
-    assert!(materialcraft_engine::wire_swap::available(&session, &parameters));
+    assert!(materialwaraq_engine::wire_swap::available(&session, &parameters));
     execute(&mut session, "graph.wire.swap", &parameters).unwrap();
     let graph = session.graph().unwrap();
     assert_eq!(graph.input_of(first, "input").unwrap().from_port, "second");
@@ -368,17 +368,17 @@ fn incomplete_function_warnings_follow_edits_for_every_target() {
         execute(&mut session, "graph.function.set", &json!({"target": target, "function": graph})).unwrap();
         let warning = "Output node has no connected value source";
         let expected = json!([{"target": target, "messages": ["No output node defined"]}]);
-        assert_eq!(materialcraft_engine::inspect::session(&session, None)["graph"]["functionWarnings"], expected, "{kind}");
+        assert_eq!(materialwaraq_engine::inspect::session(&session, None)["graph"]["functionWarnings"], expected, "{kind}");
 
         execute(&mut session, "graph.function.edit", &json!({"target": target, "edit": {"action": "output", "id": multiply}})).unwrap();
-        assert_eq!(materialcraft_engine::inspect::session(&session, None)["graph"]["functionWarnings"], json!([{"target": target, "messages": [warning]}]));
+        assert_eq!(materialwaraq_engine::inspect::session(&session, None)["graph"]["functionWarnings"], json!([{"target": target, "messages": [warning]}]));
         execute(&mut session, "graph.function.edit", &json!({"target": target, "edit": {"action": "connect", "from": source, "to": multiply, "input": 1}}))
             .unwrap();
-        assert_eq!(materialcraft_engine::inspect::session(&session, None)["graph"]["functionWarnings"], json!([]));
+        assert_eq!(materialwaraq_engine::inspect::session(&session, None)["graph"]["functionWarnings"], json!([]));
 
         session.undo().unwrap();
         session.undo().unwrap();
-        assert_eq!(materialcraft_engine::inspect::session(&session, None)["graph"]["functionWarnings"], expected);
+        assert_eq!(materialwaraq_engine::inspect::session(&session, None)["graph"]["functionWarnings"], expected);
     }
 }
 
@@ -594,7 +594,7 @@ fn replacing_a_package_discards_embedded_clipboard_provenance() {
     execute(&mut session, "edit.copy", &json!({})).unwrap();
     assert!(session.embedded_clipboard.is_some());
     let package = session.pkg.clone();
-    materialcraft_engine::file_cmds::replace_package(&mut session, package, None);
+    materialwaraq_engine::file_cmds::replace_package(&mut session, package, None);
     assert!(session.embedded_clipboard.is_none());
 }
 
@@ -605,7 +605,7 @@ fn processor_node_availability_is_shared_and_preserves_existing_sampler_graphs()
         let node = NodeId(execute(&mut session, "graph.node.add", &json!({"def": definition})).unwrap()["id"].as_u64().unwrap());
         let target = FunctionGraphTarget::Parameter { node, parameter: "function".into() };
         let operations: Vec<_> = target.available_operations(&session).map(|operation| operation.id).collect();
-        let full_catalog = materialcraft_engine::nodes::function::FUNCTIONS;
+        let full_catalog = materialwaraq_engine::nodes::function::FUNCTIONS;
         assert_eq!(operations.len(), full_catalog.len());
         assert!(operations.contains(&"add"));
         for sampler in ["samplelum", "samplecol"] {
@@ -627,7 +627,7 @@ fn processor_node_availability_is_shared_and_preserves_existing_sampler_graphs()
     }
     for kind in ["graph", "pattern", "dynamic"] {
         let (session, target) = function_session(kind);
-        assert_eq!(target.available_operations(&session).count(), materialcraft_engine::nodes::function::FUNCTIONS.len());
+        assert_eq!(target.available_operations(&session).count(), materialwaraq_engine::nodes::function::FUNCTIONS.len());
     }
 }
 
@@ -636,7 +636,7 @@ fn library_samplers_read_image_inputs_in_both_processors() {
     for definition in ["pixel_processor", "value_processor"] {
         for sampler in ["samplelum", "samplecol"] {
             let mut session = new_session();
-            session.graph_mut().unwrap().format = materialcraft_engine::core::OutputFormat::F32;
+            session.graph_mut().unwrap().format = materialwaraq_engine::core::OutputFormat::F32;
             session.preview_size = Some(16);
             let color = [0.25, 0.5, 0.75, 1.0];
             let image = NodeId(

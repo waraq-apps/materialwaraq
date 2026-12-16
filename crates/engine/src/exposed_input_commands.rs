@@ -3,7 +3,7 @@ use crate::{
     commands::{CommandSpec, bad, has_graph, strp},
     parameter_target::ParameterTarget,
 };
-use materialcraft_core::{ExposedParameter, FunctionGraph, ParameterEditor, Value, ValueType};
+use materialwaraq_core::{ExposedParameter, FunctionGraph, ParameterEditor, Value, ValueType};
 use serde_json::{Value as J, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
@@ -117,8 +117,8 @@ fn prepare_input(session: &Session, parameters: &J) -> Result<(ExposedParameter,
             _ => Value::Float(0.5),
         }
     };
-    let value_type = materialcraft_core::ValueType::of(&default).ok_or_else(|| bad(command, "input must have a scalar or vector type"))?;
-    if descriptor.as_ref().is_some_and(|descriptor| materialcraft_core::ValueType::of(&descriptor.default) != Some(value_type)) {
+    let value_type = materialwaraq_core::ValueType::of(&default).ok_or_else(|| bad(command, "input must have a scalar or vector type"))?;
+    if descriptor.as_ref().is_some_and(|descriptor| materialwaraq_core::ValueType::of(&descriptor.default) != Some(value_type)) {
         return Err(bad(command, "input type does not match the parameter"));
     }
 
@@ -129,7 +129,7 @@ fn prepare_input(session: &Session, parameters: &J) -> Result<(ExposedParameter,
     let default = descriptor.as_ref().and_then(|descriptor| descriptor.default.coerce_json(&json!(default))).unwrap_or(default);
     let source_input = target.as_ref().and_then(|target| {
         let node = session.graph().ok()?.node(target.node()).ok()?;
-        let (_, source) = materialcraft_eval::instance_graph(&session.pkg, node)?;
+        let (_, source) = materialwaraq_eval::instance_graph(&session.pkg, node)?;
         source.exposed.iter().find(|input| input.id == target.identifier())
     });
     let editor = parameters

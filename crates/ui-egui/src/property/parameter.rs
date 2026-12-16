@@ -2,25 +2,25 @@
 //! `edit_commit::send`, so one gesture is one undo step.
 
 use super::caption::{caption, line, marked};
-use crate::{MaterialCraftApp, i18n::tr};
-use craft_behavior::IconId;
-use craft_behavior::value::{EditEvent, EditEvents, GestureId};
-use craft_color_ui::ui::gradient::{ColorStop, GradientEditor, GradientStops, StopRows, StopRules};
-use craft_color_ui::ui::{ColorPopover, PickedColor};
-use craft_imaging::ui::histogram::ChannelColor;
-use craft_imaging::ui::{Curve as CurveShape, CurveChannel, CurveEditor, PointHandles};
-use craft_theme::Srgba;
-use craft_ui::buttons::Button;
-use craft_ui::choice::Checkbox;
-use craft_ui::contract::{Bind, Entry, Props as _, Show as _, Sizing};
-use craft_ui::display::Text;
-use craft_ui::form::{FieldDecimals, SliderField, SliderFieldLayout};
-use craft_ui::pickers::Select;
-use craft_ui::text::TextField;
+use crate::{MaterialWaraqApp, i18n::tr};
+use waraq_behavior::IconId;
+use waraq_behavior::value::{EditEvent, EditEvents, GestureId};
+use waraq_color_ui::ui::gradient::{ColorStop, GradientEditor, GradientStops, StopRows, StopRules};
+use waraq_color_ui::ui::{ColorPopover, PickedColor};
+use waraq_imaging::ui::histogram::ChannelColor;
+use waraq_imaging::ui::{Curve as CurveShape, CurveChannel, CurveEditor, PointHandles};
+use waraq_theme::Srgba;
+use waraq_ui::buttons::Button;
+use waraq_ui::choice::Checkbox;
+use waraq_ui::contract::{Bind, Entry, Props as _, Show as _, Sizing};
+use waraq_ui::display::Text;
+use waraq_ui::form::{FieldDecimals, SliderField, SliderFieldLayout};
+use waraq_ui::pickers::Select;
+use waraq_ui::text::TextField;
 use egui::Ui;
-use materialcraft_engine::core::{Curve, CurvePoint, Gradient, GradientKey, NodeId, Value};
-use materialcraft_engine::image::{linear_to_srgb, srgb_to_linear};
-use materialcraft_engine::nodes::ParameterDefinition;
+use materialwaraq_engine::core::{Curve, CurvePoint, Gradient, GradientKey, NodeId, Value};
+use materialwaraq_engine::image::{linear_to_srgb, srgb_to_linear};
+use materialwaraq_engine::nodes::ParameterDefinition;
 use serde_json::{Value as JsonValue, json};
 
 /// The top level of a curve's input and output in the editor: the engine's `0..1` scaled to whole levels.
@@ -32,10 +32,10 @@ const CURVE_MAX_POINTS: usize = 4096;
 const COARSE_SPAN: f64 = 20.0;
 
 /// Where a parameter row's edits go: the events, each carrying the parameter's value as `graph.node.param` takes it.
-pub(crate) type Sender<'s> = &'s mut dyn FnMut(&mut MaterialCraftApp, &EditEvents<JsonValue>);
+pub(crate) type Sender<'s> = &'s mut dyn FnMut(&mut MaterialWaraqApp, &EditEvents<JsonValue>);
 
 /// Hands `events` to `out`, `value` turning an event's value into the JSON a parameter takes.
-fn send<T: Clone>(app: &mut MaterialCraftApp, out: Sender<'_>, events: &EditEvents<T>, value: impl Fn(&T) -> JsonValue) {
+fn send<T: Clone>(app: &mut MaterialWaraqApp, out: Sender<'_>, events: &EditEvents<T>, value: impl Fn(&T) -> JsonValue) {
     if !events.is_empty() {
         out(app, &events.clone().map(|shown| value(&shown)));
     }
@@ -135,7 +135,7 @@ pub(super) fn slider_row(ui: &mut Ui, caption: &str, value: f64, range: std::ops
 /// The literal editor of a parameter as the parameter's row shows it: its caption above its control, italic with a
 /// trailing " *" while `unsaved`, and `actions` at the caption line's end.
 pub(super) fn param_row(
-    app: &mut MaterialCraftApp,
+    app: &mut MaterialWaraqApp,
     ui: &mut Ui,
     node: NodeId,
     parameter: &ParameterDefinition,
@@ -143,7 +143,7 @@ pub(super) fn param_row(
     unsaved: bool,
     actions: Actions<'_>,
 ) {
-    let mut out = |app: &mut MaterialCraftApp, events: &EditEvents<JsonValue>| {
+    let mut out = |app: &mut MaterialWaraqApp, events: &EditEvents<JsonValue>| {
         let _ = crate::edit_commit::send(app, events, "graph.node.param", |shown| json!({"id": node.0, "param": parameter.id, "value": shown}));
     };
     param_row_with(app, ui, node, parameter, current, unsaved, &mut out, actions);
@@ -151,7 +151,7 @@ pub(super) fn param_row(
 
 /// `param_row` with the edits handed to `out`: the FX-Map's node parameters share the material node's rows.
 pub(crate) fn param_row_with(
-    app: &mut MaterialCraftApp,
+    app: &mut MaterialWaraqApp,
     ui: &mut Ui,
     node: NodeId,
     parameter: &ParameterDefinition,
@@ -345,7 +345,7 @@ mod tests {
 
         // The drag leaves the plot: the engine's curve loses the middle point
         let mut off = EditEvents::new();
-        off.push(EditEvent::begin(gesture, craft_behavior::value::Mixed::Same(shape(&[[0.0, 0.25], [0.5, 0.5], [1.0, 0.75]])), "Curve".into(), None));
+        off.push(EditEvent::begin(gesture, waraq_behavior::value::Mixed::Same(shape(&[[0.0, 0.25], [0.5, 0.5], [1.0, 0.75]])), "Curve".into(), None));
         off.push(EditEvent::update(gesture, shape(&[[0.0, 0.25], [1.0, 0.75]])));
         let start = gesture_start(&ctx, key, &saved, &off);
         let removed = with_saved_handles(&start, off.landed().and_then(CurveShape::points).unwrap_or_default(), level);
@@ -355,7 +355,7 @@ mod tests {
         let mut back = EditEvents::new();
         back.push(EditEvent::commit(
             gesture,
-            craft_behavior::value::Mixed::Same(shape(&[[0.0, 0.25], [0.5, 0.5], [1.0, 0.75]])),
+            waraq_behavior::value::Mixed::Same(shape(&[[0.0, 0.25], [0.5, 0.5], [1.0, 0.75]])),
             shape(&[[0.0, 0.25], [0.6, 0.4], [1.0, 0.75]]),
         ));
         let start = gesture_start(&ctx, key, &removed, &back);

@@ -2,23 +2,23 @@
 //! Each node entry's shortcut is a binding of its `node.add.<entry id>` command in the graph scope, held in the
 //! draft's overrides until Apply.
 
-use craft_behavior::IconId;
-use craft_keymap::{Binding, Chord, CommandRef, Key, Overrides, Policy};
-use craft_menu::shortcuts::ChordRecorder;
-use craft_ui::buttons::{IconButton, ToggleButton};
-use craft_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
-use craft_ui::display::{Elide, Icon, Picture, Shade, Text};
-use craft_ui::layout_components::Row;
-use craft_ui::list::ThumbAspect;
-use craft_ui::patterns::preferences::{PageSpec, RowKind, RowSpec};
-use craft_ui::primitives::{IconSpec, Priority, ThumbPaint, ThumbRequest, Thumbnails};
-use craft_ui::style::TypeRole;
-use craft_ui::text::TextField;
+use waraq_behavior::IconId;
+use waraq_keymap::{Binding, Chord, CommandRef, Key, Overrides, Policy};
+use waraq_menu::shortcuts::ChordRecorder;
+use waraq_ui::buttons::{IconButton, ToggleButton};
+use waraq_ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
+use waraq_ui::display::{Elide, Icon, Picture, Shade, Text};
+use waraq_ui::layout_components::Row;
+use waraq_ui::list::ThumbAspect;
+use waraq_ui::patterns::preferences::{PageSpec, RowKind, RowSpec};
+use waraq_ui::primitives::{IconSpec, Priority, ThumbPaint, ThumbRequest, Thumbnails};
+use waraq_ui::style::TypeRole;
+use waraq_ui::text::TextField;
 use egui::Ui;
-use materialcraft_engine::node_library::LibraryItem;
+use materialwaraq_engine::node_library::LibraryItem;
 
 use super::preferences_page::{SHORTCUTS, SHORTCUTS_TITLE};
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::{tr, trf};
 use crate::node_shortcuts::{NODE_ADD, bindable};
 use crate::thumbs::{LibrarySource, LibraryThumb};
@@ -65,7 +65,7 @@ pub(super) fn reset(overrides: &mut Overrides) {
 
 /// The page's rows: the heading with the clear-all button, the searches, and a row per node entry with its picture,
 /// its name and the field that records its keys. Returns whether the draft changed.
-pub(super) fn rows(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
+pub(super) fn rows(app: &mut MaterialWaraqApp, ui: &mut Ui) -> bool {
     let Some(overrides) = app.ui.preferences.draft.as_ref().map(|draft| draft.overrides.clone()) else { return false };
     let ctx = ui.ctx().clone();
 
@@ -157,7 +157,7 @@ fn picture(ui: &mut Ui, store: &Thumbnails<LibraryThumb>, source: &LibrarySource
 /// What a chord recorded for `command` does: bare Escape stops recording, bare Backspace or Delete clears the entry,
 /// a chord an app command holds is refused with an error toast, and any other chord becomes the entry's shortcut in
 /// the draft, taken off another node entry that had it. Returns whether the draft changed.
-fn take_chord(app: &mut MaterialCraftApp, ctx: &egui::Context, command: &CommandRef, chord: Chord) -> bool {
+fn take_chord(app: &mut MaterialWaraqApp, ctx: &egui::Context, command: &CommandRef, chord: Chord) -> bool {
     app.ui.preferences.capturing = None;
     let Some(overrides) = app.ui.preferences.draft.as_ref().map(|draft| draft.overrides.clone()) else { return false };
     if chord == Chord::plain(Key::Escape) {
@@ -168,8 +168,8 @@ fn take_chord(app: &mut MaterialCraftApp, ctx: &egui::Context, command: &Command
     }
 
     // The window's live keymap over the draft's overrides: its holder rule and its platform's modifiers decide
-    let Some(live) = craft_ui::runtime::commands::keymap(ctx) else { return false };
-    let mut keymap = craft_keymap::Keymap::clone(&live).with_overrides(overrides);
+    let Some(live) = waraq_ui::runtime::commands::keymap(ctx) else { return false };
+    let mut keymap = waraq_keymap::Keymap::clone(&live).with_overrides(overrides);
     if let Some(holder) = keymap.holder(&chord).filter(|holder| !holder.id.starts_with(NODE_ADD)) {
         let text = crate::node_shortcuts::text(chord);
         let name = keymap.bindable(&holder).map_or_else(|| holder.id.clone(), |def| tr(&def.label).to_owned());

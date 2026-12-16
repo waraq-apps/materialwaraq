@@ -1,6 +1,6 @@
 use super::{sbs_writer::SbsWriter, xml::xml_escape};
 use crate::{FormatError, Result};
-use materialcraft_core::Package;
+use materialwaraq_core::Package;
 use std::{collections::BTreeSet, fmt::Write};
 
 pub(super) fn write(out: &mut String, package: &Package, writer: &mut SbsWriter, self_uid: u64) -> Result<()> {

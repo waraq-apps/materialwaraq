@@ -16,11 +16,11 @@ fn pixels() -> Vec<u8> {
 #[test]
 fn previews_survive_process_restarts_without_rendering() {
     let _serial = TESTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    const CHILD: &str = "MATERIALCRAFT_TEST_DISK_PREVIEW";
+    const CHILD: &str = "MATERIALWARAQ_TEST_DISK_PREVIEW";
     if let Some(root) = std::env::var_os(CHILD) {
         let cache = cache(Path::new(&root));
         let actual = cache.get_or_render([2; 32], SIDE, &Cancel::new(), || {
-            assert_eq!(std::env::var("MATERIALCRAFT_TEST_DISK_PHASE").unwrap(), "cold", "warm launch must not cook");
+            assert_eq!(std::env::var("MATERIALWARAQ_TEST_DISK_PHASE").unwrap(), "cold", "warm launch must not cook");
 
             Some(pixels())
         });
@@ -36,7 +36,7 @@ fn previews_survive_process_restarts_without_rendering() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "thumbs::preview_disk_cache::tests::previews_survive_process_restarts_without_rendering", "--nocapture"])
             .env(CHILD, root.path())
-            .env("MATERIALCRAFT_TEST_DISK_PHASE", phase)
+            .env("MATERIALWARAQ_TEST_DISK_PHASE", phase)
             .status()
             .unwrap();
 
@@ -50,10 +50,10 @@ fn previews_survive_process_restarts_without_rendering() {
 #[ignore = "renders bundled library graphs and measures cold/warm subprocesses"]
 fn real_library_previews_survive_relaunch() {
     let _serial = TESTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    const CHILD: &str = "MATERIALCRAFT_TEST_REAL_PREVIEWS";
+    const CHILD: &str = "MATERIALWARAQ_TEST_REAL_PREVIEWS";
     if let Some(root) = std::env::var_os(CHILD) {
-        let library = materialcraft_engine::NodeLibrary::shared();
-        let phase = std::env::var("MATERIALCRAFT_TEST_DISK_PHASE").unwrap();
+        let library = materialwaraq_engine::NodeLibrary::shared();
+        let phase = std::env::var("MATERIALWARAQ_TEST_DISK_PHASE").unwrap();
         let cache = PreviewDiskCache::open(PathBuf::from(root), PreviewCacheSettings::new(Default::default())).unwrap();
         let cancel = Cancel::new();
         for (package, graph) in
@@ -64,7 +64,7 @@ fn real_library_previews_survive_relaunch() {
             let image = cache.get_or_render(key, 72, &cancel, || {
                 assert_eq!(phase, "cold", "warm launch must load {graph} without cooking");
 
-                materialcraft_engine::NodeLibrary::preview_cancellable(&library, package, graph, 72, cancel.flag())
+                materialwaraq_engine::NodeLibrary::preview_cancellable(&library, package, graph, 72, cancel.flag())
                     .map(|image| crate::graph_pixels::rgba8(&image.resize(72, 72, true), true))
             });
 
@@ -80,7 +80,7 @@ fn real_library_previews_survive_relaunch() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "thumbs::preview_disk_cache::tests::real_library_previews_survive_relaunch", "--ignored", "--nocapture"])
             .env(CHILD, root.path())
-            .env("MATERIALCRAFT_TEST_DISK_PHASE", phase)
+            .env("MATERIALWARAQ_TEST_DISK_PHASE", phase)
             .status()
             .unwrap();
 
@@ -162,13 +162,13 @@ fn cache_budget_evicts_old_files_and_preserves_unrelated_files() {
     cache.settings.update(PreviewCacheLimits { budget_bytes: file_bytes * 2, max_entries: 4096 }, false);
     File::options().write(true).open(&old).unwrap().set_modified(SystemTime::UNIX_EPOCH).unwrap();
     fs::write(root.path().join("my-image.png"), b"unrelated").unwrap();
-    let leftover = root.path().join(craft_atomic::temp_name(old.file_name().unwrap().to_str().unwrap()));
+    let leftover = root.path().join(waraq_atomic::temp_name(old.file_name().unwrap().to_str().unwrap()));
     fs::write(&leftover, b"interrupted write").unwrap();
-    fs::write(root.path().join("unrelated.craft_tmp"), b"keep").unwrap();
+    fs::write(root.path().join("unrelated.waraq_tmp"), b"keep").unwrap();
     cache.write(&cache.path([2; 32], SIDE), SIDE, &pixels()).unwrap();
 
     assert!(!leftover.exists());
-    assert!(root.path().join("unrelated.craft_tmp").exists());
+    assert!(root.path().join("unrelated.waraq_tmp").exists());
 
     cache.write(&cache.path([3; 32], SIDE), SIDE, &pixels()).unwrap();
 

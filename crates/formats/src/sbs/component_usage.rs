@@ -1,4 +1,4 @@
-use materialcraft_core::{ComponentUsage, Node, Value};
+use materialwaraq_core::{ComponentUsage, Node, Value};
 use roxmltree::Node as XmlNode;
 use std::fmt::Write as _;
 

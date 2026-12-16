@@ -1,4 +1,4 @@
-use materialcraft_engine::{ExportRequest, Session, core::NodeId, execute, file_cmds::export_outputs, formats, new_session};
+use materialwaraq_engine::{ExportRequest, Session, core::NodeId, execute, file_cmds::export_outputs, formats, new_session};
 use serde_json::json;
 
 fn session() -> (Session, Vec<u64>) {
@@ -137,9 +137,9 @@ fn export_requests_name_existing_outputs_and_color_spaces() {
     let (s, _) = session();
     let request = ExportRequest::from_params(&s, &json!({"outputs": ["first"], "colorSpaces": {"first": "Linear"}})).unwrap();
     assert!(request.includes("first") && !request.includes("second"));
-    assert_eq!(request.color_space("first", "baseColor"), materialcraft_engine::ColorSpace::Linear);
-    assert_eq!(request.color_space("second", "baseColor"), materialcraft_engine::ColorSpace::Srgb, "unset outputs follow their usage");
-    assert_eq!(request.color_space("second", "normal"), materialcraft_engine::ColorSpace::Raw);
+    assert_eq!(request.color_space("first", "baseColor"), materialwaraq_engine::ColorSpace::Linear);
+    assert_eq!(request.color_space("second", "baseColor"), materialwaraq_engine::ColorSpace::Srgb, "unset outputs follow their usage");
+    assert_eq!(request.color_space("second", "normal"), materialwaraq_engine::ColorSpace::Raw);
 
     for (params, expected) in [
         (json!({"outputs": []}), "no outputs selected"),

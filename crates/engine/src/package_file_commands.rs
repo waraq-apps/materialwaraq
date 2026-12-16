@@ -48,7 +48,7 @@ fn reload(session: &mut Session, parameters: &Value) -> Result<Value> {
 
 fn read_package(path: &str) -> Result<Vec<u8>> {
     if path.starts_with("sbs://") {
-        return materialcraft_formats::sbs::library::read(path).map_err(|error| bad("file.reload", error));
+        return materialwaraq_formats::sbs::library::read(path).map_err(|error| bad("file.reload", error));
     }
     #[cfg(not(target_arch = "wasm32"))]
     {

@@ -1,4 +1,4 @@
-//! Select just the SBS fallback face from the optional craft-fonts Latin catalog.
+//! Select just the SBS fallback face from the optional waraq-fonts Latin catalog.
 use sha2::{Digest, Sha256};
 use std::{
     io::Read,
@@ -40,7 +40,7 @@ fn select(directory: &Path) -> Result<Vec<(PathBuf, PathBuf)>> {
     let root = directory.canonicalize()?;
     let manifest = checkout_file(&root, "fonts/latin-manifest.txt")?;
     let bytes = read(&manifest, MAX_MANIFEST_BYTES)?;
-    let entries = craft_fonts_build::parse_manifest(std::str::from_utf8(&bytes)?)?;
+    let entries = waraq_fonts_build::parse_manifest(std::str::from_utf8(&bytes)?)?;
     let face = entries
         .iter()
         .find(|face| face.family == "Liberation Mono" && face.style == "Regular")
@@ -61,13 +61,13 @@ fn select(directory: &Path) -> Result<Vec<(PathBuf, PathBuf)>> {
 }
 
 pub fn assets() -> Result<Vec<(PathBuf, PathBuf)>> {
-    println!("cargo:rerun-if-env-changed=CRAFT_FONTS_DIR");
-    println!("cargo:rerun-if-env-changed=CRAFT_FONTS_REQUIRED");
-    let required = std::env::var_os("CRAFT_FONTS_REQUIRED").is_some_and(|value| value == "1");
-    let directory = std::env::var_os("CRAFT_FONTS_DIR").filter(|value| !value.is_empty());
+    println!("cargo:rerun-if-env-changed=WARAQ_FONTS_DIR");
+    println!("cargo:rerun-if-env-changed=WARAQ_FONTS_REQUIRED");
+    let required = std::env::var_os("WARAQ_FONTS_REQUIRED").is_some_and(|value| value == "1");
+    let directory = std::env::var_os("WARAQ_FONTS_DIR").filter(|value| !value.is_empty());
     let selected = match directory {
         Some(directory) => select(Path::new(&directory)),
-        None if required => Err("CRAFT_FONTS_REQUIRED=1 requires CRAFT_FONTS_DIR for the SBS fallback font".into()),
+        None if required => Err("WARAQ_FONTS_REQUIRED=1 requires WARAQ_FONTS_DIR for the SBS fallback font".into()),
         None => return Ok(Vec::new()),
     };
 
@@ -75,7 +75,7 @@ pub fn assets() -> Result<Vec<(PathBuf, PathBuf)>> {
         Ok(assets) => Ok(assets),
         Err(error) if required => Err(error),
         Err(error) => {
-            println!("cargo:warning=building without the SBS fallback font from craft-fonts: {error}");
+            println!("cargo:warning=building without the SBS fallback font from waraq-fonts: {error}");
             Ok(Vec::new())
         }
     }

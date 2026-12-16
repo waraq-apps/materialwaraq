@@ -1,4 +1,4 @@
-//! Plain `materialcraft-cli mcp`: tools go to the open MaterialWaraq window while agents may use it
+//! Plain `materialwaraq-cli mcp`: tools go to the open MaterialWaraq window while agents may use it
 //! ([`agents::allowed_now`]: with the suite's `AI-MCP` flag the Waraq Hub's switch, without
 //! it Edit › Preferences › AI Agents › Let AI agents use this window), found through the connection file
 //! the app publishes in its settings folder, and otherwise to a session without a window, as `mcp`
@@ -11,7 +11,7 @@
 //! an error that says what to do. A session that went headless stays headless for the rest of the
 //! MCP session, so the package doesn't move under the agent.
 //!
-//! The lookup is the framework's, shared by every Craft app (`craft_control::agents::Live`); this
+//! The lookup is the framework's, shared by every Waraq app (`waraq_control::agents::Live`); this
 //! module supplies MaterialWaraq's parts: where its settings are, its window client
 //! ([`BridgeClient::signed_in`]) and its headless session.
 
@@ -19,8 +19,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use craft_control::agents::{self as shared, AgentFolders, Consent, HeadlessFolders, Route, Window};
-pub use craft_control::agents::{LAUNCH_TIMEOUT, LaunchFn, WhenAppClosed};
+use waraq_control::agents::{self as shared, AgentFolders, Consent, HeadlessFolders, Route, Window};
+pub use waraq_control::agents::{LAUNCH_TIMEOUT, LaunchFn, WhenAppClosed};
 use serde_json::{Value, json};
 
 use crate::agents::{self, APP_NAME};

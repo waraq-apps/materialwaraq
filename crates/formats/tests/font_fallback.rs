@@ -1,5 +1,5 @@
-use materialcraft_core::Value;
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_core::Value;
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
 
 const FALLBACK: &str = "sbs://resources/LiberationMono-Regular.ttf";
 
@@ -15,8 +15,8 @@ fn direct(file: &str) -> String {
 
 #[test]
 fn existing_relative_fonts_including_cour_take_precedence_over_the_fallback() {
-    let mut empty = materialcraft_core::Package::new("Empty");
-    empty.resources.push(materialcraft_core::Resource::new("font", "empty.ttf", materialcraft_core::ResourceBytes::new(Vec::new())));
+    let mut empty = materialwaraq_core::Package::new("Empty");
+    empty.resources.push(materialwaraq_core::Resource::new("font", "empty.ttf", materialwaraq_core::ResourceBytes::new(Vec::new())));
     let embedded = String::from_utf8(write_sbs(&empty).unwrap()).unwrap();
     let doc = roxmltree::Document::parse(&embedded).unwrap();
     let source = &embedded[doc.descendants().find(|node| node.has_tag_name("source")).unwrap().range()];

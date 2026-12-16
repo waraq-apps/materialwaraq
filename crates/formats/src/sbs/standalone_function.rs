@@ -1,11 +1,11 @@
 use super::{canvas::write_canvas_items, function_graph, sbs_writer::SbsWriter, xml::xml_escape};
 use crate::{FormatError, Result};
-use materialcraft_core::{Graph, ValueType};
+use materialwaraq_core::{Graph, ValueType};
 use std::fmt::Write;
 
 pub(super) fn write(output: &mut String, graph: &Graph, writer: &mut SbsWriter) -> Result<()> {
     let function = graph.function.as_ref().ok_or_else(|| FormatError::Io("missing function graph".into()))?;
-    let types = materialcraft_nodes::function::node_types(function).map_err(FormatError::Io)?;
+    let types = materialwaraq_nodes::function::node_types(function).map_err(FormatError::Io)?;
 
     // An unresolved instance may carry a type mask rather than the graph's concrete result type
     let result_type = function

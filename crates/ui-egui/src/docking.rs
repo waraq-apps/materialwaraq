@@ -1,28 +1,28 @@
 //! The dock host: every panel (explorer, library, graph, 3D view, 2D view, properties, console,
-//! history) is a tab that can be docked, tabbed, resized, floated and closed. craft-ui's dock area
-//! (`craft_ui::patterns::dock::DockArea`) draws the frames, tab strips, floating windows and drop
+//! history) is a tab that can be docked, tabbed, resized, floated and closed. waraq-ui's dock area
+//! (`waraq_ui::patterns::dock::DockArea`) draws the frames, tab strips, floating windows and drop
 //! previews and owns the gestures; this module names the panels, builds the default arrangement,
 //! applies the dock's changes under the graph's rules and hosts the panel bodies.
 //!
 //! The graph is the central canvas: it stays docked, never takes tabs and is the only panel that
-//! cannot close or float. The layout persists with `UiState` as a craft-behavior `Workspace`; a
+//! cannot close or float. The layout persists with `UiState` as a waraq-behavior `Workspace`; a
 //! layout that does not load or validate becomes the default.
 
 use std::sync::Arc;
 
-use craft_behavior::Axis as SplitAxis;
-use craft_behavior::dock::{Action, DockPlacement, Layout, Location, Node, PanelState, Permissions, SplitSize};
-use craft_host::target::WindowKind;
-use craft_tracked::Tracked;
-use craft_ui::contract::{Bind, BodyCx, SizeLimits};
-use craft_ui::docking::{ColumnCards, DockConfig, DockPanels, PanelSpec, PanelSpecs};
-use craft_ui::patterns::dock::DockArea;
-use craft_ui::tabs::PanelTabLook;
+use waraq_behavior::Axis as SplitAxis;
+use waraq_behavior::dock::{Action, DockPlacement, Layout, Location, Node, PanelState, Permissions, SplitSize};
+use waraq_host::target::WindowKind;
+use waraq_tracked::Tracked;
+use waraq_ui::contract::{Bind, BodyCx, SizeLimits};
+use waraq_ui::docking::{ColumnCards, DockConfig, DockPanels, PanelSpec, PanelSpecs};
+use waraq_ui::patterns::dock::DockArea;
+use waraq_ui::tabs::PanelTabLook;
 use egui::{Ui, vec2};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -81,8 +81,8 @@ impl Panel {
     }
 }
 
-/// The saved panel arrangement: craft-ui's workspace over MaterialWaraq's panels.
-pub type Workspace = craft_behavior::dock::Workspace<Panel>;
+/// The saved panel arrangement: waraq-ui's workspace over MaterialWaraq's panels.
+pub type Workspace = waraq_behavior::dock::Workspace<Panel>;
 
 /// The graph never moves, floats, closes or takes tabs; panels dock beside it.
 pub fn permissions(panel: &Panel) -> Permissions {
@@ -116,7 +116,7 @@ pub fn default_workspace() -> Workspace {
     Workspace::from_parts(Layout::new(Some(root), Vec::new()), hidden, Vec::new())
 }
 
-/// craft-behavior's checks plus the graph's: a saved or hand-edited file cannot hide, float,
+/// waraq-behavior's checks plus the graph's: a saved or hand-edited file cannot hide, float,
 /// group or collapse it.
 pub fn validate(workspace: &Workspace) -> Result<(), String> {
     workspace.validate().map_err(|error| error.to_string())?;
@@ -156,7 +156,7 @@ pub fn validate(workspace: &Workspace) -> Result<(), String> {
 // ---------------------------------------------------------------------------------------------
 // The live dock
 
-/// The dock layout (part of `UiState`; serialized as a craft-behavior `Workspace`).
+/// The dock layout (part of `UiState`; serialized as a waraq-behavior `Workspace`).
 #[derive(Clone, Debug)]
 pub struct Dock {
     /// One `Arc` kept across frames, so the dock area sees a new revision only when the layout changed.
@@ -170,7 +170,7 @@ pub struct Dock {
 }
 
 /// Each panel's label, limits and float size, as the dock reads them.
-#[derive(Clone, Debug, Default, PartialEq, craft_ui::contract::PlainData)]
+#[derive(Clone, Debug, Default, PartialEq, waraq_ui::contract::PlainData)]
 pub(crate) struct Specs {
     /// Each panel's tab text, in `Panel::ALL` order.
     labels: [String; 8],
@@ -298,7 +298,7 @@ impl Dock {
 // Drawing
 
 /// The tab text of `panel`: what it shows, where that has a name.
-fn logical_label(app: &MaterialCraftApp, panel: Panel) -> String {
+fn logical_label(app: &MaterialWaraqApp, panel: Panel) -> String {
     match panel {
         Panel::Properties => crate::properties::title(app),
         Panel::Graph => app.session.graph().map(|g| format!("{} - {}", g.name, tr("Graph"))).unwrap_or_else(|_| tr("Graph").into()),
@@ -309,7 +309,7 @@ fn logical_label(app: &MaterialCraftApp, panel: Panel) -> String {
 }
 
 /// Draw the dock (graph and panels) into `ui`.
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let labels = Panel::ALL.map(|panel| logical_label(app, panel));
     if app.ui.dock.specs.labels != labels {
         app.ui.dock.specs.edit(|specs| specs.labels = labels);
@@ -338,8 +338,8 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
     // Every body is hosted egui code (`host_body`), and the dock fills behind a hosted body with egui's panel fill. egui's
     // visuals are not the theme's, so the fill takes the theme's panel surface; otherwise it is egui's own dark grey in
     // every theme, under lists and pages that paint no background of their own.
-    let panel = craft_ui::runtime::env::Env::of(ui).tokens.tokens().color(craft_theme::ColorToken::SurfacePanel);
-    ui.visuals_mut().panel_fill = craft_ui::style::rgba_color(panel);
+    let panel = waraq_ui::runtime::env::Env::of(ui).tokens.tokens().color(waraq_theme::ColorToken::SurfacePanel);
+    ui.visuals_mut().panel_fill = waraq_ui::style::rgba_color(panel);
     let output = area.show(ui);
     app.ui.dock.specs = specs;
     if let Some(error) = &output.error {
@@ -355,7 +355,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// The panels' bodies for the dock area.
 struct Panels<'a> {
-    app: &'a mut MaterialCraftApp,
+    app: &'a mut MaterialWaraqApp,
 }
 
 impl DockPanels<Panel> for Panels<'_> {
@@ -396,12 +396,12 @@ mod tests {
     /// A panel a command shows comes in front of the floating windows on the next pass, and only then.
     #[test]
     fn a_focused_panel_is_raised_for_one_frame() {
-        let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = crate::MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), crate::UiState::default());
         app.ui.dock.focus(Panel::Properties);
         assert_eq!(app.ui.dock.raise, Some(Panel::Properties));
 
         let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
-            crate::MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+            crate::MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
             app
         });
         harness.run_steps(2);

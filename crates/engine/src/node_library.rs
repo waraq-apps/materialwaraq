@@ -15,8 +15,8 @@ pub use library_entry::LibraryEntry;
 pub use library_item::LibraryItem;
 use library_placement::LibraryPlacement;
 
-use materialcraft_core::{Package, PatternNodeKind};
-use materialcraft_formats::sbs::{LayoutItem, library};
+use materialwaraq_core::{Package, PatternNodeKind};
+use materialwaraq_formats::sbs::{LayoutItem, library};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
@@ -149,7 +149,7 @@ impl NodeLibrary {
                 }
             };
 
-            let document = match materialcraft_formats::sbs::SbsDocument::parse(&bytes) {
+            let document = match materialwaraq_formats::sbs::SbsDocument::parse(&bytes) {
                 Ok(document) => document,
                 Err(error) => {
                     out.warnings.push(format!("Library package {uri}: {error}"));
@@ -188,7 +188,7 @@ impl NodeLibrary {
         out.packages = registry.dependencies;
 
         // Package identities stay distinct while equal immutable resource payloads share storage
-        let mut buffers = BTreeMap::<u64, materialcraft_core::ResourceBytes>::new();
+        let mut buffers = BTreeMap::<u64, materialwaraq_core::ResourceBytes>::new();
         for package in out.packages.values_mut().filter_map(Arc::get_mut) {
             for resource in &mut package.resources {
                 match buffers.get(&resource.bytes.content_hash()) {
@@ -246,7 +246,7 @@ impl NodeLibrary {
         }
 
         let listed: BTreeSet<String> = out.iter().map(|entry| entry.id.clone()).collect();
-        for definition in materialcraft_nodes::catalog() {
+        for definition in materialwaraq_nodes::catalog() {
             let id = format!("node:{}", definition.id);
             if definition.id == "graph_instance" || listed.contains(&id) {
                 continue;
@@ -260,7 +260,7 @@ impl NodeLibrary {
             push(&mut out, entry(id, definition.label, category, definition.description, item, None));
         }
 
-        for operation in materialcraft_nodes::function::FUNCTIONS {
+        for operation in materialwaraq_nodes::function::FUNCTIONS {
             let id = format!("function:{}", operation.id);
             if operation.id == "passthrough" || listed.contains(&id) {
                 continue;
@@ -322,7 +322,7 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
     let category = placement.category.as_str();
     Some(match &placement.item {
         LayoutItem::Atomic { node: Some(def), .. } | LayoutItem::Node(def) => {
-            let definition = materialcraft_nodes::find(def)?;
+            let definition = materialwaraq_nodes::find(def)?;
             entry(format!("node:{def}"), definition.label, category, definition.description, LibraryItem::Node { def: def.to_string() }, None)
         }
         LayoutItem::Atomic { filter, node: None } => {
@@ -330,7 +330,7 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
             entry(format!("atomic:{filter}"), &humanize(filter), category, "", item, Some(format!("The atomic `{filter}` node is not in MaterialWaraq yet")))
         }
         LayoutItem::Operation(operation) => {
-            let definition = materialcraft_nodes::function::FUNCTIONS.iter().find(|definition| definition.id == operation);
+            let definition = materialwaraq_nodes::function::FUNCTIONS.iter().find(|definition| definition.id == operation);
             let label = definition.map_or_else(|| humanize(operation), |definition| definition.label.to_string());
             let missing = definition.is_none().then(|| format!("The `{operation}` function node is not in MaterialWaraq yet"));
             entry(format!("function:{operation}"), &label, category, "", LibraryItem::Operation { operation: operation.clone() }, missing)
@@ -358,7 +358,7 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
 
         // A bitmap anywhere but the 3D view stands for the atomic Bitmap node, not its image
         LayoutItem::Bitmap { .. } if !category.starts_with("3D view") => {
-            let definition = materialcraft_nodes::find("bitmap")?;
+            let definition = materialwaraq_nodes::find("bitmap")?;
             entry("node:bitmap".into(), definition.label, category, definition.description, LibraryItem::Node { def: "bitmap".into() }, None)
         }
         LayoutItem::Bitmap { resource } => {
@@ -370,7 +370,7 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
 }
 
 /// The categories of a layout's frames, and what each places
-fn placements(frames: &[materialcraft_formats::sbs::LayoutFrame]) -> Vec<LibraryPlacement> {
+fn placements(frames: &[materialwaraq_formats::sbs::LayoutFrame]) -> Vec<LibraryPlacement> {
     let mut out = Vec::new();
     for frame in frames {
         let native = frame.items.iter().any(|item| matches!(item, LayoutItem::Operation(_)));
@@ -422,7 +422,7 @@ fn known_category(text: &str) -> Option<String> {
 
 /// The library category a graph's attributes place it in: its category names the top level, in the
 /// tree's words or a package's, and its first matching tag the sub-category
-fn library_category(graph: &materialcraft_core::Graph) -> Option<String> {
+fn library_category(graph: &materialwaraq_core::Graph) -> Option<String> {
     let attributes = &graph.attributes;
     let tags = || attributes.tags.split([',', ';']).map(str::trim).filter(|tag| !tag.is_empty());
     let named = |table: &[(&str, &str)], text: &str| table.iter().find(|(name, _)| key(name) == key(text)).map(|(_, category)| (*category).to_string());
@@ -450,7 +450,7 @@ fn library_category(graph: &materialcraft_core::Graph) -> Option<String> {
 
 /// Function tags select filters; explicit category paths and package paths remain fallbacks. With
 /// `helpers_hidden`, a function that names no category outside the `Functions` folder is not listed
-fn function_categories(graph: &materialcraft_core::Graph, helpers_hidden: bool) -> Vec<String> {
+fn function_categories(graph: &materialwaraq_core::Graph, helpers_hidden: bool) -> Vec<String> {
     let subcategories = CATEGORIES.iter().find(|(name, _)| *name == "Functions").map_or(&[][..], |(_, subcategories)| *subcategories);
     let mut categories = Vec::new();
     for tag in graph.attributes.tags.split([',', ';']) {

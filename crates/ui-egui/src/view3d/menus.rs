@@ -2,20 +2,20 @@
 
 use std::cell::RefCell;
 
-use craft_ui::contract::{Props as _, Show as _};
-use craft_ui::display::Divider;
-use craft_ui::menu::{Menu, MenuBar, MenuItem, MenuTitle};
+use waraq_ui::contract::{Props as _, Show as _};
+use waraq_ui::display::Divider;
+use waraq_ui::menu::{Menu, MenuBar, MenuItem, MenuTitle};
 use egui::Ui;
-use materialcraft_engine::Viewpoint;
-use materialcraft_engine::geom::view::{HeightTechnique, MeshInfo, Shader};
-use materialcraft_engine::view_cmds::{PLAIN_SCENES, SCENES};
+use materialwaraq_engine::Viewpoint;
+use materialwaraq_engine::geom::view::{HeightTechnique, MeshInfo, Shader};
+use materialwaraq_engine::view_cmds::{PLAIN_SCENES, SCENES};
 use serde_json::json;
 
 use super::Subject;
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     // The bar holds every title's body at once; the bar runs one body per pass and a body never runs inside another,
     // so the borrows never overlap.
     let app = RefCell::new(app);
@@ -46,27 +46,27 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// A menu item that runs a command without parameters
-fn command(app: &mut MaterialCraftApp, ui: &mut Ui, label: &'static str, id: &str) {
+fn command(app: &mut MaterialWaraqApp, ui: &mut Ui, label: &'static str, id: &str) {
     if MenuItem::new(tr(label)).show(ui).ran {
         app.run(id, json!({}));
     }
 }
 
 /// The item that shows a part of the view in the Properties panel
-fn edit_properties(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
+fn edit_properties(app: &mut MaterialWaraqApp, ui: &mut Ui, subject: Subject) {
     if MenuItem::new(tr("Edit properties")).show(ui).ran {
         super::inspect(app, subject);
     }
 }
 
 /// A check row that switches one boolean `view.3d` setting and leaves the menu open
-fn toggle(app: &mut MaterialCraftApp, ui: &mut Ui, label: &'static str, parameter: &str, on: bool) {
+fn toggle(app: &mut MaterialWaraqApp, ui: &mut Ui, label: &'static str, parameter: &str, on: bool) {
     if MenuItem::new(tr(label)).check(on).keep_open(true).show(ui).ran {
         app.run("view.3d", json!({parameter: !on}));
     }
 }
 
-fn scene(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn scene(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     for (index, (id, label)) in SCENES.iter().enumerate() {
         if index == PLAIN_SCENES {
             Divider::horizontal().show(ui);
@@ -120,7 +120,7 @@ fn scene(app: &mut MaterialCraftApp, ui: &mut Ui) {
     command(app, ui, "Reset Scene", "view.3d.reset");
 }
 
-fn materials(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn materials(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     Menu::submenu_row(ui, tr("Default"), |ui, _| {
         edit_properties(app, ui, Subject::Material);
         Divider::horizontal().show(ui);
@@ -142,7 +142,7 @@ fn materials(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// A shader in the Materials menu: one with height opens its techniques, the mesh information
 /// shader opens what it can show
-fn shader_item(app: &mut MaterialCraftApp, ui: &mut Ui, shader: Shader) {
+fn shader_item(app: &mut MaterialWaraqApp, ui: &mut Ui, shader: Shader) {
     let view = &app.session.view3d;
     let (current, technique, mesh_info) = (view.shader == shader, view.technique, view.mesh_info);
     let label = if shader == Shader::default() { format!("{} [{}]", tr(shader.label()), tr("Default")) } else { tr(shader.label()).to_string() };
@@ -168,7 +168,7 @@ fn shader_item(app: &mut MaterialCraftApp, ui: &mut Ui, shader: Shader) {
     }
 }
 
-fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn camera(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     edit_properties(app, ui, Subject::Camera);
     Divider::horizontal().show(ui);
     // The chord rows are catalog commands: their labels and chords come from the command board and a pick fires
@@ -191,7 +191,7 @@ fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
     MenuItem::command("view3d.resetSelected").show(ui);
 }
 
-fn display(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn display(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
     toggle(app, ui, "Wireframe", "wireframe", view.wireframe);
 

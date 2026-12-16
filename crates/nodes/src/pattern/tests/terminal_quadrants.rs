@@ -1,7 +1,7 @@
 use super::paired_batches::field_property;
 use super::*;
-use craft_texture::{Image, Kind};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::OutputFormat;
 
 // Each depth-six parent draws before four children, each followed by four leaves.
 // Address the three levels in separate columns and successive iterations in separate rows.

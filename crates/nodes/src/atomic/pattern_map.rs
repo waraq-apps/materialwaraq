@@ -1,6 +1,6 @@
 use super::ATOMIC;
 use crate::{NodeDefinition, node};
-use materialcraft_core::{PatternGraph, PatternNodeKind};
+use materialwaraq_core::{PatternGraph, PatternNodeKind};
 
 pub(super) fn definition() -> NodeDefinition {
     node("fx_map", "FX-Map", ATOMIC)

@@ -1,29 +1,29 @@
 //! The app's dialogs and windows (drawn by [`show`]), the Console and History panels and the History footer, and the
 //! file actions behind the File menu
 
-use craft_host::PickRequest;
-use craft_theme::variant::Tone;
-use craft_ui::bars::{BarItem, BarItems, ItemDisplay};
-use craft_ui::contract::{Bind, Show as _};
-use craft_ui::contract::{Pad, Scroll, ShowContainer as _};
-use craft_ui::display::Text;
-use craft_ui::layout_components::Stack;
-use craft_ui::list::EventLevel;
-use craft_ui::patterns::form_dialogs::{AboutDialog, AboutImage, AboutInfo, AboutLink, Credits};
-use craft_ui::patterns::panels::{HistoryEvent, HistoryKey, HistoryPanel, HistoryRow};
-use craft_ui::style::TypeRole;
+use waraq_host::PickRequest;
+use waraq_theme::variant::Tone;
+use waraq_ui::bars::{BarItem, BarItems, ItemDisplay};
+use waraq_ui::contract::{Bind, Show as _};
+use waraq_ui::contract::{Pad, Scroll, ShowContainer as _};
+use waraq_ui::display::Text;
+use waraq_ui::layout_components::Stack;
+use waraq_ui::list::EventLevel;
+use waraq_ui::patterns::form_dialogs::{AboutDialog, AboutImage, AboutInfo, AboutLink, Credits};
+use waraq_ui::patterns::panels::{HistoryEvent, HistoryKey, HistoryPanel, HistoryRow};
+use waraq_ui::style::TypeRole;
 use egui::Ui;
 #[cfg(not(target_arch = "wasm32"))]
 use serde_json::Value;
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::i18n::tr;
 
 /// Draws every open dialog and window of the main window, in a fixed order: New graph, Export, Preferences, About,
 /// Shortcuts, Home, Plug-in manager, the unsaved-changes prompt, Expose parameter, then the browser's Save package
 /// dialog or the update dialogs
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     if app.ui.windows.new_graph {
         crate::new_graph_dialog::show(app, ui);
     }
@@ -55,7 +55,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// Help ▸ About: the version, with the build's commit on a Nightly, the app's links, and on a Nightly a way to report
 /// a problem
-fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn about(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let identity = crate::os_window::identity();
     let nightly = identity == crate::os_window::LaunchIdentity::NightlyV1;
     let version = if nightly {
@@ -75,7 +75,7 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
     }
     let blurb =
         tr("Node-based procedural materials, built in pure Rust.").to_owned();
-    let info = AboutInfo::new(crate::os_window::display_name(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg(crate::os_window::display_name(identity), include_bytes!("../../../assets/app-icon/materialcraft.svg")));
+    let info = AboutInfo::new(crate::os_window::display_name(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg(crate::os_window::display_name(identity), include_bytes!("../../../assets/app-icon/materialwaraq.svg")));
 
     let mut open = true;
     let shown = AboutDialog::new(&info, &Credits::default()).opened(Bind::bound(&mut open)).show(ui);
@@ -87,12 +87,12 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// The Console panel: the session's log, oldest first, warnings in the warning tone, then each node failure in the
 /// danger tone and one line for the placeholder nodes
-pub fn console(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn console(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let mut lines: Vec<(EventLevel, String)> = app
         .session
         .log
         .iter()
-        .map(|line| (if line.starts_with(materialcraft_engine::WARNING_PREFIX) { EventLevel::Warning } else { EventLevel::Info }, line.clone()))
+        .map(|line| (if line.starts_with(materialwaraq_engine::WARNING_PREFIX) { EventLevel::Warning } else { EventLevel::Info }, line.clone()))
         .collect();
     // Placeholders for missing SBS nodes are already listed in the warnings, so they get one line
     let (failed, placeholders) = app.session.cook_failures();
@@ -118,13 +118,13 @@ pub fn console(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// The History panel's footer: Undo and Redo, drawn by `docking.rs` through `DockPanels::footer`. Their enabled state
 /// comes from the command board, as the menu's does
-pub(crate) fn history_footer(_app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn history_footer(_app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let _ = BarItems::new(vec![BarItem::new("edit.undo").display(ItemDisplay::IconText), BarItem::new("edit.redo").display(ItemDisplay::IconText)]).show(ui);
 }
 
 /// The History panel: one numbered row per undoable edit of the document, the newest current. Picking a row undoes
 /// back to it, once per newer row
-pub fn history(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn history(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let labels = app.session.document_history_labels(crate::history::document(app));
     let rows: Vec<HistoryRow> = labels.iter().enumerate().map(|(at, label)| HistoryRow::state(at as u64, format!("{}  {label}", at + 1))).collect();
     let current = rows.last().map(|row| row.key);
@@ -141,16 +141,16 @@ pub fn history(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Authoring and published material formats offered by File ▸ Open.
-pub const OPEN_EXTS: &[&str] = &["sbs", "mcraft", "mcmat"];
+pub const OPEN_EXTS: &[&str] = &["sbs", "mwaraq", "mcmat"];
 
 pub(crate) fn package_filters(open: bool, archive: bool) -> Vec<(&'static str, &'static [&'static str])> {
-    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialWaraq Project (*.mcraft)", &["mcraft"])];
+    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialWaraq Project (*.mwaraq)", &["mwaraq"])];
     if archive {
         filters.reverse();
     }
     if open {
         filters.push(("MaterialWaraq Material (*.mcmat)", &["mcmat"]));
-        filters.insert(0, ("All formats (*.sbs *.mcraft *.mcmat)", OPEN_EXTS));
+        filters.insert(0, ("All formats (*.sbs *.mwaraq *.mcmat)", OPEN_EXTS));
     }
     filters
 }
@@ -158,7 +158,7 @@ pub(crate) fn package_filters(open: bool, archive: bool) -> Vec<(&'static str, &
 /// The pick for opening a package, or for saving one as `archive` (a MaterialWaraq Project) or SBS, whose typed name
 /// gets that format's extension
 pub(crate) fn package_dialog(open: bool, archive: bool) -> PickRequest {
-    let request = if open { PickRequest::open("document") } else { PickRequest::save("document").suggested_extension(if archive { "mcraft" } else { "sbs" }) };
+    let request = if open { PickRequest::open("document") } else { PickRequest::save("document").suggested_extension(if archive { "mwaraq" } else { "sbs" }) };
     // Browser SBS downloads wrap the XML and its resources in a transport ZIP, which opens as the package
     let download: Option<(&'static str, &'static [&'static str])> =
         (open && cfg!(target_arch = "wasm32")).then_some(("SBS Package Download (*.zip)", &["zip"][..]));
@@ -170,7 +170,7 @@ fn resource_dialog(vector: bool) -> PickRequest {
 }
 
 pub(crate) fn resource_filters(vector: bool) -> Vec<(String, &'static [&'static str])> {
-    use materialcraft_engine::formats::{BITMAP_FORMATS, VECTOR_FORMATS};
+    use materialwaraq_engine::formats::{BITMAP_FORMATS, VECTOR_FORMATS};
     let formats = if vector { VECTOR_FORMATS } else { BITMAP_FORMATS };
     formats
         .iter()
@@ -182,12 +182,12 @@ pub(crate) fn resource_filters(vector: bool) -> Vec<(String, &'static [&'static 
 }
 
 /// Import an asset into the active package without creating a graph node.
-pub fn import_resource(app: &mut MaterialCraftApp, vector: bool) {
+pub fn import_resource(app: &mut MaterialWaraqApp, vector: bool) {
     import_resource_into(app, vector, "Resources");
 }
 
 /// Import an asset into `folder` of the active package, which the pick keeps as its target
-pub(crate) fn import_resource_into(app: &mut MaterialCraftApp, vector: bool, folder: &str) {
+pub(crate) fn import_resource_into(app: &mut MaterialWaraqApp, vector: bool, folder: &str) {
     if !app.session.has_package() {
         return;
     }
@@ -197,7 +197,7 @@ pub(crate) fn import_resource_into(app: &mut MaterialCraftApp, vector: bool, fol
 }
 
 /// After a package opened with warnings (an SBS file using nodes MaterialWaraq lacks, say), bring the Console forward
-pub fn after_open(app: &mut MaterialCraftApp) {
+pub fn after_open(app: &mut MaterialWaraqApp) {
     let warning_count = app.session.load_warnings.len();
     if warning_count > 0 {
         app.ui.dock.focus(crate::docking::Panel::Console);
@@ -206,7 +206,7 @@ pub fn after_open(app: &mut MaterialCraftApp) {
 }
 
 /// File menu actions that need a file dialog. Returns true when handled
-pub fn file_action(app: &mut MaterialCraftApp, id: &str) -> bool {
+pub fn file_action(app: &mut MaterialWaraqApp, id: &str) -> bool {
     if matches!(id, "file.save" | "file.saveAs" | "file.saveCopyAs" | "file.importBitmap" | "file.importVector") && !app.session.has_package() {
         return true;
     }
@@ -233,8 +233,8 @@ pub fn file_action(app: &mut MaterialCraftApp, id: &str) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         "file.saveAll" => save_all(app),
         #[cfg(not(target_arch = "wasm32"))]
-        "file.sendToTextureCraft" => {
-            if app.run("file.sendToTextureCraft", json!({})).is_some() {
+        "file.sendToTextureWaraq" => {
+            if app.run("file.sendToTextureWaraq", json!({})).is_some() {
                 app.toast(tr("Sent to TextureWaraq: find it on the shelf under My smart materials"), false);
             }
         }
@@ -251,7 +251,7 @@ pub fn file_action(app: &mut MaterialCraftApp, id: &str) -> bool {
 
 /// File ▸ Save all: save every modified package with a file and say which still need Save as
 #[cfg(not(target_arch = "wasm32"))]
-fn save_all(app: &mut MaterialCraftApp) {
+fn save_all(app: &mut MaterialWaraqApp) {
     let Some(reply) = app.run("file.saveAll", json!({})) else { return };
 
     let saved = reply["saved"].as_array().into_iter().flatten();
@@ -280,18 +280,18 @@ fn save_all(app: &mut MaterialCraftApp) {
 }
 
 /// Whether File ▸ Save writes straight to the package's path (a package opened from a URL has none to write to)
-pub(crate) fn has_local_path(app: &MaterialCraftApp) -> bool {
+pub(crate) fn has_local_path(app: &MaterialWaraqApp) -> bool {
     app.session.path.as_ref().is_some_and(|path| !path.contains("://"))
 }
 
 /// Open a package from a path (recent list, command line)
 #[cfg(not(target_arch = "wasm32"))]
-pub fn open_path(app: &mut MaterialCraftApp, path: &str) {
+pub fn open_path(app: &mut MaterialWaraqApp, path: &str) {
     open_path_now(app, path);
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn open_path_now(app: &mut MaterialCraftApp, path: &str) {
+pub(crate) fn open_path_now(app: &mut MaterialWaraqApp, path: &str) {
     if app.run("file.open", json!({"path": path})).is_some() {
         app.ui.add_recent(path);
         app.ui.frame_all = true;

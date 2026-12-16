@@ -2,7 +2,7 @@
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::{NodeId, OutputFormat, SizeMode, Value, ValueType};
+use materialwaraq_core::{NodeId, OutputFormat, SizeMode, Value, ValueType};
 
 use crate::connection_commands::connection_input;
 use crate::graph_grid::snap_position;
@@ -51,7 +51,7 @@ fn add(session: &mut Session, parameters: &J) -> Result<J> {
     }
 
     let definition = strp(parameters, "def").ok_or_else(|| bad("graph.node.add", "`def` is required (see library.list)"))?.to_string();
-    let catalog = materialcraft_nodes::find(&definition).ok_or_else(|| bad("graph.node.add", format!("unknown node `{definition}`")))?;
+    let catalog = materialwaraq_nodes::find(&definition).ok_or_else(|| bad("graph.node.add", format!("unknown node `{definition}`")))?;
 
     // Typed parameter values, checked against the catalog
     let mut parameter_values = Vec::new();
@@ -165,14 +165,14 @@ fn set_param(session: &mut Session, parameters: &J) -> Result<J> {
         serde_json::from_value::<Value>(supplied.clone())
             .ok()
             .or_else(|| current.coerce_json(supplied))
-            .filter(|value| materialcraft_core::ValueType::of(value).is_some())
+            .filter(|value| materialwaraq_core::ValueType::of(value).is_some())
             .ok_or_else(|| bad("graph.node.param", "default must be a scalar or vector value"))?
     } else if node.def == "graph_instance" {
         // Instance parameters come from the source graph's exposed inputs
         if parameter == "graph" {
             Value::Text(supplied.as_str().ok_or_else(|| bad("graph.node.param", "`graph` is a graph name"))?.into())
         } else {
-            let source = materialcraft_eval::instance_graph(&session.pkg, &node)
+            let source = materialwaraq_eval::instance_graph(&session.pkg, &node)
                 .map(|(_, g)| g)
                 .ok_or_else(|| bad("graph.node.param", "the instanced graph is missing"))?;
             let input = source
@@ -183,7 +183,7 @@ fn set_param(session: &mut Session, parameters: &J) -> Result<J> {
             input.default.coerce_json(supplied).ok_or_else(|| bad("graph.node.param", format!("`{parameter}` takes a {}", input.default.type_name())))?
         }
     } else {
-        let definition = materialcraft_nodes::find(&node.def).ok_or_else(|| bad("graph.node.param", format!("unknown node `{}`", node.def)))?;
+        let definition = materialwaraq_nodes::find(&node.def).ok_or_else(|| bad("graph.node.param", format!("unknown node `{}`", node.def)))?;
         let descriptor = definition.param(&parameter).ok_or_else(|| bad("graph.node.param", format!("`{}` has no parameter `{parameter}`", node.def)))?;
         let mut value = descriptor
             .default
@@ -212,7 +212,7 @@ fn set_param(session: &mut Session, parameters: &J) -> Result<J> {
 fn base(session: &mut Session, parameters: &J) -> Result<J> {
     let id = node_param(session, "graph.node.base", parameters, "id")?;
     if let Some(identifier) = strp(parameters, "param") {
-        let parameter = materialcraft_core::BaseParameter::named(identifier).ok_or_else(|| bad("graph.node.base", "unknown base parameter"))?;
+        let parameter = materialwaraq_core::BaseParameter::named(identifier).ok_or_else(|| bad("graph.node.base", "unknown base parameter"))?;
         let mut base = session.graph()?.node(id)?.base.clone();
         let inheritance = parameter.inheritance(&base);
         if let Some(value) = parameters.get("value") {
@@ -284,29 +284,29 @@ fn base(session: &mut Session, parameters: &J) -> Result<J> {
         }
         if let Some(size) = size {
             base.size = size;
-            base.functions.remove(&materialcraft_core::BaseParameter::OutputSize);
+            base.functions.remove(&materialwaraq_core::BaseParameter::OutputSize);
         }
         if let Some(format) = format {
             base.format = format;
-            base.format_mode = materialcraft_core::ParameterInheritance::Absolute;
-            base.functions.remove(&materialcraft_core::BaseParameter::Format);
+            base.format_mode = materialwaraq_core::ParameterInheritance::Absolute;
+            base.functions.remove(&materialwaraq_core::BaseParameter::Format);
         }
         if let Some(seed) = seed {
             base.seed = seed;
-            base.functions.remove(&materialcraft_core::BaseParameter::RandomSeed);
+            base.functions.remove(&materialwaraq_core::BaseParameter::RandomSeed);
         }
         if let Some(tiling) = tiling {
             base.tiling = tiling;
-            base.functions.remove(&materialcraft_core::BaseParameter::Tiling);
-            base.tiling_mode = materialcraft_core::ParameterInheritance::Absolute;
+            base.functions.remove(&materialwaraq_core::BaseParameter::Tiling);
+            base.tiling_mode = materialwaraq_core::ParameterInheritance::Absolute;
         }
         if let Some(mode) = tiling_mode {
             base.tiling_mode = mode;
         }
         if let Some(value) = pixel_ratio {
             base.pixel_ratio = value;
-            base.functions.remove(&materialcraft_core::BaseParameter::PixelRatio);
-            base.pixel_ratio_mode = materialcraft_core::ParameterInheritance::Absolute;
+            base.functions.remove(&materialwaraq_core::BaseParameter::PixelRatio);
+            base.pixel_ratio_mode = materialwaraq_core::ParameterInheritance::Absolute;
         }
         if let Some(mode) = pixel_ratio_mode {
             base.pixel_ratio_mode = mode;

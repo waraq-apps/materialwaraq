@@ -1,14 +1,14 @@
 use crate::{Cache, Cooked, Options, now_ms};
 use crate::{node_execution::cook_node, prepared_graph::PreparedGraph};
-use craft_texture::Image;
-use materialcraft_core::{Graph, Node, Package, Value};
+use waraq_texture::Image;
+use materialwaraq_core::{Graph, Node, Package, Value};
 use std::{
     collections::BTreeMap,
     sync::{Mutex, atomic::Ordering},
 };
 
 /// Resolve a document graph's output dimensions without allocating or cooking its textures.
-pub fn graph_output_size(graph: &materialcraft_core::Graph, environment: materialcraft_core::EvaluationEnvironment) -> Result<[u32; 2], String> {
+pub fn graph_output_size(graph: &materialwaraq_core::Graph, environment: materialwaraq_core::EvaluationEnvironment) -> Result<[u32; 2], String> {
     if graph.output_size_function.is_none() {
         return Ok(graph.size_px());
     }
@@ -52,7 +52,7 @@ pub fn cook(package: &Package, graph_index: usize, options: &Options, cache: &Mu
     cooked
 }
 
-fn graph_variables(graph: &materialcraft_core::Graph, options: &Options) -> BTreeMap<String, Value> {
+fn graph_variables(graph: &materialwaraq_core::Graph, options: &Options) -> BTreeMap<String, Value> {
     // Exposed parameter values: the graph's own, then the caller's overrides
     let mut variables: BTreeMap<String, Value> =
         graph.exposed.iter().filter_map(|exposed| graph.input_value(&exposed.id).map(|value| (exposed.id.clone(), value.clone()))).collect();
@@ -78,11 +78,11 @@ fn input_image<'a>(graph: &Graph, node: &Node, options: &'a Options<'_>, preview
 
     let resource = graph.input_images.get(&identifier)?;
     let space = if graph.input_images_from_file.contains(&identifier) {
-        materialcraft_nodes::BitmapColorSpace::FromFile
+        materialwaraq_nodes::BitmapColorSpace::FromFile
     } else if graph.input_images_linear.contains(&identifier) {
-        materialcraft_nodes::BitmapColorSpace::Linear
+        materialwaraq_nodes::BitmapColorSpace::Linear
     } else {
-        materialcraft_nodes::BitmapColorSpace::Srgb
+        materialwaraq_nodes::BitmapColorSpace::Srgb
     };
 
     // Nodes sharing an input also share its first lookup, including a missing preview

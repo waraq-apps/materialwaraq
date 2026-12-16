@@ -105,7 +105,7 @@ impl Headless {
                 }))
             }
             m if m.starts_with("ui.") || m == "viewport.screenshot" => {
-                Err(bad(format!("`{m}` needs the running app (materialcraft --control <port>); headless renders use `render`")))
+                Err(bad(format!("`{m}` needs the running app (materialwaraq --control <port>); headless renders use `render`")))
             }
             other => Err(bad(format!("unknown method `{other}` (see `methods`)"))),
         }
@@ -220,11 +220,11 @@ pub fn serve_listener(listener: TcpListener, h: Arc<Mutex<Headless>>, token: Str
         };
 
         let (h, token) = (h.clone(), token.clone());
-        if let Err(e) = std::thread::Builder::new().name("materialcraft-rpc-client".into()).spawn(move || {
+        if let Err(e) = std::thread::Builder::new().name("materialwaraq-rpc-client".into()).spawn(move || {
             let _permit = permit;
             let _ = serve_connection(&h, stream, &token);
         }) {
-            eprintln!("materialcraft: could not start an RPC connection: {e}");
+            eprintln!("materialwaraq: could not start an RPC connection: {e}");
         }
     }
     Ok(())
@@ -236,7 +236,7 @@ mod tests {
     use crate::headless::Filesystem;
 
     fn session() -> Mutex<Headless> {
-        Mutex::new(Headless::new(materialcraft_engine::sample_session(), Filesystem::Denied))
+        Mutex::new(Headless::new(materialwaraq_engine::sample_session(), Filesystem::Denied))
     }
 
     #[test]
@@ -285,7 +285,7 @@ mod tests {
         std::fs::create_dir_all(&inside).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
         let ws = crate::AuthorizedWorkspace::new(Some(&inside), write.then_some(inside.as_path())).unwrap();
-        let h = Mutex::new(Headless::new(materialcraft_engine::sample_session(), Filesystem::Workspace(ws)));
+        let h = Mutex::new(Headless::new(materialwaraq_engine::sample_session(), Filesystem::Workspace(ws)));
         (inside, outside, h)
     }
 
@@ -304,7 +304,7 @@ mod tests {
         assert_eq!(published["path"], "out/brick.mcmat");
         let bytes = std::fs::read(inside.join("out/brick.mcmat")).unwrap();
         assert_eq!(published["bytes"], bytes.len());
-        let (package, entry) = materialcraft_engine::formats::material::read_material(&bytes).unwrap();
+        let (package, entry) = materialwaraq_engine::formats::material::read_material(&bytes).unwrap();
         assert!(package.graph(entry).unwrap().nodes.iter().any(|node| node.def == "output"));
         assert_eq!(std::fs::read_dir(inside.join("out")).unwrap().count(), 1, "no temporary files left behind");
 

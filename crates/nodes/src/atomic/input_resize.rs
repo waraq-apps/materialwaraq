@@ -1,6 +1,6 @@
 use crate::CookContext;
-use craft_texture::{Image, Kind};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::OutputFormat;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum InputResize {
@@ -78,7 +78,7 @@ fn resized_texture(context: &CookContext, port: usize, mode: InputResize) -> Opt
     let mut image = context.input(port)?.clone();
     let mut source = context.input_formats.get(port).copied().unwrap_or(if image.integer_sampling() { OutputFormat::U16 } else { OutputFormat::F32 });
     image = prepare_pattern_background(image, mode, source, false);
-    let target = craft_texture::clamp_size(context.w, context.h);
+    let target = waraq_texture::clamp_size(context.w, context.h);
     let size = (image.width(), image.height());
     // A sampled filter can take its final taps directly from an input up to one level larger on either axis.
     let direct =

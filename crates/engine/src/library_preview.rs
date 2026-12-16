@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use craft_texture::{Image, Kind};
-use materialcraft_core::Package;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::Package;
 
 use crate::{NodeLibrary, Session};
 
@@ -41,7 +41,7 @@ impl NodeLibrary {
 
         let graph = session.pkg.graphs.get(index)?;
         let decode = session.resource_decoder();
-        let mut options = materialcraft_eval::Options::new(&decode);
+        let mut options = materialwaraq_eval::Options::new(&decode);
 
         // Cook larger before downsampling so fine detail survives in thumbnails
         let cooked_size = size.max(COOKED_SIZE);
@@ -52,12 +52,12 @@ impl NodeLibrary {
         options.only = Some(graph.nodes.iter().filter(|node| node.def == "output").map(|node| node.id).collect());
         options.inputs = sample_inputs(graph, cooked_size);
 
-        let cooked = materialcraft_eval::cook(&session.pkg, index, &options, &session.cache);
+        let cooked = materialwaraq_eval::cook(&session.pkg, index, &options, &session.cache);
         if cooked.cancelled || cancel.load(Ordering::Relaxed) {
             return None;
         }
 
-        let outputs = materialcraft_eval::outputs(graph, &cooked);
+        let outputs = materialwaraq_eval::outputs(graph, &cooked);
         let base_color = outputs.iter().find(|(_, usage, _, image)| *usage == "baseColor" && image.is_some());
         let image = base_color.or_else(|| outputs.iter().find(|output| output.3.is_some()))?.3?;
         (!is_flat(image)).then(|| image.resize(size.min(image.width()), size.min(image.height()), false))
@@ -65,7 +65,7 @@ impl NodeLibrary {
 }
 
 /// An image for every image input of `graph`, by identifier: normals for normal inputs, colors for color inputs, the height for the rest
-fn sample_inputs(graph: &materialcraft_core::Graph, size: u32) -> BTreeMap<String, Image> {
+fn sample_inputs(graph: &materialwaraq_core::Graph, size: u32) -> BTreeMap<String, Image> {
     // Strong relief keeps normal inputs legible in small previews
     const NORMAL_INTENSITY: f32 = 4.0;
 
@@ -82,9 +82,9 @@ fn sample_inputs(graph: &materialcraft_core::Graph, size: u32) -> BTreeMap<Strin
 
     input_nodes
         .map(|node| {
-            let identifier = materialcraft_eval::identifier(node);
+            let identifier = materialwaraq_eval::identifier(node);
             let image: &Image = if identifier.to_ascii_lowercase().contains("normal") {
-                normal.get_or_insert_with(|| materialcraft_nodes::atomic::height_to_normal(&height, NORMAL_INTENSITY, false, true, false))
+                normal.get_or_insert_with(|| materialwaraq_nodes::atomic::height_to_normal(&height, NORMAL_INTENSITY, false, true, false))
             } else if node.def == "input_color" {
                 // A blue-to-sand palette distinguishes color inputs from the grayscale height
                 color.get_or_insert_with(|| height.map(Kind::Color, |pixel| [0.15 + 0.7 * pixel[0], 0.35 + 0.3 * pixel[0], 0.8 - 0.5 * pixel[0], 1.0]))

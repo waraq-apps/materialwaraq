@@ -3,7 +3,7 @@
 //! node's title band clearing over its picture while its title stays, white over a dark shadow.
 
 use egui::{Color32, Event, Key, Modifiers, Rect};
-use materialcraft_engine::{core::NodeId, new_session};
+use materialwaraq_engine::{core::NodeId, new_session};
 use serde_json::json;
 
 use super::frames::Frames;
@@ -55,13 +55,13 @@ fn each_graph_type() -> Vec<(&'static str, Frames)> {
     open_embedded(&mut fx_map, node);
 
     let mut session = new_session();
-    materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
-    let mut function = materialcraft_engine::core::FunctionGraph::default();
-    function.add_constant(materialcraft_engine::core::Value::Float3([1.0, 2.0, 3.0]));
+    materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+    let mut function = materialwaraq_engine::core::FunctionGraph::default();
+    function.add_constant(materialwaraq_engine::core::Value::Float3([1.0, 2.0, 3.0]));
     let multiply = function.add("mul", &[], None);
     function.nodes[1].pos = [256.0, 64.0];
     function.output = Some(multiply);
-    materialcraft_engine::execute(&mut session, "graph.function.set", &json!({"function": function})).unwrap();
+    materialwaraq_engine::execute(&mut session, "graph.function.set", &json!({"function": function})).unwrap();
     let mut function = Frames::new(session);
     settle(&mut function);
     vec![("material", material), ("fx_map", fx_map), ("function", function)]
@@ -107,11 +107,11 @@ fn every_graph_type_titles_its_cards_white_and_centred_with_no_icon() {
 #[test]
 fn function_nodes_show_their_values_without_fields() {
     let mut session = new_session();
-    materialcraft_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
-    let mut function = materialcraft_engine::core::FunctionGraph::default();
-    let constant = function.add_constant(materialcraft_engine::core::Value::Float(2.5));
+    materialwaraq_engine::execute(&mut session, "file.new", &json!({"kind": "function"})).unwrap();
+    let mut function = materialwaraq_engine::core::FunctionGraph::default();
+    let constant = function.add_constant(materialwaraq_engine::core::Value::Float(2.5));
     function.output = Some(constant);
-    materialcraft_engine::execute(&mut session, "graph.function.set", &json!({"function": function})).unwrap();
+    materialwaraq_engine::execute(&mut session, "graph.function.set", &json!({"function": function})).unwrap();
     let mut frames = Frames::new(session);
     settle(&mut frames);
     let view = frames.app.graph.view;
@@ -119,7 +119,7 @@ fn function_nodes_show_their_values_without_fields() {
         tree.keys()
             .into_iter()
             .filter(|key| {
-                matches!(tree.role_of(*key), Some(craft_ui::runtime::access::Role::Node(egui::accesskit::Role::SpinButton | egui::accesskit::Role::TextInput)))
+                matches!(tree.role_of(*key), Some(waraq_ui::runtime::access::Role::Node(egui::accesskit::Role::SpinButton | egui::accesskit::Role::TextInput)))
                     && tree.bounds_of(*key).is_some_and(|bounds| view.contains_rect(bounds))
             })
             .count()

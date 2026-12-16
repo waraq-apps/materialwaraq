@@ -1,20 +1,20 @@
 use crate::properties::caption::{caption, saved_node};
-use crate::{MaterialCraftApp, function::FunctionTarget, i18n::tr};
-use craft_behavior::IconId;
-use craft_ui::buttons::IconButton;
-use craft_ui::contract::{Props as _, Show as _};
-use craft_ui::primitives::IconSpec;
+use crate::{MaterialWaraqApp, function::FunctionTarget, i18n::tr};
+use waraq_behavior::IconId;
+use waraq_ui::buttons::IconButton;
+use waraq_ui::contract::{Props as _, Show as _};
+use waraq_ui::primitives::IconSpec;
 use egui::Ui;
-use materialcraft_engine::core::{FunctionGraph, NodeId, Value};
+use materialwaraq_engine::core::{FunctionGraph, NodeId, Value};
 use std::collections::BTreeMap;
 
 /// The parameters pattern node `id` of the FX-Map node `owner` had as the package was last saved or opened.
-fn saved_parameters(app: &MaterialCraftApp, owner: NodeId, id: u32) -> Option<BTreeMap<String, Value>> {
+fn saved_parameters(app: &MaterialWaraqApp, owner: NodeId, id: u32) -> Option<BTreeMap<String, Value>> {
     let Some(Value::PatternGraph(graph)) = saved_node(app, owner)?.params.get("pattern") else { return None };
     graph.nodes.iter().find(|node| node.id == id).map(|node| node.parameters.clone())
 }
 
-pub(crate) fn title(app: &MaterialCraftApp) -> String {
+pub(crate) fn title(app: &MaterialWaraqApp) -> String {
     let kind = app.pattern_editor.as_ref().and_then(|editor| {
         let graph = editor.current(app)?;
         let inspected = crate::graph::node_selection::inspected(&editor.selection, editor.inspected_node);
@@ -23,7 +23,7 @@ pub(crate) fn title(app: &MaterialCraftApp) -> String {
     format!("{} - {}", kind.map_or("FX-Map", |kind| kind.label()), tr("Properties"))
 }
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let Some(mut editor) = app.pattern_editor.take() else { return };
     let Some(graph) = editor.current(app) else {
         app.pattern_editor = Some(editor);
@@ -39,13 +39,13 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let salt = (editor.node, node_data.as_ref().map(|node| node.id));
     crate::properties::inspect(app, ui, salt, |app, ui| {
         let Some(node) = &node_data else {
-            let _ = craft_ui::display::Text::new(tr("Select a node to edit its parameters")).show(ui);
+            let _ = waraq_ui::display::Text::new(tr("Select a node to edit its parameters")).show(ui);
             return;
         };
         if root == Some(node.id) {
-            let _ = craft_ui::display::Text::new(tr("Root node")).show(ui);
+            let _ = waraq_ui::display::Text::new(tr("Root node")).show(ui);
         }
-        let Some(definition) = materialcraft_engine::nodes::pattern::definition(node.kind) else { return };
+        let Some(definition) = materialwaraq_engine::nodes::pattern::definition(node.kind) else { return };
         for parameter in &definition.params {
             let value = node.parameters.get(parameter.id).unwrap_or(&parameter.default);
             let unsaved = saved.as_ref().is_some_and(|saved| saved.get(parameter.id).unwrap_or(&parameter.default) != value);
@@ -64,7 +64,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
             ui.push_id(parameter.id, |ui| {
                 if function {
                     crate::properties::caption::line(ui, |ui| caption(ui, tr(parameter.label), unsaved), &mut actions);
-                    let _ = craft_ui::display::Text::new(tr("Function")).tone(craft_theme::variant::Tone::Accent).show(ui);
+                    let _ = waraq_ui::display::Text::new(tr("Function")).tone(waraq_theme::variant::Tone::Accent).show(ui);
                 } else {
                     super::parameter_value::show(app, ui, editor.node, node.id, parameter, value, unsaved, &mut actions);
                 }
@@ -74,11 +74,11 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
                 function_target = Some(target());
             }
             if reset {
-                edits.push((materialcraft_engine::PatternEdit::Value { id: node.id, parameter: parameter.id.into(), value: None }, false));
+                edits.push((materialwaraq_engine::PatternEdit::Value { id: node.id, parameter: parameter.id.into(), value: None }, false));
             }
             if to_function {
                 edits.push((
-                    materialcraft_engine::PatternEdit::Value {
+                    materialwaraq_engine::PatternEdit::Value {
                         id: node.id,
                         parameter: parameter.id.into(),
                         value: Some(Value::Function(Box::new(FunctionGraph::constant(value.clone())))),
@@ -100,16 +100,16 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 #[cfg(test)]
 mod tests {
-    use crate::{MaterialCraftApp, UiState};
+    use crate::{MaterialWaraqApp, UiState};
     use egui::accesskit::Role;
     use egui_kittest::Harness;
     use egui_kittest::kittest::{By, NodeT as _, Queryable};
-    use materialcraft_engine::core::{NodeId, PatternGraph, PatternNodeKind};
+    use materialwaraq_engine::core::{NodeId, PatternGraph, PatternNodeKind};
     use serde_json::json;
 
     /// The Properties panel of an FX-Map's Quadrant, in a panel 320 points wide.
-    fn quadrant_harness() -> Harness<'static, MaterialCraftApp> {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    fn quadrant_harness() -> Harness<'static, MaterialWaraqApp> {
+        let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
         let owner = NodeId(app.run("graph.node.add", json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
         let graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
         let root = graph.nodes[0].id;
@@ -120,9 +120,9 @@ mod tests {
         let mut harness = Harness::builder()
             .with_size(egui::vec2(320.0, 1400.0))
             .with_context_setup(|ctx| {
-                MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+                MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
             })
-            .build_ui_state(|ui, app: &mut MaterialCraftApp| super::show(app, ui), app);
+            .build_ui_state(|ui, app: &mut MaterialWaraqApp| super::show(app, ui), app);
         harness.run();
         harness
     }

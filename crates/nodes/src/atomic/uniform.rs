@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::{Image, Kind};
-use materialcraft_core::Value;
+use waraq_texture::{Image, Kind};
+use materialwaraq_core::Value;
 
 pub(super) fn definition() -> NodeDefinition {
     node("uniform", "Uniform color", ATOMIC)
@@ -35,7 +35,7 @@ fn uniform(context: &CookContext) -> CookResult {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_core::{OutputFormat, Value};
+    use materialwaraq_core::{OutputFormat, Value};
     use std::collections::BTreeMap;
 
     #[test]

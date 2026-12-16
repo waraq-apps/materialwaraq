@@ -1,18 +1,18 @@
 //! The app's look as the framework resolves it: theme defaults, the root environment and the interface fonts.
 
-use craft_theme::{AppDefaults, AppSizes, ComponentSet, ModeChoice, Size, ThemeId, ThemePair};
-use craft_ui::fonts::{FontRef, I18nScripts, Stack, UiFonts};
-use craft_ui::runtime::env::{RootEnv, Scale};
+use waraq_theme::{AppDefaults, AppSizes, ComponentSet, ModeChoice, Size, ThemeId, ThemePair};
+use waraq_ui::fonts::{FontRef, I18nScripts, Stack, UiFonts};
+use waraq_ui::runtime::env::{RootEnv, Scale};
 use std::sync::{Arc, LazyLock};
 
 use crate::i18n::{self, tr};
 use crate::state::Prefs;
 
-/// The suite's themes as PhotoCraft offers them: Pro for the darkest and the lightest brightness level, ArtCraft (the
-/// suite default, PhotoCraft's default dark) for medium dark and the app's default, Pro Light Gray for medium light.
-const PRO: &str = "craft.pro";
-const ARTCRAFT: &str = "craft.artcraft";
-const PRO_LIGHT_GRAY: &str = "craft.pro-light-gray";
+/// The suite's themes as PhotoWaraq offers them: Pro for the darkest and the lightest brightness level, Waraq (the
+/// suite default, PhotoWaraq's default dark) for medium dark and the app's default, Pro Light Gray for medium light.
+const PRO: &str = "waraq.pro";
+const WARAQ: &str = "waraq.hub";
+const PRO_LIGHT_GRAY: &str = "waraq.pro-light-gray";
 
 /// A built-in theme's id; an id that fails the form check reads as the suite default rather than panicking.
 fn theme(id: &str) -> ThemeId {
@@ -20,16 +20,16 @@ fn theme(id: &str) -> ThemeId {
 }
 
 /// MaterialWaraq's own metrics: 0.4.1's library tile pictures (68) in every density; the bars, headers, menu rows
-/// and dialogs keep the suite's sizes, as in PhotoCraft. Built once, so the root keeps one identity for the token cache.
+/// and dialogs keep the suite's sizes, as in PhotoWaraq. Built once, so the root keeps one identity for the token cache.
 fn app_sizes() -> &'static Arc<AppSizes> {
     static SIZES: LazyLock<Arc<AppSizes>> = LazyLock::new(|| Arc::new(AppSizes::parse_or_default(include_bytes!("sizes.json"))));
     &SIZES
 }
 
-/// What MaterialWaraq shows where the suite has chosen nothing: the ArtCraft theme in both slots, dark, compact.
+/// What MaterialWaraq shows where the suite has chosen nothing: the Waraq theme in both slots, dark, compact.
 pub(crate) fn app_defaults() -> AppDefaults {
     AppDefaults {
-        theme: ThemePair::same(theme(ARTCRAFT)),
+        theme: ThemePair::same(theme(WARAQ)),
         mode: ModeChoice::Dark,
         size: Size::Compact,
         sizes: AppSizes::clone(app_sizes()),
@@ -42,7 +42,7 @@ pub(crate) fn app_defaults() -> AppDefaults {
 pub(crate) fn brightness_choices() -> [(ThemePair, ModeChoice); 4] {
     [
         (ThemePair::same(theme(PRO)), ModeChoice::Dark),
-        (ThemePair::same(theme(ARTCRAFT)), ModeChoice::Dark),
+        (ThemePair::same(theme(WARAQ)), ModeChoice::Dark),
         (ThemePair::same(theme(PRO_LIGHT_GRAY)), ModeChoice::Light),
         (ThemePair::same(theme(PRO)), ModeChoice::Light),
     ]
@@ -70,7 +70,7 @@ pub(crate) fn root_env(prefs: &Prefs) -> RootEnv {
     // App shortcuts repeat while held, as a held zoom key keeps zooming.
     root.shortcuts_repeat = true;
     // Enter in a number field commits it and leaves the window open, as production's windows never closed on Enter.
-    root.values.set(craft_ui::text::NumberEnter::Commits);
+    root.values.set(waraq_ui::text::NumberEnter::Commits);
     root
 }
 
@@ -85,7 +85,7 @@ pub(crate) fn ui_fonts() -> UiFonts<'static> {
 /// have is left out: given only icon faces, its text would draw nothing.
 pub(crate) fn ui_font_stack() -> Stack {
     let mut stack = ui_fonts().stack();
-    let families = [FontRef::proportional(), FontRef::named(craft_ui::fonts::SEMIBOLD), FontRef::named(craft_ui::fonts::TAB_TITLE)];
+    let families = [FontRef::proportional(), FontRef::named(waraq_ui::fonts::SEMIBOLD), FontRef::named(waraq_ui::fonts::TAB_TITLE)];
     let families: Vec<FontRef> = families.into_iter().filter(|family| !stack.chain(family).is_empty()).collect();
     // Waraq Font Rule: Inter for Latin, IBM Plex Sans Arabic for Arabic, ahead of every other face.
     for (at, family) in families.iter().enumerate() {
@@ -116,14 +116,14 @@ mod light_tests {
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
-    use crate::{MaterialCraftApp, UiState};
+    use crate::{MaterialWaraqApp, UiState};
 
     /// Switched to the light level while running, the Explorer's empty area paints light, not the dark it had.
     #[test]
     fn the_explorer_turns_light_with_the_light_level() {
-        let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+        let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
         let mut harness = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).wgpu().build_eframe(|cc| {
-            MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
             app
         });
         harness.run_steps(4);
@@ -140,7 +140,7 @@ mod light_tests {
 }
 
 /// Guards the suite look (review on #347): MaterialWaraq takes the suite's default theme and bar, header and menu
-/// sizes as PhotoCraft does, and lays its own teal over it, which the suite theme does not carry.
+/// sizes as PhotoWaraq does, and lays its own teal over it, which the suite theme does not carry.
 #[cfg(test)]
 mod suite_look_tests {
     use super::*;
@@ -148,7 +148,7 @@ mod suite_look_tests {
     #[test]
     fn the_app_takes_the_suite_theme_and_sizes_with_its_teal_accent() {
         let defaults = app_defaults();
-        assert_eq!(defaults.theme, ThemePair::same(ThemeId::suite_default()), "the suite's default theme, PhotoCraft's dark");
+        assert_eq!(defaults.theme, ThemePair::same(ThemeId::suite_default()), "the suite's default theme, PhotoWaraq's dark");
         let sizes: serde_json::Value = serde_json::from_slice(include_bytes!("sizes.json")).expect("sizes.json parses");
         let overridden: Vec<&String> = sizes
             .as_object()
@@ -158,6 +158,6 @@ mod suite_look_tests {
             .collect();
         assert_eq!(overridden, ["size.thumb.lg"], "only the library tiles' size departs from the suite's");
         let teal = crate::theme::Accent::Cyan.seeds().expect("Cyan lays its teal over the suite theme");
-        assert_eq!(teal.dark, craft_theme::Rgba::rgb(0x4c, 0xc6, 0xde));
+        assert_eq!(teal.dark, waraq_theme::Rgba::rgb(0x4c, 0xc6, 0xde));
     }
 }

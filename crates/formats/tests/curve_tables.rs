@@ -1,7 +1,7 @@
-use craft_texture::Image;
-use materialcraft_core::{OutputFormat, Value};
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use waraq_texture::Image;
+use materialwaraq_core::{OutputFormat, Value};
+use materialwaraq_formats::sbs::{read_sbs, write_sbs};
+use materialwaraq_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
 fn curve_package(cells: impl IntoIterator<Item = String>) -> String {

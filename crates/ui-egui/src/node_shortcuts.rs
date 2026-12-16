@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use craft_keymap::{Chord, Overrides, Platform};
-use materialcraft_engine::LibraryEntry;
+use waraq_keymap::{Chord, Overrides, Platform};
+use materialwaraq_engine::LibraryEntry;
 
 /// The library categories whose entries can have a creation shortcut
 pub(crate) const CATEGORIES: [&str; 2] = ["Atomic nodes", "Graph items"];
@@ -44,7 +44,7 @@ pub(crate) fn migrate(old: &BTreeMap<String, String>, platform: Platform) -> Ove
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_keymap::{Key, Mods};
+    use waraq_keymap::{Key, Mods};
 
     #[test]
     fn a_shortcut_reads_back_as_the_keys_that_made_it() {

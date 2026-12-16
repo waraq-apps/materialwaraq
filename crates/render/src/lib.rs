@@ -1,4 +1,4 @@
-//! # materialcraft-render
+//! # materialwaraq-render
 //!
 //! The 3D view, L3: a CPU path from the material's maps to a shaded image of a built-in scene
 //! (rounded cube, sphere, plane, …) under a procedural HDR environment. It needs no GPU, so the

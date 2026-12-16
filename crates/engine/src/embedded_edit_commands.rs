@@ -3,7 +3,7 @@ use crate::{
     commands::{CommandSpec, bad, has_graph},
 };
 
-use materialcraft_core::{NodeId, Value};
+use materialwaraq_core::{NodeId, Value};
 use serde_json::{Value as Json, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
@@ -74,7 +74,7 @@ fn pattern(session: &mut Session, parameters: &Json) -> Result<Json> {
     if node.def != "fx_map" {
         return Err(bad("graph.pattern.edit", "the node is not an FX-Map"));
     }
-    let value = node.params.get("pattern").or_else(|| materialcraft_nodes::find(&node.def)?.param("pattern").map(|parameter| &parameter.default));
+    let value = node.params.get("pattern").or_else(|| materialwaraq_nodes::find(&node.def)?.param("pattern").map(|parameter| &parameter.default));
     let Some(Value::PatternGraph(graph)) = value else { return Err(bad("graph.pattern.edit", "missing FX-Map graph")) };
     let mut graph = (**graph).clone();
     let edit: PatternEdit =

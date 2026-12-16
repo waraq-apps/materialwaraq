@@ -1,7 +1,7 @@
 use crate::{ResolvedBaseParameters, parameter_function::ParameterMode};
-use materialcraft_core::{Node, OutputFormat, Package, Value, ValueType};
-use materialcraft_nodes::function::compile_with_literal_inputs;
-use materialcraft_nodes::{NodeDefinition, ParameterDescriptor, accepts_scalar_function, clamp_params, resolve_params};
+use materialwaraq_core::{Node, OutputFormat, Package, Value, ValueType};
+use materialwaraq_nodes::function::compile_with_literal_inputs;
+use materialwaraq_nodes::{NodeDefinition, ParameterDescriptor, accepts_scalar_function, clamp_params, resolve_params};
 use std::collections::BTreeMap;
 
 pub(crate) struct ResolvedParameters {
@@ -176,12 +176,12 @@ pub(crate) fn inspection_parameters(node: &Node, parameters: &mut BTreeMap<Strin
 #[cfg(test)]
 mod tests {
     use crate::{Cache, Options, cook};
-    use materialcraft_core::{FunctionGraph, Graph, Package, Value, ValueType};
+    use materialwaraq_core::{FunctionGraph, Graph, Package, Value, ValueType};
     use std::sync::Mutex;
 
     #[test]
     fn uniform_gray_preserves_the_precision_of_its_color_source() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let mut graph = Graph::new("Uniform precision");
         graph.size = [2; 2];
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn grayscale_uniform_distinguishes_image_size_from_an_exposed_color_read() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let mut graph = Graph::new("Uniform sources");
         graph.size = [2; 2];
@@ -254,7 +254,7 @@ mod tests {
 
     #[test]
     fn uniform_color_keeps_hdr_channels_and_distinguishes_an_explicit_alpha() {
-        use materialcraft_core::OutputFormat;
+        use materialwaraq_core::OutputFormat;
 
         let mut graph = Graph::new("Uniform channels");
         graph.size = [2; 2];
@@ -281,8 +281,8 @@ mod tests {
 
     #[test]
     fn gray_levels_keep_scalar_endpoints_distinct_from_equal_rgb_controls() {
-        use craft_texture::Image;
-        use materialcraft_core::OutputFormat;
+        use waraq_texture::Image;
+        use materialwaraq_core::OutputFormat;
 
         let mut graph = Graph::new("Endpoint precision");
         graph.size = [2, 2];

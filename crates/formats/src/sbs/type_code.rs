@@ -1,4 +1,4 @@
-use materialcraft_core::ValueType;
+use materialwaraq_core::ValueType;
 
 pub const COLOR_IMAGE: i64 = 1;
 pub const GRAY_IMAGE: i64 = 2;

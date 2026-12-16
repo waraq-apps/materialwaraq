@@ -1,6 +1,6 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
-use craft_texture::{Image, Kind};
+use waraq_texture::{Image, Kind};
 
 pub(super) fn definition() -> NodeDefinition {
     node("normal", "Normal", ATOMIC)

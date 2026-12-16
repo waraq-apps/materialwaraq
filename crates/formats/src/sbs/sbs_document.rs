@@ -3,13 +3,13 @@ use crate::{FormatError, Result};
 
 /// A validated SBS XML document that can supply layout and graph data without reparsing.
 pub struct SbsDocument<'input> {
-    document: craft_sbs::PackageDocument<'input>,
+    document: waraq_sbs::PackageDocument<'input>,
 }
 
 impl<'input> SbsDocument<'input> {
     /// Parse borrowed input with the same byte, XML-node, and DTD limits as the SBS reader.
     pub fn parse(bytes: &'input [u8]) -> Result<Self> {
-        let document = craft_sbs::PackageDocument::parse(bytes).map_err(|error| FormatError::BadPackage(error.to_string()))?;
+        let document = waraq_sbs::PackageDocument::parse(bytes).map_err(|error| FormatError::BadPackage(error.to_string()))?;
         Ok(Self { document })
     }
 

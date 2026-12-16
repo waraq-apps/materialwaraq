@@ -1,4 +1,4 @@
-use materialcraft_core::{PatternGraph, PatternNodeKind, Value};
+use materialwaraq_core::{PatternGraph, PatternNodeKind, Value};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 
@@ -91,7 +91,7 @@ impl PatternEdit {
             }
             Self::Value { id, parameter, value } => {
                 let node = graph.nodes.iter_mut().find(|node| node.id == *id).ok_or("missing FX-Map node")?;
-                let definition = materialcraft_nodes::pattern::definition(node.kind).ok_or("unknown FX-Map node")?;
+                let definition = materialwaraq_nodes::pattern::definition(node.kind).ok_or("unknown FX-Map node")?;
                 if !definition.params.iter().any(|candidate| candidate.id == parameter) {
                     return Err("unknown FX-Map parameter".into());
                 }

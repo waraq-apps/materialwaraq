@@ -1,5 +1,5 @@
 use super::warnings::Warnings;
-use materialcraft_core::{MISSING_NODE, Node, Package, Value, missing_ports};
+use materialwaraq_core::{MISSING_NODE, Node, Package, Value, missing_ports};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn report_placeholders(pkg: &Package, warnings: &mut Warnings) {

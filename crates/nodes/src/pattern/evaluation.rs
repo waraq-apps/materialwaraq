@@ -1,4 +1,4 @@
-use materialcraft_core::{PatternNode, PatternNodeKind, Value, ValueType};
+use materialwaraq_core::{PatternNode, PatternNodeKind, Value, ValueType};
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::conditional_tint::{ConditionalStamps, ConditionalTint, DrawingExpressions};
@@ -311,7 +311,7 @@ pub fn cook_with_bound_properties(context: &CookContext, base_level_only: &[bool
 }
 
 /// Cook the image and report live drawing inputs for a downstream pattern.
-pub fn cook_with_image_dependencies(context: &CookContext, base_level_only: &[bool], bound_property: bool) -> Result<(craft_texture::Image, bool), String> {
+pub fn cook_with_image_dependencies(context: &CookContext, base_level_only: &[bool], bound_property: bool) -> Result<(waraq_texture::Image, bool), String> {
     evaluate(context, base_level_only, MAX_VISITS, bound_property)
 }
 
@@ -319,7 +319,7 @@ pub(super) fn cook_with_visit_limit(context: &CookContext, base_level_only: &[bo
     evaluate(context, base_level_only, visit_limit, bound_property).map(|(image, _)| vec![image])
 }
 
-fn evaluate(context: &CookContext, base_level_only: &[bool], visit_limit: usize, bound_property: bool) -> Result<(craft_texture::Image, bool), String> {
+fn evaluate(context: &CookContext, base_level_only: &[bool], visit_limit: usize, bound_property: bool) -> Result<(waraq_texture::Image, bool), String> {
     let Some(Value::PatternGraph(graph)) = context.params.get("pattern") else {
         return Err("missing pattern graph".into());
     };

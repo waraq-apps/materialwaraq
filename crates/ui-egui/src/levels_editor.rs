@@ -1,15 +1,15 @@
-use craft_behavior::value::{EditEvent, EditEvents, Mixed};
-use craft_imaging::ui::adjust::{Levels, LevelsEditor, LevelsPart};
-use craft_imaging::ui::histogram::{ChannelColor, HistogramData};
-use craft_ui::contract::{Bind, Show as _};
-use craft_ui::display::{Shade, Text};
+use waraq_behavior::value::{EditEvent, EditEvents, Mixed};
+use waraq_imaging::ui::adjust::{Levels, LevelsEditor, LevelsPart};
+use waraq_imaging::ui::histogram::{ChannelColor, HistogramData};
+use waraq_ui::contract::{Bind, Show as _};
+use waraq_ui::display::{Shade, Text};
 use egui::Ui;
-use materialcraft_engine::core::{Node, NodeId, Value};
-use materialcraft_engine::image::{Image, Kind};
+use materialwaraq_engine::core::{Node, NodeId, Value};
+use materialwaraq_engine::image::{Image, Kind};
 use serde_json::json;
 use std::sync::Arc;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 use crate::edit_commit;
 use crate::i18n::tr;
 
@@ -62,7 +62,7 @@ fn mid_of(gamma: f64) -> f32 {
 }
 
 /// The histogram of what feeds the node's input, computed once per cooked result.
-fn input_histogram(app: &mut MaterialCraftApp, node: NodeId) -> Option<Arc<HistogramData>> {
+fn input_histogram(app: &mut MaterialWaraqApp, node: NodeId) -> Option<Arc<HistogramData>> {
     let graph = app.session.graph().ok()?;
     let connection = graph.input_of(node, "input")?;
     let port = app.session.output_ports(connection.from).iter().position(|port| *port == connection.from_port)?;
@@ -113,7 +113,7 @@ fn moves(events: &EditEvents<Levels>, part: LevelsPart, current: f32) -> bool {
 }
 
 /// The editor for Levels node `n`
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui, n: &Node) {
+pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui, n: &Node) {
     let current = values(n);
     let levels = Levels::new(f64::from(current[0]), gamma_of(current[1]), f64::from(current[2]), f64::from(current[3]), f64::from(current[4]));
     let data = input_histogram(app, n.id);
@@ -163,7 +163,7 @@ fn writes(n: &Node, shown: &Levels, events: &EditEvents<Levels>) -> Vec<(LevelsP
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::nodes::atomic::levels_fn;
+    use materialwaraq_engine::nodes::atomic::levels_fn;
 
     #[test]
     fn histogram_counts_every_value_once_per_channel() {
@@ -181,7 +181,7 @@ mod tests {
 
     #[test]
     fn a_drag_writes_only_the_parts_it_moves() {
-        use craft_behavior::value::GestureId;
+        use waraq_behavior::value::GestureId;
         let mut node = Node::new(NodeId(1), "levels", [0.0, 0.0]);
         // A stored mid of 0 shows as 0.01: dragging output white must not write it back
         node.params.insert("in_mid".into(), Value::Float(0.0));

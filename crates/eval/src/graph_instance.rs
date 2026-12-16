@@ -1,5 +1,5 @@
 use crate::{Cache, MAX_DEPTH, NodeOutput, Options, Port, cook, identifier};
-use materialcraft_core::{Graph, Node, Package, Value};
+use materialwaraq_core::{Graph, Node, Package, Value};
 use std::{collections::BTreeMap, sync::Mutex};
 
 pub(crate) fn resolve<'a>(registry: &'a Package, current: &'a Package, node: &Node) -> Option<(&'a Package, usize, &'a Graph)> {
@@ -74,7 +74,7 @@ pub(crate) fn cook_instance(
     let root_resource = options.resource_root.unwrap_or(options.resource);
     let resource = |name: &str| match &node.instance {
         Some(instance) if !instance.package.is_empty() => {
-            let (name, space) = materialcraft_nodes::BitmapColorSpace::split_resource_key(name);
+            let (name, space) = materialwaraq_nodes::BitmapColorSpace::split_resource_key(name);
             root_resource(&space.resource_key(&format!("{}\0{name}", instance.package)))
         }
         _ => (options.resource)(name),
@@ -107,7 +107,7 @@ pub(crate) fn cook_instance(
             && (node.params.contains_key(&port.id) || node.bindings.contains_key(&port.id) || node.functions.contains_key(&port.id))
             && let Some(value) = params.get(&port.id)
         {
-            if materialcraft_core::ValueType::of(value) != Some(expected) {
+            if materialwaraq_core::ValueType::of(value) != Some(expected) {
                 return Err(format!("input `{}` requires {}", port.id, expected.label()));
             }
             source_options.overrides.insert(port.id.clone(), value.clone());

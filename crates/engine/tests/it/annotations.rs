@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     AnnotationSelection,
     core::{NodeId, Pin},
     execute,
@@ -99,7 +99,7 @@ fn navigation_pins_select_edit_delete_and_save() {
 /// Every graph item edits its destination canvas and survives native SBS save/reload.
 #[test]
 fn library_graph_items_work_in_material_function_and_embedded_canvases() {
-    use materialcraft_engine::{
+    use materialwaraq_engine::{
         AnnotationTarget, FunctionGraphTarget, Session,
         core::{FunctionGraph, NodeId, Value},
     };

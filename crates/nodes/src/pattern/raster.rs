@@ -1,5 +1,5 @@
-use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::OutputFormat;
+use waraq_texture::{Image, Kind, Limits};
+use materialwaraq_core::OutputFormat;
 use std::sync::Arc;
 
 use super::{
@@ -41,7 +41,7 @@ pub(super) fn render(
     runtime_image_selector: bool,
     work: &mut RasterWork,
 ) -> Result<Image, String> {
-    let (width, height) = craft_texture::clamp_size(context.w, context.h);
+    let (width, height) = waraq_texture::clamp_size(context.w, context.h);
     let kind = if context.b("color_mode") { Kind::Color } else { Kind::Gray };
     let background = if let Some(previous) = work.background.take() {
         previous

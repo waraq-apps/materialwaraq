@@ -1,7 +1,7 @@
 //! Image operations shared by many nodes: Gaussian blur, Euclidean distance transform, slopes,
 //! color space helpers and blend modes.
 
-use craft_texture::{Image, Kind, Limits};
+use waraq_texture::{Image, Kind, Limits};
 use rayon::prelude::*;
 
 /// Gaussian blur with standard deviation `sigma` (pixels). Small sigmas use a sampled kernel;
@@ -504,7 +504,7 @@ mod tests {
 
     #[test]
     fn blur_keeps_the_size_and_result_of_an_image_over_the_default_limits() {
-        let w = craft_texture::MAX_SIDE + 1;
+        let w = waraq_texture::MAX_SIDE + 1;
         let mut limits = Limits::default();
         limits.max_side = w;
         let values: Vec<f32> = (0..w).map(|x| if (x / 8) % 2 == 0 { 1.0 } else { 0.0 }).collect();

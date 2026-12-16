@@ -4,27 +4,27 @@ use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn app() -> MaterialWaraqApp {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     app.ui.windows.home = false;
     app
 }
 
 /// The window alone over the installed runtime; it is drawn while `ui.windows.preferences` is set, as the app's
 /// window dispatcher does.
-fn window_harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn window_harness(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 if app.ui.windows.preferences {
-                    materialcraft_ui_egui::preferences::show(app, ui);
+                    materialwaraq_ui_egui::preferences::show(app, ui);
                 }
             },
             app,
@@ -34,28 +34,28 @@ fn window_harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
 }
 
 /// The whole app, for a test whose keys run app commands.
-fn app_harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn app_harness(app: MaterialWaraqApp) -> Harness<'static, MaterialWaraqApp> {
     let mut harness = Harness::builder().with_size(vec2(1600.0, 960.0)).with_pixels_per_point(1.0).build_eframe(|cc| {
-        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
         app
     });
     harness.run_steps(6);
     harness
 }
 
-fn open(harness: &mut Harness<'static, MaterialCraftApp>) {
+fn open(harness: &mut Harness<'static, MaterialWaraqApp>) {
     harness.state_mut().ui.windows.preferences = true;
     harness.run_steps(4);
 }
 
-fn click(harness: &mut Harness<'static, MaterialCraftApp>, role: Role, label: &str) {
+fn click(harness: &mut Harness<'static, MaterialWaraqApp>, role: Role, label: &str) {
     harness.get(By::new().role(role).label(label)).click();
     harness.run_steps(4);
 }
 
 /// Types `text` over the number field named `label` and commits it by moving the focus on with Tab (Enter would also
 /// press the window's default button).
-fn type_number(harness: &mut Harness<'static, MaterialCraftApp>, label: &str, text: &str) {
+fn type_number(harness: &mut Harness<'static, MaterialWaraqApp>, label: &str, text: &str) {
     harness.get(By::new().role(Role::SpinButton).label(label)).click();
     harness.step();
     harness.key_press_modifiers(Modifiers::COMMAND, Key::A);
@@ -65,7 +65,7 @@ fn type_number(harness: &mut Harness<'static, MaterialCraftApp>, label: &str, te
 }
 
 /// Picks `option` on the choice row named `row`, a segment or an entry of its drop-down.
-fn choose(harness: &mut Harness<'static, MaterialCraftApp>, row: &str, option: &str) {
+fn choose(harness: &mut Harness<'static, MaterialWaraqApp>, row: &str, option: &str) {
     if harness.query(By::new().role(Role::Button).label(option)).is_none() {
         click(harness, Role::ComboBox, row);
     }
@@ -146,7 +146,7 @@ fn enter_in_a_number_field_commits_and_keeps_preferences_open() {
 }
 
 /// The applied node creation shortcuts, as (command key, binding texts).
-fn node_overrides(harness: &Harness<'static, MaterialCraftApp>) -> Vec<(String, Vec<String>)> {
+fn node_overrides(harness: &Harness<'static, MaterialWaraqApp>) -> Vec<(String, Vec<String>)> {
     harness.state().ui.shortcut_overrides.iter().filter(|(key, _)| key.starts_with("node.add.")).map(|(key, texts)| (key.to_owned(), texts.to_vec())).collect()
 }
 
@@ -248,8 +248,8 @@ fn apply_keeps_a_preference_a_command_changed_while_open() {
 fn ui_set_keeps_the_open_preferences_draft() {
     let mut harness = window_harness(app());
     let ctx = egui::Context::default();
-    let set = |harness: &mut Harness<'static, MaterialCraftApp>, patch: serde_json::Value| {
-        let reply = materialcraft_ui_egui::control::handle(harness.state_mut(), &ctx, "ui.set", &patch);
+    let set = |harness: &mut Harness<'static, MaterialWaraqApp>, patch: serde_json::Value| {
+        let reply = materialwaraq_ui_egui::control::handle(harness.state_mut(), &ctx, "ui.set", &patch);
         assert!(reply.get("error").is_none(), "{reply}");
         harness.run_steps(4);
     };

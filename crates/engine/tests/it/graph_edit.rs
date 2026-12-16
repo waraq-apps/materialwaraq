@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use materialwaraq_engine::{
     core::{FunctionGraph, PatternGraph, PatternNodeKind, Value},
     graph_edit::{self, EditableGraph},
 };
@@ -7,9 +7,9 @@ fn exercise_clipboard<G: EditableGraph>(mut graph: G, chain: [u32; 3]) {
     let mut selection = vec![chain[1], chain[2]];
     let mut clipboard = Vec::new();
     let before = graph.nodes().len();
-    graph_edit::run(&mut graph, &mut selection, &mut clipboard, "edit.copy", [0.0; 2], Some(materialcraft_engine::graph_grid::GRID_SPACING)).unwrap();
+    graph_edit::run(&mut graph, &mut selection, &mut clipboard, "edit.copy", [0.0; 2], Some(materialwaraq_engine::graph_grid::GRID_SPACING)).unwrap();
     for command in ["edit.paste", "edit.pasteWithoutLinks"] {
-        graph_edit::run(&mut graph, &mut selection, &mut clipboard, command, [19.0, 19.0], Some(materialcraft_engine::graph_grid::GRID_SPACING)).unwrap();
+        graph_edit::run(&mut graph, &mut selection, &mut clipboard, command, [19.0, 19.0], Some(materialwaraq_engine::graph_grid::GRID_SPACING)).unwrap();
         assert_eq!(selection.len(), 2);
         let first = graph.nodes().iter().find(|node| G::id(node) == selection[0]).unwrap();
         let second = graph.nodes().iter().find(|node| G::id(node) == selection[1]).unwrap();
@@ -50,11 +50,11 @@ fn function_and_pattern_clipboards_keep_internal_links_and_respect_direction() {
 fn pattern_paste_capacity_failure_is_atomic_and_root_is_preserved() {
     let mut graph = PatternGraph::with_root(PatternNodeKind::Dot);
     let node = graph.nodes[0].clone();
-    graph.nodes = (1..4096).map(|id| materialcraft_engine::core::PatternNode { id, ..node.clone() }).collect();
+    graph.nodes = (1..4096).map(|id| materialwaraq_engine::core::PatternNode { id, ..node.clone() }).collect();
     let before = graph.clone();
     let mut clipboard = vec![node.clone(), node];
     let mut selection = vec![1];
-    assert!(graph_edit::run(&mut graph, &mut selection, &mut clipboard, "edit.paste", [0.0; 2], Some(materialcraft_engine::graph_grid::GRID_SPACING)).is_err());
+    assert!(graph_edit::run(&mut graph, &mut selection, &mut clipboard, "edit.paste", [0.0; 2], Some(materialwaraq_engine::graph_grid::GRID_SPACING)).is_err());
     assert_eq!(graph, before);
     assert_eq!(selection, vec![1]);
 }
@@ -96,7 +96,7 @@ fn connected_selection_performance() {
 
     let mut graph = FunctionGraph::default();
     for id in 1..=4096 {
-        graph.nodes.push(materialcraft_engine::core::FunctionNode {
+        graph.nodes.push(materialwaraq_engine::core::FunctionNode {
             missing: None,
             missing_data: String::new(),
             instance: None,

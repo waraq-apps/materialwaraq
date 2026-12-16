@@ -2,8 +2,8 @@ use super::sbs_writer::SbsWriter;
 use super::warnings::Warnings;
 use super::xml::{child_element, child_value, children_named, parse_floats};
 use super::xml::{format_float, xml_escape};
-use materialcraft_core::{Comment, Frame, Pin, srgb_to_linear};
-use materialcraft_core::{Graph, linear_to_srgb};
+use materialwaraq_core::{Comment, Frame, Pin, srgb_to_linear};
+use materialwaraq_core::{Graph, linear_to_srgb};
 use roxmltree::Node as XmlNode;
 use std::fmt::Write as _;
 
@@ -91,8 +91,8 @@ pub(super) fn read_canvas_items(element: XmlNode, graph: &mut Graph, warnings: &
 }
 
 /// Embedded canvases use the same GUIObjects schema as document graphs.
-pub(super) fn read_embedded(element: XmlNode) -> materialcraft_core::CanvasAnnotations {
+pub(super) fn read_embedded(element: XmlNode) -> materialwaraq_core::CanvasAnnotations {
     let mut graph = Graph::new("embedded");
     read_canvas_items(element, &mut graph, &mut Warnings::default());
-    materialcraft_core::CanvasAnnotations { frames: graph.frames, comments: graph.comments, pins: graph.pins }
+    materialwaraq_core::CanvasAnnotations { frames: graph.frames, comments: graph.comments, pins: graph.pins }
 }

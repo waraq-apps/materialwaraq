@@ -4,19 +4,19 @@ use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, NodeT as _, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState, menus};
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness() -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), UiState::default());
     app.ui.windows.home = false;
     let mut harness = Harness::builder()
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut MaterialWaraqApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -26,7 +26,7 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
     harness
 }
 
-fn open(harness: &mut Harness<'static, MaterialCraftApp>, id: &str) {
+fn open(harness: &mut Harness<'static, MaterialWaraqApp>, id: &str) {
     let context = harness.ctx.clone();
     menus::invoke(harness.state_mut(), &context, id);
     harness.run_steps(4);
@@ -53,7 +53,7 @@ fn a_card_and_an_unlinked_size_make_the_graph_in_the_active_package() {
     assert!(!harness.state().ui.windows.new_graph);
     assert_eq!(session.open_packages().len(), packages);
     assert_eq!(session.graph().unwrap().size, [9, 11]);
-    let sample = materialcraft_engine::samples::template("atomics", "Fixture", 9).unwrap();
+    let sample = materialwaraq_engine::samples::template("atomics", "Fixture", 9).unwrap();
     assert_eq!(session.graph().unwrap().nodes, sample.nodes);
 }
 

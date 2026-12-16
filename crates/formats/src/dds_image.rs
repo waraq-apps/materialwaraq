@@ -1,5 +1,5 @@
 use crate::{FormatError, Result};
-use craft_texture::{Image, ImageError, Kind, Limits, MAX_SIDE, dds, srgb_to_linear};
+use waraq_texture::{Image, ImageError, Kind, Limits, MAX_SIDE, dds, srgb_to_linear};
 
 pub(crate) fn decode(bytes: &[u8], linear: bool) -> Result<Image> {
     let format_error = |message: String| FormatError::Image(message);

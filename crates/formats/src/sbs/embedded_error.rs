@@ -1,1 +1,1 @@
-pub(super) use craft_sbs::embedded::EmbeddedError;
+pub(super) use waraq_sbs::embedded::EmbeddedError;

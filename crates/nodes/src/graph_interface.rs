@@ -1,5 +1,5 @@
 use crate::{PortKind, find};
-use materialcraft_core::{Graph, GraphPort, NodeId, Value, ValueType};
+use materialwaraq_core::{Graph, GraphPort, NodeId, Value, ValueType};
 
 pub fn graph_ports(graph: &Graph) -> (Vec<GraphPort>, Vec<GraphPort>) {
     let mut inputs = Vec::new();

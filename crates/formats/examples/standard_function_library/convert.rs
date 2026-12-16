@@ -1,8 +1,8 @@
-use materialcraft_core::{Package, ValueType};
-use materialcraft_nodes::function;
+use materialwaraq_core::{Package, ValueType};
+use materialwaraq_nodes::function;
 
 pub(super) fn package(bytes: &[u8], source: &str) -> Result<Package, Box<dyn std::error::Error>> {
-    let imported = materialcraft_formats::sbs::read_sbs(bytes, source, &|_| None)?;
+    let imported = materialwaraq_formats::sbs::read_sbs(bytes, source, &|_| None)?;
     if !imported.warnings.is_empty() {
         return Err(imported.warnings.join("\n").into());
     }

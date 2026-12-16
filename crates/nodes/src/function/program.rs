@@ -2,7 +2,7 @@ use super::{
     EvaluationContext, EvaluationState, evaluation_step::EvaluationStep, function_call::CallBindings, instruction::Instruction, operation, value_type,
 };
 use crate::random::FunctionRandom;
-use materialcraft_core::Value;
+use materialwaraq_core::Value;
 
 /// Validated graph with input ids resolved to instruction indices
 pub struct Program {
@@ -242,7 +242,7 @@ impl Program {
                         "set" if matches!(&instruction.value, Some(Value::Text(name)) if bindings.is_some_and(|scope| scope.call.defaults.contains_key(name))) =>
                         {
                             // A formal is read-only. Even side effects in the unused operand are skipped.
-                            let kind = materialcraft_core::ValueType::from_code(instruction.type_code).ok_or("unknown function assignment type")?;
+                            let kind = materialwaraq_core::ValueType::from_code(instruction.type_code).ok_or("unknown function assignment type")?;
                             state.values.push(kind.default_value());
                         }
                         "ifelse" => {
@@ -434,8 +434,8 @@ impl Program {
                 LoopStart(index) => {
                     let initializer = state.values.pop().ok_or("missing loop initialization")?;
                     // The initializer may assign a different type. A skipped body has its own typed zero.
-                    let last = materialcraft_core::ValueType::from_code(self.instruction(index)?.type_code)
-                        .map_or(initializer, materialcraft_core::ValueType::default_value);
+                    let last = materialwaraq_core::ValueType::from_code(self.instruction(index)?.type_code)
+                        .map_or(initializer, materialwaraq_core::ValueType::default_value);
                     self.clear_loop_results(index, state)?;
                     state.steps.push(LoopCondition { instruction: index, iteration: 0, last, checkpoint: None });
                     state.steps.push(Enter(self.input(index, 1)?));

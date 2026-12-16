@@ -6,10 +6,10 @@ use egui_kittest::{
     Harness,
     kittest::{By, NodeT as _, Queryable},
 };
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
+use materialwaraq_ui_egui::{MaterialWaraqApp, UiState};
 
-fn harness(scale: f32) -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(scale: f32) -> Harness<'static, MaterialWaraqApp> {
+    let mut app = MaterialWaraqApp::headless(materialwaraq_engine::new_session(), UiState::default());
     app.ui.windows.preferences = true;
     app.ui.prefs.ui_scale = scale;
     let mut h = Harness::builder()
@@ -17,14 +17,14 @@ fn harness(scale: f32) -> Harness<'static, MaterialCraftApp> {
         .with_pixels_per_point(1.0)
         .with_step_dt(1.0 / 60.0)
         .with_context_setup(|ctx| {
-            MaterialCraftApp::install_headless_runtime(ctx, None).expect("runtime");
+            MaterialWaraqApp::install_headless_runtime(ctx, None).expect("runtime");
         })
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| materialcraft_ui_egui::preferences::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut MaterialWaraqApp| materialwaraq_ui_egui::preferences::show(app, ui), app);
     h.run_steps(10);
     h
 }
 
-fn point(h: &mut Harness<'static, MaterialCraftApp>, pos: Pos2, pressed: Option<bool>) {
+fn point(h: &mut Harness<'static, MaterialWaraqApp>, pos: Pos2, pressed: Option<bool>) {
     h.event(Event::PointerMoved(pos));
     if let Some(pressed) = pressed {
         h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
@@ -33,7 +33,7 @@ fn point(h: &mut Harness<'static, MaterialCraftApp>, pos: Pos2, pressed: Option<
 }
 
 /// The draft scale the slider shows.
-fn shown(h: &Harness<'static, MaterialCraftApp>) -> f64 {
+fn shown(h: &Harness<'static, MaterialWaraqApp>) -> f64 {
     h.get(By::new().role(Role::Slider).label("Interface scale")).accesskit_node().numeric_value().expect("the slider has a value")
 }
 

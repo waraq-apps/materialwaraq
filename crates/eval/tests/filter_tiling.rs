@@ -1,6 +1,6 @@
-use craft_texture::Image;
-use materialcraft_core::{Graph, OutputFormat, Package, ParameterInheritance, Value};
-use materialcraft_eval::{Cache, Options, cook};
+use waraq_texture::Image;
+use materialwaraq_core::{Graph, OutputFormat, Package, ParameterInheritance, Value};
+use materialwaraq_eval::{Cache, Options, cook};
 use std::sync::Mutex;
 
 #[test]

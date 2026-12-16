@@ -1,7 +1,7 @@
-use materialcraft_engine::core::{NodeId, OutputFormat};
-use materialcraft_engine::image::Image;
+use materialwaraq_engine::core::{NodeId, OutputFormat};
+use materialwaraq_engine::image::Image;
 
-use crate::MaterialCraftApp;
+use crate::MaterialWaraqApp;
 
 /// The image the 2D view shows this frame
 pub(super) struct Shown {
@@ -16,7 +16,7 @@ pub(super) struct Shown {
 }
 
 impl Shown {
-    pub(super) fn current(app: &MaterialCraftApp) -> Option<Shown> {
+    pub(super) fn current(app: &MaterialWaraqApp) -> Option<Shown> {
         let (node, image) = app.session.view2d_image()?;
         let result = app.session.cooked.nodes.get(&node);
         let format = result.map_or(OutputFormat::U16, |result| result.base.format);

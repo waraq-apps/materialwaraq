@@ -5,7 +5,7 @@ pub enum AutomationError {
     #[error("I/O: {0}")]
     Io(String),
     #[error(transparent)]
-    Engine(#[from] materialcraft_engine::EngineError),
+    Engine(#[from] materialwaraq_engine::EngineError),
     #[error("bridge: {0}")]
     Bridge(String),
     #[error("app: {0}")]
