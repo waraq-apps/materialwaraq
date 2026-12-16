@@ -39,6 +39,14 @@ fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'st
 #[test]
 #[ignore = "writes PNG files; CI runs it alone"]
 fn waraq_arabic_screens() {
+    // Every library name and category, so the Arabic catalogue can be checked against them.
+    let labels: std::collections::BTreeSet<String> = materialwaraq_engine::NodeLibrary::shared()
+        .entries(&Default::default())
+        .into_iter()
+        .flat_map(|entry| [entry.label, entry.category])
+        .collect();
+    std::fs::create_dir_all("../../waraq-render").expect("render folder");
+    std::fs::write("../../waraq-render/labels.txt", labels.into_iter().collect::<Vec<_>>().join("\n")).expect("labels");
     save(&mut app("ar", |_| {}), "01-main-ar");
     assert_eq!(i18n::current().code, "ar", "Arabic is offered and applied");
     save(&mut app("ar", |app| app.ui.windows.about = true), "02-about-ar");

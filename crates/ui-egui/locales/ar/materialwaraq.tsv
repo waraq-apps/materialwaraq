@@ -977,3 +977,30 @@
 	Wood	الخشب
 	About {app}	حول {app}
 aboutDialog.title	About {app}	حول {app}
+newDocument.title	New Document	مستند جديد
+newDocument.create	Create	إنشاء
+newDocument.close	Close	إغلاق
+newDocument.tabs	Preset Categories	فئات القوالب
+newDocument.cards	Blank Document Presets	قوالب المستندات الفارغة
+newDocument.presetsHeading	Blank Document Presets ({n})	قوالب المستندات الفارغة ({n})
+newDocument.presetDetails	Preset Details	تفاصيل القالب
+preferences.title	Preferences	التفضيلات
+preferences.searchLabel	Search settings	البحث في الإعدادات
+preferences.searchPlaceholder	Search	بحث
+preferences.clearSearch	Clear search	مسح البحث
+preferences.pagesLabel	Pages	الصفحات
+preferences.cardsLabel	Settings	الإعدادات
+preferences.matchOne	{n} match	نتيجة واحدة: {n}
+preferences.matchOther	{n} matches	النتائج: {n}
+preferences.noMatches	No matching settings	لا توجد إعدادات مطابقة
+preferences.emptyPage	These settings aren't available yet.	هذه الإعدادات غير متاحة بعد.
+preferences.apply	Apply	تطبيق
+preferences.previous	Previous	السابق
+preferences.prev	Prev	السابق
+preferences.next	Next	التالي
+preferences.resetSection	Reset Section	إعادة ضبط القسم
+preferences.hexLabel	Hex color	اللون بالصيغة الست عشرية
+preferences.defaultHint	Default	الافتراضي
+preferences.cannotOk	These settings can't be applied yet.	لا يمكن تطبيق هذه الإعدادات بعد.
+formDialog.preview	Preview	معاينة
+formDialog.close	Close	إغلاق
