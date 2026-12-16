@@ -708,3 +708,272 @@
 	Zoom out	تصغير
 	Zoom the graph and the views	تقريب المخطط وطرق العرض
 	{format} export isn't available yet	تصدير {format} غير متاح بعد
+	2D view	عرض ثنائي الأبعاد
+	2D view display	إظهار العرض ثنائي الأبعاد
+	2D view tools	أدوات العرض ثنائي الأبعاد
+	3D view	العرض ثلاثي الأبعاد
+	3D view display	إظهار العرض ثلاثي الأبعاد
+	3D view menu	قائمة العرض ثلاثي الأبعاد
+	3D view part	جزء من العرض ثلاثي الأبعاد
+	3D view settings	إعدادات العرض ثلاثي الأبعاد
+	3D view tools	أدوات العرض ثلاثي الأبعاد
+	Add graph instance	إضافة نسخة من مخطط
+	Add library entry	إضافة عنصر إلى المكتبة
+	Add library function	إضافة دالة إلى المكتبة
+	Add resource to graph	إضافة مورد إلى المخطط
+	Add to Favorites	إضافة إلى المفضلة
+	Add to graph	إضافة إلى المخطط
+	Add value input	إضافة مدخل قيمة
+	Agents can connect on 127.0.0.1:{port}.	يمكن للوكلاء الاتصال على 127.0.0.1:{port}.
+	Agents can't connect: Allow Agent Control is off.	لا يمكن للوكلاء الاتصال: السماح بتحكم الوكلاء متوقف.
+	Align nodes	محاذاة العقد
+	An AI agent can't do this	لا يمكن لوكيل ذكاء اصطناعي تنفيذ ذلك
+	An AI agent can't export from this window: it writes outside the agent folders	لا يمكن لوكيل ذكاء اصطناعي التصدير من هذه النافذة: لأنه يكتب خارج مجلدات الوكيل
+	An AI agent opened	فتح وكيل ذكاء اصطناعي
+	An AI agent saved	حفظ وكيل ذكاء اصطناعي
+	Apply preset	تطبيق الإعداد المسبق
+	Assign an image with View in 3D view, or connect Output nodes with material usages	عيّن صورة بأمر العرض في العرض ثلاثي الأبعاد، أو صِل عقد المخرجات باستخدامات المادة
+	Atomic sample	عيّنة أساسية
+	Bind parameter to input	ربط المعلمة بمدخل
+	Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.	غيّر حجم المعاينة أثناء التحرير من تحرير > التفضيلات. يستخدم التصدير حجم الإخراج المضبوط لكل عقدة.
+	Changes take effect when the graph input is created.	تسري التغييرات عند إنشاء مدخل المخطط.
+	Choose an output of the expected type and connect it to a value source, such as a constant or variable input	اختر مخرجًا من النوع المتوقع وصِله بمصدر قيمة، مثل ثابت أو مدخل متغيّر
+	Clear input preview image	مسح صورة معاينة المدخل
+	Clear library preview cache	مسح ذاكرة معاينات المكتبة
+	Close all packages	إغلاق كل الحزم
+	Close package	إغلاق الحزمة
+	Color sampler tool	أداة أخذ عينة اللون
+	Color space	فضاء اللون
+	Computed {count} graph(s) in {ms} ms	حُسب {count} مخطط في {ms} مللي ثانية
+	Connect	توصيل
+	Connect an input to see its histogram	صِل مدخلًا لرؤية مخططه التكراري
+	Constant value	قيمة ثابتة
+	Cook material	إعداد المادة
+	Copy Explorer item	نسخ عنصر المستكشف
+	Copy displayed image	نسخ الصورة المعروضة
+	Copy function node info	نسخ معلومات عقدة الدالة
+	Copy node info	نسخ معلومات العقدة
+	Could not show the package file	تعذّر إظهار ملف الحزمة
+	Cut selection	قص المحدد
+	Default value	القيمة الافتراضية
+	Delete comment	حذف التعليق
+	Delete frame	حذف الإطار
+	Delete graph	حذف المخطط
+	Delete link	حذف الوصلة
+	Delete links	حذف الوصلات
+	Delete pin	حذف الدبوس
+	Delete selected links	حذف الوصلات المحددة
+	Disconnect	فصل
+	Downloads the SBS and resources together in a ZIP.	ينزّل ملف SBS والموارد معًا في ملف ZIP.
+	Drop files to open	أفلت الملفات لفتحها
+	Drop to apply graph outputs	أفلت لتطبيق مخرجات المخطط
+	Duplicate graph	تكرار المخطط
+	Edit FX-Map graph	تحرير مخطط FX-Map
+	Edit FX-Map node	تحرير عقدة FX-Map
+	Edit Function Graph	تحرير مخطط الدالة
+	Edit Navigation pin	تحرير دبوس التنقل
+	Edit comment	تحرير التعليق
+	Edit exposed input	تحرير المدخل المكشوف
+	Edit frame	تحرير الإطار
+	Edit function	تحرير الدالة
+	Edit function node	تحرير عقدة الدالة
+	Edit parameter function	تحرير دالة المعلمة
+	Edit value input	تحرير مدخل القيمة
+	Editor	المحرر
+	Empty function	دالة فارغة
+	Evaluation environment	بيئة التقييم
+	Expected output	المخرج المتوقع
+	Export displayed geometry	تصدير الشكل المعروض
+	Export options	خيارات التصدير
+	Export tabs	علامات تبويب التصدير
+	Expose Parameter	كشف المعلمة
+	Expose as new graph input	كشف كمدخل مخطط جديد
+	Expose parameter	كشف المعلمة
+	FX-Map	خريطة FX
+	FX-Map graph	مخطط FX-Map
+	FX-Map nodes	عقد FX-Map
+	Favorite	مفضلة
+	Finish edit gesture	إنهاء حركة التحرير
+	Folder attributes	سمات المجلد
+	Frame Color	لون الإطار
+	Function Graph	مخطط الدالة
+	Function JSON	JSON الدالة
+	Function nodes	عقد الدوال
+	Graph attributes	سمات المخطط
+	Graph context menu	قائمة المخطط المختصرة
+	Graph evaluation context	سياق تقييم المخطط
+	Graph path	مسار المخطط
+	Graph size	حجم المخطط
+	Graph templates	قوالب المخططات
+	Graph tools	أدوات المخطط
+	Grid snap size	حجم الالتصاق بالشبكة
+	Histogram bit depth	عمق بتات المخطط التكراري
+	Histogram channel	قناة المخطط التكراري
+	Histogram plot	رسم المخطط التكراري
+	History preferences	تفضيلات المحفوظات
+	Identifier	المعرّف
+	Image options	خيارات الصورة
+	Insert reroute dot	إدراج نقطة إعادة توجيه
+	Inspect	فحص
+	Inspect folder properties	فحص خصائص المجلد
+	Inspect graph properties	فحص خصائص المخطط
+	Inspect material	فحص المادة
+	Inspect parameter	فحص المعلمة
+	Let AI agents use this window	السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة
+	Library categories	فئات المكتبة
+	Library divider	فاصل المكتبة
+	Library entries	عناصر المكتبة
+	Library entry	عنصر المكتبة
+	Library preview cache preferences	تفضيلات ذاكرة معاينات المكتبة
+	Limit values to Min and Max	حصر القيم بين الأدنى والأقصى
+	List function variables	سرد متغيرات الدالة
+	List library functions	سرد دوال المكتبة
+	MISSING	مفقود
+	Manage parameters	إدارة المعلمات
+	Managed by the launch options (--control).	تُدار بخيارات التشغيل (--control).
+	MaterialWaraq Project (*.mwaraq)	مشروع مواد ورق (*.mwaraq)
+	MaterialWaraq was started with --control; start it normally to change Let AI agents use this window	شُغّل مواد ورق بالخيار --control؛ شغّله بشكل عادي لتغيير السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة
+	Missing function operation	عملية دالة مفقودة
+	Missing resource	مورد مفقود
+	Move Explorer item	نقل عنصر المستكشف
+	Move frame and contents	نقل الإطار ومحتوياته
+	Move nodes	نقل العقد
+	Navigation Pin	دبوس التنقل
+	New folder	مجلد جديد
+	Node colour	لون العقدة
+	Node graph	مخطط العقد
+	Node label	تسمية العقدة
+	Not available yet	غير متاح بعد
+	Not in MaterialWaraq yet	غير موجود في مواد ورق بعد
+	Nothing in this category yet	لا شيء في هذه الفئة بعد
+	Off: agents can't use this window.	متوقف: لا يمكن للوكلاء استخدام هذه النافذة.
+	Open a function graph or a processor's function to add this	افتح مخطط دالة أو دالة معالج لإضافة هذا
+	Open a graph to add this	افتح مخططًا لإضافة هذا
+	Open an FX-Map to add this	افتح خريطة FX لإضافة هذا
+	Open graph reference	فتح مرجع المخطط
+	Open package	فتح حزمة
+	Output height	ارتفاع الإخراج
+	Output node	عقدة المخرج
+	Output width	عرض الإخراج
+	Parameter actions	إجراءات المعلمة
+	Parameters	المعلمات
+	Parent height	ارتفاع الأصل
+	Parent size	حجم الأصل
+	Parent width	عرض الأصل
+	Paste Explorer item	لصق عنصر المستكشف
+	Paste without link	لصق دون ربط
+	Port menu	قائمة المنفذ
+	Prepare graph input	تجهيز مدخل المخطط
+	Preview limit	حد المعاينة
+	Quick nodes	العقد السريعة
+	Reload library	إعادة تحميل المكتبة
+	Reload package	إعادة تحميل الحزمة
+	Remove folder	إزالة المجلد
+	Remove from Favorites	إزالة من المفضلة
+	Rename folder	إعادة تسمية المجلد
+	Rename graph	إعادة تسمية المخطط
+	Rename node	إعادة تسمية العقدة
+	Rendered frame	إطار مُصيَّر
+	Report a problem	الإبلاغ عن مشكلة
+	Return to parent graph	الرجوع إلى المخطط الأصلي
+	Root node	العقدة الجذرية
+	SBS XML Package (*.sbs)	حزمة SBS XML (*.sbs)
+	Save a copy as...	حفظ نسخة باسم...
+	Save displayed render	حفظ التصيير المعروض
+	Search FX-Map nodes	البحث في عقد FX-Map
+	Search functions	البحث في الدوال
+	Search the library	البحث في المكتبة
+	Select a node	حدد عقدة
+	Select a node to edit its parameters	حدد عقدة لتحرير معلماتها
+	Select an entry and click the star to add it to Favorites	حدد عنصرًا وانقر النجمة لإضافته إلى المفضلة
+	Select annotation	تحديد ملاحظة
+	Select nodes	تحديد العقد
+	Set a node as the root	تعيين عقدة جذرًا
+	Set base parameters	ضبط المعلمات الأساسية
+	Set input preview image	تعيين صورة معاينة المدخل
+	Set input value	ضبط قيمة المدخل
+	Set parameter	ضبط المعلمة
+	Set parameter function	ضبط دالة المعلمة
+	Shortcut for {label}	اختصار {label}
+	Show nodes for other graph types	إظهار عقد أنواع المخططات الأخرى
+	Show nodes not in MaterialWaraq yet	إظهار العقد غير الموجودة في مواد ورق بعد
+	Status bar	شريط الحالة
+	Step	الخطوة
+	Swap links	تبديل الوصلات
+	The 3D view has not drawn a mesh yet	لم يرسم العرض ثلاثي الأبعاد شبكة بعد
+	The AI agent settings were not saved	لم تُحفظ إعدادات وكيل الذكاء الاصطناعي
+	The export package changed. Reopen the Export window	تغيّرت حزمة التصدير. أعد فتح نافذة التصدير
+	The image could not be copied	تعذّر نسخ الصورة
+	The input could not be added.	تعذّرت إضافة المدخل.
+	The interface could not start completely: {error}	تعذّر بدء الواجهة بالكامل: {error}
+	The material export stopped unexpectedly	توقف تصدير المادة بشكل غير متوقع
+	The package chosen for the graph is no longer open	الحزمة المختارة للمخطط لم تعد مفتوحة
+	The render could not be copied: {reason}	تعذّر نسخ التصيير: {reason}
+	This function can't use this node	لا يمكن لهذه الدالة استخدام هذه العقدة
+	Title Visible	إظهار العنوان
+	Updates are managed by Waraq Hub	يدير Waraq Hub التحديثات
+	Use {group} {label}	استخدم {group} {label}
+	Value inputs	مدخلات القيم
+	Value type	نوع القيمة
+	Variable name	اسم المتغيّر
+	View output in 2D view	عرض المخرج في العرض ثنائي الأبعاد
+	View output in 3D view	عرض المخرج في العرض ثلاثي الأبعاد
+	an AI agent is using the window; press the button again once it has finished	وكيل ذكاء اصطناعي يستخدم النافذة؛ اضغط الزر مرة أخرى بعد أن ينتهي
+	missing node(s), see the Console	عقد مفقودة، راجع وحدة التحكم
+	node(s) failed	عقد أخفقت
+	unavailable	غير متاح
+	units	وحدات
+	{count} node(s) failed: see the graph	أخفقت {count} عقدة: راجع المخطط
+	{label} inheritance: {mode}	وراثة {label}: {mode}
+	{label}:	{label}:
+	{label}: {ms} ms	{label}: {ms} مللي ثانية
+	{name}: {count} entries	{name}: {count} عنصر
+	{n} cm	{n} سم
+	{n} mm	{n} مم
+	{scale} %	{scale} %
+	{size} px	{size} بكسل
+	{text} is already the shortcut of {command}	{text} هو اختصار {command} بالفعل
+	{width} × {height} px	{width} × {height} بكسل
+	Files you open show here.	تظهر هنا الملفات التي تفتحها.
+	Node-based procedural materials.	مواد إجرائية قائمة على العقد.
+	About {name}	حول {name}
+	Material outputs	مخرجات المادة
+	Favorites	المفضلة
+	FxMap nodes	عقد FxMap
+	PBR materials	مواد PBR
+	Values	القيم
+	Functions	الدوال
+	Mesh-based generators	مولّدات قائمة على الشبكة
+	Spline & Path tools	أدوات المنحنيات والمسارات
+	MCF functions	دوال MCF
+	1-click	بنقرة واحدة
+	Blending	المزج
+	Blurs	التمويه
+	Bricks	الطوب
+	Concrete	الخرسانة
+	Conversion	التحويل
+	Easings	التدرج الحركي
+	Fabric	القماش
+	Ground	الأرض
+	HDRI environments	بيئات HDRI
+	HDRI tools	أدوات HDRI
+	Mask generators	مولّدات الأقنعة
+	Maths	الرياضيات
+	Metal	المعادن
+	Normal map	خريطة النواظم
+	Operators	العمليات
+	PBR utilities	أدوات PBR
+	Parity	التكافؤ
+	Path tools	أدوات المسارات
+	Pavement	الأرصفة
+	Primitives	أشكال أولية
+	Scan processing	معالجة المسح
+	Spline tools	أدوات المنحنيات
+	Stone	الحجر
+	Tiles	البلاط
+	Transformation	التحويل الهندسي
+	Utilities	أدوات مساعدة
+	Various	متنوعة
+	Wood	الخشب
+	About {app}	حول {app}
+aboutDialog.title	About {app}	حول {app}

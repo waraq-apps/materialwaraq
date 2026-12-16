@@ -74,7 +74,7 @@ fn about(app: &mut MaterialWaraqApp, ui: &mut Ui) {
         links.push(AboutLink::new(tr("Report a problem"), "https://github.com/waraq-apps/materialwaraq/issues/new"));
     }
     let blurb =
-        tr("Node-based procedural materials, built in pure Rust.").to_owned();
+        tr("Node-based procedural materials.").to_owned();
     let info = AboutInfo::new(crate::os_window::display_name(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg(crate::os_window::display_name(identity), include_bytes!("../../../assets/app-icon/materialwaraq.svg")));
 
     let mut open = true;
