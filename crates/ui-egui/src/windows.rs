@@ -4,7 +4,7 @@
 use waraq_host::PickRequest;
 use waraq_theme::variant::Tone;
 use waraq_ui::bars::{BarItem, BarItems, ItemDisplay};
-use waraq_ui::contract::{Bind, Show as _};
+use waraq_ui::contract::Show as _;
 use waraq_ui::contract::{Pad, Scroll, ShowContainer as _};
 use waraq_ui::display::Text;
 use waraq_ui::layout_components::Stack;
