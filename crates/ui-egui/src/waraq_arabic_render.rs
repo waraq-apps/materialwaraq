@@ -35,6 +35,7 @@ fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'st
         cc.egui_ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
         app
     });
+    harness.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
     harness.run_steps(12);
     harness
 }

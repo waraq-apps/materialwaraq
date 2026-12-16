@@ -30,7 +30,7 @@ const DEFAULT_SIZE: [f32; 2] = [1600.0, 960.0];
 /// The smallest size the window can be resized to, in points.
 const MIN_SIZE: [f32; 2] = [960.0, 600.0];
 
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/com.waraqapps.materialwaraq.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/com.waraqapps.materialwaraq.png");
 const ICON_NIGHTLY_PNG: &[u8] = include_bytes!("../../../assets/app-icon/materialwaraq-nightly.png");
 
 /// The version this build names itself with (the Launcher's feed identity for a Nightly).
