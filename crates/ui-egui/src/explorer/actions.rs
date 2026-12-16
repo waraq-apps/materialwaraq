@@ -113,7 +113,7 @@ fn package_path(app: &MaterialWaraqApp) -> Option<String> {
 #[cfg(not(target_arch = "wasm32"))]
 fn show_in_folder(app: &mut MaterialWaraqApp) {
     let Some(path) = package_path(app) else { return };
-    if let Err(error) = waraq_update::process::reveal(std::path::Path::new(&path)) {
+    if let Err(error) = crate::reveal::reveal(std::path::Path::new(&path)) {
         app.toast(format!("{}: {error}", crate::i18n::tr("Could not show the package file")), true);
     }
 }

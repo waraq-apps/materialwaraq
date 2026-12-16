@@ -33,7 +33,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.5.0"
+version = "0.5.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -110,7 +110,7 @@ waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-m
 waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.0" }
 waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq", features = ["ui"] }
 # Release checks and self-updates for the desktop app: waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq", features = ["ui"] }
+waraq-site-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "site-update-v1.0.0" }
 # The framework crates the shell stubs name (contract sh.A*): waraq-apps/waraq-libs
 waraq-behavior = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq" }
 waraq-host = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq" }

@@ -26,6 +26,19 @@ pub(super) struct PreviewDiskCache {
     epoch: u64,
 }
 
+/// `%LOCALAPPDATA%` (or the platform's cache folder) `/materialwaraq`
+fn per_user_cache() -> Option<PathBuf> {
+    let var = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
+    let base = if cfg!(windows) {
+        var("LOCALAPPDATA")?
+    } else if cfg!(target_os = "macos") {
+        var("HOME")?.join("Library/Caches")
+    } else {
+        var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|home| home.join(".cache")))?
+    };
+    Some(base.join("materialwaraq"))
+}
+
 impl PreviewDiskCache {
     pub fn configured(settings: PreviewCacheSettings) -> Option<Self> {
         // Only an explicit override may enable persistence in scripted runs
@@ -36,7 +49,7 @@ impl PreviewDiskCache {
             // A Nightly profile owns its previews, never the stable per-user cache.
             None if crate::data_root::root().is_some() => crate::data_root::sub("cache")?,
             // The shared resolver honors redirected Windows profiles and absolute XDG paths
-            None => waraq_update::Paths::per_user("materialwaraq").ok()?.cache,
+            None => per_user_cache()?,
         };
         Self::open(root.join("previews"), settings)
     }

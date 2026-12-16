@@ -301,7 +301,7 @@ impl Dock {
 fn logical_label(app: &MaterialWaraqApp, panel: Panel) -> String {
     match panel {
         Panel::Properties => crate::properties::title(app),
-        Panel::Graph => app.session.graph().map(|g| format!("{} - {}", g.name, tr("Graph"))).unwrap_or_else(|_| tr("Graph").into()),
+        Panel::Graph => app.session.graph().map(|g| format!("{} - {}", crate::i18n::doc_name(&g.name), tr("Graph"))).unwrap_or_else(|_| tr("Graph").into()),
         Panel::View3d => format!("{} - {}", tr(&crate::view3d::scene_label(app)), tr("3D View")),
         Panel::View2d => crate::view2d::title(app),
         p => tr(p.name()).to_string(),

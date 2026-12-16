@@ -51,7 +51,7 @@ egui = { workspace = true, features = ["default_fonts"] }
 waraq-atomic = { workspace = true }
 waraq-png = { workspace = true }
 sha2 = { workspace = true }
-waraq-update = { workspace = true }
+waraq-site-update = { workspace = true }
 # The Host's file service uses these native panels, pumped on the UI thread each pass.
 waraq-dialogs = { workspace = true, features = ["ui"] }
 # Agents in the open window: the agent link (control server, token, connection file), the launcher's

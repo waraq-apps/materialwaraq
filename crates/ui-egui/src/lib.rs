@@ -63,6 +63,8 @@ mod material_waraq_app;
 mod native_dialogs;
 pub mod pattern;
 mod plugin_manager;
+#[cfg(not(target_arch = "wasm32"))]
+mod reveal;
 #[path = "preference/mod.rs"]
 pub mod preferences;
 mod template_card;
@@ -71,15 +73,6 @@ pub mod updates_ui;
 mod user_directory;
 mod value_editor;
 mod view_lettering; // P3(views-w9): vw.A2
-
-/// This app as the updater knows it: its release repository, and the icon and accent color the
-/// update prompt shows
-#[cfg(not(target_arch = "wasm32"))]
-pub const UPDATE_APP: waraq_update::app::App = waraq_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.materialwaraq.png")),
-    accent: Some([0x17, 0x8a, 0x9c]),
-    ..waraq_update::app::App::new("materialwaraq", "MaterialWaraq", "Procedural material design", "waraq-apps/materialwaraq")
-};
 
 pub use material_waraq_app::MaterialWaraqApp;
 pub use material_waraq_app::StartOptions;

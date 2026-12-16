@@ -4,7 +4,6 @@
 //!
 //! Methods (params as JSON objects):
 //! - `ui.toast {text, error?}`: post a toast as the app does.
-//! - `ui.update.status {status, version?, message?}`: show an updater outcome without the network (desktop only).
 //! - `ui.explorer.select {target}`: select an Explorer row (an `ExplorerTarget`; no `document` is the active one).
 //! - `ui.explorer.menu {target, open?, pick?}`: open the row's context menu by a secondary click, then move to the
 //!   submenu labelled `open` once it has drawn; or run the row-menu command `pick`.
@@ -301,7 +300,6 @@ pub(crate) fn inspect(app: &mut MaterialWaraqApp, ctx: &egui::Context, into: &mu
 pub(crate) fn handle(app: &mut MaterialWaraqApp, ctx: &egui::Context, method: &str, p: &Value) -> Option<Reply> {
     let answer = match method {
         "ui.toast" => toast(app, p),
-        "ui.update.status" => update_status(app, p),
         "ui.explorer.select" => explorer_select(app, p),
         "ui.explorer.menu" => explorer_menu(app, ctx, p),
         "ui.explorer.rename" => explorer_rename(app, ctx, p),
@@ -335,19 +333,6 @@ fn toast(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
     let text = p.get("text").and_then(Value::as_str).ok_or("`text` is required")?;
     app.toast(text, p.get("error").and_then(Value::as_bool).unwrap_or(false));
     Ok(Some(Value::Null))
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn update_status(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
-    let status = p.get("status").and_then(Value::as_str).ok_or("`status` is required")?;
-    let text = |key: &str| p.get(key).and_then(Value::as_str);
-    crate::updates_ui::scripted_status(app, status, text("version"), text("message"))?;
-    Ok(Some(Value::Null))
-}
-
-#[cfg(target_arch = "wasm32")]
-fn update_status(_: &mut MaterialWaraqApp, _: &Value) -> Answer {
-    Err("the browser build has no updater".into())
 }
 
 fn explorer_select(app: &mut MaterialWaraqApp, p: &Value) -> Answer {
@@ -623,8 +608,6 @@ mod tests {
         let mut h = harness();
         let graph = |index: usize| json!({"target": {"kind": "graph", "index": index}});
         refused(&call(&mut h, "ui.toast", json!({})), "`text`");
-        refused(&call(&mut h, "ui.update.status", json!({})), "`status`");
-        refused(&call(&mut h, "ui.update.status", json!({"status": "exploded"})), "unknown update status");
         refused(&call(&mut h, "ui.explorer.select", json!({"target": 5})), "Explorer target");
         refused(&call(&mut h, "ui.explorer.select", graph(99)), NO_ITEM);
         refused(&call(&mut h, "ui.explorer.menu", graph(99)), NO_ITEM);
@@ -663,7 +646,6 @@ mod tests {
     fn hooks_set_state_and_inspect_reports_it() {
         let mut h = harness();
         assert_eq!(call(&mut h, "ui.toast", json!({"text": "Hello", "error": true}))["ok"], json!(true));
-        assert_eq!(call(&mut h, "ui.update.status", json!({"status": "failed", "message": "offline"}))["ok"], json!(true));
         assert_eq!(call(&mut h, "ui.explorer.select", json!({"target": {"kind": "graph", "index": 0}}))["ok"], json!(true));
         assert_eq!(call(&mut h, "ui.library.select", json!({"entry": "node:blur"}))["ok"], json!(true));
         assert_eq!(h.state().ui.library_selected.as_deref(), Some("node:blur"));

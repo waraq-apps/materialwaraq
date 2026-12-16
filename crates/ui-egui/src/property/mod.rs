@@ -38,7 +38,7 @@ pub fn title(app: &MaterialWaraqApp) -> String {
     if let Some(target) = app.inspected_graph
         && let Ok(graph) = target.get(&app.session)
     {
-        return format!("{} - {}", graph.name, tr("Properties"));
+        return format!("{} - {}", crate::i18n::doc_name(&graph.name), tr("Properties"));
     }
 
     match EditorTarget::resolve(app) {
@@ -72,7 +72,7 @@ pub fn title(app: &MaterialWaraqApp) -> String {
     let sel = crate::graph::node_selection::inspected(&app.session.selection, app.graph.inspected_node)
         .and_then(|id| app.session.graph().ok()?.node(id).ok().map(crate::graph::node_label));
     let name = sel.or_else(|| app.session.graph().ok().map(|g| g.name.clone())).unwrap_or_default();
-    format!("{name} - {}", tr("Properties"))
+    format!("{} - {}", crate::i18n::doc_name(&name), tr("Properties"))
 }
 
 /// The inspector panel's content for the current target. The panel scrolls and shows no header: the dock tab names it.

@@ -1019,12 +1019,6 @@ mod tests {
         let list = handle(&mut behind_dialog, &ctx, "ui.menu.list", &json!({}));
         let open = list["result"].as_array().unwrap().iter().find(|item| item["id"] == json!("file.open")).unwrap();
         assert_eq!(open["enabled"], json!(true), "{list}");
-
-        let mut behind_update = app();
-        crate::updates_ui::open_prompt_for_test(&mut behind_update);
-        let reply = handle(&mut behind_update, &ctx, "ui.menu.invoke", &json!({"id": "ui.export"}));
-        assert_refused_behind(&reply, crate::shell::modality::Blocker::Update, &behind_update, &ctx);
-        assert!(!behind_update.ui.windows.export);
     }
 
     /// A click target in production's forms names one widget: a label several widgets share is the first in reading

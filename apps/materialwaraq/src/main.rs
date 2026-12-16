@@ -264,12 +264,6 @@ fn agents(ctx: &egui::Context, dir: Option<std::path::PathBuf>, control: Option<
 fn main() {
     let Some(arguments) = prepare_launch() else { return };
     let nightly = launch_profile::current().is_nightly();
-
-    // Windows: the update helper is a copy of this program started with `--finish-update`.
-    #[cfg(windows)]
-    if !nightly && let Some(result) = waraq_update::self_update::finish(&materialwaraq_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>()) {
-        std::process::exit(i32::from(result.is_err()));
-    }
     // The Launcher protocol's own tokens are consumed here, so parse what it left.
     let args = match parse_args(&arguments) {
         Ok(Some(a)) => a,

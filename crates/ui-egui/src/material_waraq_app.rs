@@ -618,6 +618,8 @@ impl eframe::App for MaterialWaraqApp {
 
     /// The one exit path macOS has: its quit ends the process before `run_native` returns.
     fn on_exit(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::updates_ui::closing(self);
         if let Some(at_exit) = self.at_exit.take() {
             at_exit();
         }
@@ -758,6 +760,8 @@ impl MaterialWaraqApp {
         if ui.ctx().input(|i| !i.raw.dropped_files.is_empty()) {
             self.drop_refused = crate::shell::modality::Modality::capture(self, ui.ctx()).is_blocked();
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::updates_ui::bar(self, ui);
         let veil = waraq_ui::popover::DropVeil::new(i18n::tr("Drop files to open")).show_with_files(ui, |ui, _| {
             waraq_ui::shell::AppShell::new(waraq_ui::runtime::env::WindowKey::main())
                 // The bars read session state that has no version of its own, so they run every pass.

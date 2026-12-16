@@ -61,7 +61,7 @@ impl Snapshot {
             .map(|node| {
                 let usage = node.params.get("usage").and_then(Value::as_i32).unwrap_or(0) as u32;
                 let label =
-                    format!("{} | {}", materialwaraq_engine::core::ComponentUsage::from_index(usage).label, materialwaraq_engine::eval::identifier(node));
+                    format!("{} | {}", materialwaraq_engine::core::ComponentUsage::from_index(usage).label, crate::i18n::doc_name(&materialwaraq_engine::eval::identifier(node)));
                 (node.id, label)
             })
             .collect();

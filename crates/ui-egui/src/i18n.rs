@@ -71,6 +71,15 @@ pub fn tr(text: &str) -> &str {
     I18N.t(lang(), text)
 }
 
+/// How a name the program itself gave a document, graph or output reads in the interface
+/// language. Only display: the stored name stays as it is, and every other name is shown as written.
+pub fn doc_name(name: &str) -> &str {
+    match name {
+        "Atomic sample" | "Atomic_sample" | "Untitled package" | "New_graph" | "brightness" | "brightness_value" | "Brightness" | "Brightness Value" | "height" | "Height" => tr(name),
+        _ => name,
+    }
+}
+
 /// `template` translated, with each `{name}` replaced by its value in `args`. Values are isolated in right-to-left
 /// text, so a Latin name in an Arabic sentence stays where the translator put it.
 pub fn trf(template: &str, args: &[(&str, &dyn Display)]) -> String {

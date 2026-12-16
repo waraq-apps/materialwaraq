@@ -43,7 +43,6 @@ waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1
 
 # The Windows update helper is a copy of this program started with `--finish-update`.
 [target.'cfg(windows)'.dependencies]
-waraq-update = { workspace = true }
 # Safe Win32 wrappers for the Nightly taskbar identity (no `unsafe` in this crate).
 winsafe = { version = "=0.0.29", default-features = false, features = ["user", "shell"] }
 

@@ -2178,3 +2178,11 @@ aboutDialog.title	About {app}	حول {app}
 	XOR_float	أو الحصرية (عشري)
 	sRGB to linear	من sRGB إلى خطي
 	sRGB to linear (Luminance)	من sRGB إلى خطي (السطوع)
+	Save your work first, then restart to update	احفظ عملك أولاً ثم أعد التشغيل للتحديث
+	Atomic_sample	عيّنة ذرية
+	Untitled package	حزمة بلا اسم
+	New_graph	مخطط جديد
+	brightness	السطوع
+	brightness_value	قيمة السطوع
+	Brightness Value	قيمة السطوع
+	height	الارتفاع

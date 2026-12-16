@@ -54,7 +54,7 @@ fn home_and_the_shortcuts_list_leave_input_free() {
 #[test]
 fn every_blocking_source_blocks() {
     type Open = fn(&mut MaterialWaraqApp);
-    let cases: [(&str, Open, Blocker); 10] = [
+    let cases: [(&str, Open, Blocker); 9] = [
         ("expose parameter", expose_parameter, Blocker::Dialog),
         ("new graph", |app| app.ui.windows.new_graph = true, Blocker::Dialog),
         ("export", |app| app.ui.windows.export = true, Blocker::Dialog),
@@ -64,7 +64,6 @@ fn every_blocking_source_blocks() {
         ("the shortcuts list", |app| app.ui.windows.shortcuts = true, Blocker::Dialog),
         ("unsaved prompt", prompt, Blocker::UnsavedPrompt),
         ("queued file dialog", file_dialog, Blocker::FileDialog),
-        ("update prompt", |app| crate::updates_ui::open_prompt_for_test(app), Blocker::Update),
     ];
 
     let mut wrong: Vec<_> = cases
@@ -91,7 +90,6 @@ fn a_blocker_lets_only_its_own_commands_through() {
     for id in ["edit.delete", "file.open", "file.save"] {
         assert!(!Modality::Blocked(Blocker::UnsavedPrompt).allows(id), "{id}");
         assert!(!Modality::Blocked(Blocker::Dialog).allows(id), "{id}");
-        assert!(!Modality::Blocked(Blocker::Update).allows(id), "{id}");
     }
 
     let file_dialog = Modality::Blocked(Blocker::FileDialog);
@@ -114,12 +112,6 @@ fn a_file_dialog_frees_its_commands_only_when_nothing_else_blocks() {
     preferences.ui.windows.preferences = true;
     assert_eq!(capture(&preferences), Modality::Blocked(Blocker::Dialog));
     assert!(!capture(&preferences).allows("file.open"));
-
-    let mut update = app();
-    file_dialog(&mut update);
-    crate::updates_ui::open_prompt_for_test(&mut update);
-    assert_eq!(capture(&update), Modality::Blocked(Blocker::Update));
-    assert!(!capture(&update).allows("file.open"));
 
     let mut modal = app();
     file_dialog(&mut modal);

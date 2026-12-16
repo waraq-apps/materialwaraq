@@ -18,7 +18,7 @@ pub fn node_label(n: &Node) -> String {
             Some(Value::Text(g)) => g.clone(),
             _ => tr("Graph instance").into(),
         },
-        "output" | "input_color" | "input_grayscale" | "input_value" => materialwaraq_engine::eval::identifier(n),
+        "output" | "input_color" | "input_grayscale" | "input_value" => crate::i18n::doc_name(&materialwaraq_engine::eval::identifier(n)).to_owned(),
         d => {
             if let Some(definition) = materialwaraq_engine::nodes::find(d) {
                 return tr(definition.label).into();

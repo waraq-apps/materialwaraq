@@ -21,9 +21,6 @@ pub(crate) enum Blocker {
     /// A native file dialog on screen or queued
     #[cfg(not(target_arch = "wasm32"))]
     FileDialog,
-    /// The update prompt or the result window of a check
-    #[cfg(not(target_arch = "wasm32"))]
-    Update,
     /// One of the app's own dialogs, or a modal on the window's dialog host
     Dialog,
 }
@@ -35,8 +32,6 @@ impl Blocker {
             Blocker::UnsavedPrompt => "the unsaved-changes prompt",
             #[cfg(not(target_arch = "wasm32"))]
             Blocker::FileDialog => "a file dialog",
-            #[cfg(not(target_arch = "wasm32"))]
-            Blocker::Update => "an update window",
             Blocker::Dialog => "a dialog",
         }
     }
@@ -90,11 +85,6 @@ fn open_blocker(app: &MaterialWaraqApp) -> Option<Blocker> {
     // The pending prompt also holds an action waiting for its Save dialog
     if app.unsaved.is_some() {
         return Some(Blocker::UnsavedPrompt);
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    if crate::updates_ui::prompt_open(app) {
-        return Some(Blocker::Update);
     }
 
     #[cfg(any(test, target_arch = "wasm32"))]

@@ -48,8 +48,6 @@ pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     crate::properties::ExposeParameterDialog::show(app, ui);
     #[cfg(target_arch = "wasm32")]
     crate::web_files::save_dialog(app, ui);
-    #[cfg(not(target_arch = "wasm32"))]
-    crate::updates_ui::show(app, ui);
 }
 
 /// The texts the program ships under «Licences and notices», unchanged.
