@@ -977,33 +977,33 @@
 	Wood	الخشب
 	About {app}	حول {app}
 aboutDialog.title	About {app}	حول {app}
-newDocument.title	New Document	مستند جديد
-newDocument.create	Create	إنشاء
-newDocument.close	Close	إغلاق
-newDocument.tabs	Preset Categories	فئات القوالب
-newDocument.cards	Blank Document Presets	قوالب المستندات الفارغة
-newDocument.presetsHeading	Blank Document Presets ({n})	قوالب المستندات الفارغة ({n})
-newDocument.presetDetails	Preset Details	تفاصيل القالب
-preferences.title	Preferences	التفضيلات
-preferences.searchLabel	Search settings	البحث في الإعدادات
-preferences.searchPlaceholder	Search	بحث
-preferences.clearSearch	Clear search	مسح البحث
-preferences.pagesLabel	Pages	الصفحات
-preferences.cardsLabel	Settings	الإعدادات
-preferences.matchOne	{n} match	نتيجة واحدة: {n}
-preferences.matchOther	{n} matches	النتائج: {n}
-preferences.noMatches	No matching settings	لا توجد إعدادات مطابقة
-preferences.emptyPage	These settings aren't available yet.	هذه الإعدادات غير متاحة بعد.
-preferences.apply	Apply	تطبيق
-preferences.previous	Previous	السابق
-preferences.prev	Prev	السابق
-preferences.next	Next	التالي
-preferences.resetSection	Reset Section	إعادة ضبط القسم
-preferences.hexLabel	Hex color	اللون بالصيغة الست عشرية
-preferences.defaultHint	Default	الافتراضي
-preferences.cannotOk	These settings can't be applied yet.	لا يمكن تطبيق هذه الإعدادات بعد.
-formDialog.preview	Preview	معاينة
-formDialog.close	Close	إغلاق
+@id	newDocument.title	مستند جديد
+@id	newDocument.create	إنشاء
+@id	newDocument.close	إغلاق
+@id	newDocument.tabs	فئات القوالب
+@id	newDocument.cards	قوالب المستندات الفارغة
+@id	newDocument.presetsHeading	قوالب المستندات الفارغة ({n})
+@id	newDocument.presetDetails	تفاصيل القالب
+@id	preferences.title	التفضيلات
+@id	preferences.searchLabel	البحث في الإعدادات
+@id	preferences.searchPlaceholder	بحث
+@id	preferences.clearSearch	مسح البحث
+@id	preferences.pagesLabel	الصفحات
+@id	preferences.cardsLabel	الإعدادات
+@id	preferences.matchOne	نتيجة واحدة: {n}
+@id	preferences.matchOther	النتائج: {n}
+@id	preferences.noMatches	لا توجد إعدادات مطابقة
+@id	preferences.emptyPage	هذه الإعدادات غير متاحة بعد.
+@id	preferences.apply	تطبيق
+@id	preferences.previous	السابق
+@id	preferences.prev	السابق
+@id	preferences.next	التالي
+@id	preferences.resetSection	إعادة ضبط القسم
+@id	preferences.hexLabel	اللون بالصيغة الست عشرية
+@id	preferences.defaultHint	الافتراضي
+@id	preferences.cannotOk	لا يمكن تطبيق هذه الإعدادات بعد.
+@id	formDialog.preview	معاينة
+@id	formDialog.close	إغلاق
 	2D transform spline	تحويل ثنائي الأبعاد للمنحنى
 	2Pow	اثنان أس
 	3D Perlin noise	ضجيج بيرلن ثلاثي الأبعاد
@@ -1942,3 +1942,14 @@ formDialog.close	Close	إغلاق
 	sRGB to linear sRGB grayscale	من sRGB إلى sRGB الخطي (رمادي)
 	scanline to z order	من خطوط المسح إلى ترتيب Z
 	shape splatter compute normal	حساب ناظم نثر الأشكال
+	Random discrete [a, b]	عشوائي متقطع [a, b]
+	Random uniform Float2 [a,b[	عشوائي منتظم ثنائي [a,b[
+	Random uniform Float3 [a,b[	عشوائي منتظم ثلاثي [a,b[
+	Random uniform Float4 [a, b[	عشوائي منتظم رباعي [a, b[
+	Random uniform [-1, 1[	عشوائي منتظم [-1, 1[
+	Random uniform [a, b[	عشوائي منتظم [a, b[
+	[-1, 1] to [0,1]	من [-1, 1] إلى [0,1]
+	[0, 1] to [-1, 1]	من [0, 1] إلى [-1, 1]
+	[0, 1] to [1, 0]	من [0, 1] إلى [1, 0]
+	[0,1] to [0,1,0]	من [0,1] إلى [0,1,0]
+	[a,b] to [0,1]	من [a,b] إلى [0,1]
