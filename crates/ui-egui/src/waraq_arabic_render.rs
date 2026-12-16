@@ -28,14 +28,10 @@ fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'st
     ui.prefs.language = language.to_owned();
     let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), ui);
     setup(&mut app);
-    let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).wgpu().build_eframe(|cc| {
+    let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).allow_missing_glyphs().wgpu().build_eframe(|cc| {
         MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
-        // egui draws its own debug warnings with an emoji the app's fonts lack: draw a box
-        // instead of stopping the run, so the picture shows the warning's text.
-        cc.egui_ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
         app
     });
-    harness.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
     harness.run_steps(12);
     harness
 }
