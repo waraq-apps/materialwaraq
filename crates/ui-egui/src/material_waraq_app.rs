@@ -88,6 +88,9 @@ pub struct MaterialWaraqApp {
     /// The native file panels behind the Host's file service: they open on the main thread, once per pass.
     #[cfg(not(target_arch = "wasm32"))]
     file_panels: Option<waraq_dialogs::service::FilePanels>,
+    /// Help ▸ About: the shared dialog and its app mark, loaded on first use.
+    pub(crate) about_dialog: waraq_about::AboutDialog,
+    pub(crate) about_mark: Option<egui::TextureHandle>,
     /// The open Shortcuts list.
     pub(crate) shortcuts: Option<waraq_menu::shortcuts::DialogState>,
     /// The window's notices.
@@ -294,6 +297,8 @@ impl MaterialWaraqApp {
             host: Arc::new(Self::host_builder().jobs(Arc::new(waraq_host::InlineJobs)).build()),
             #[cfg(not(target_arch = "wasm32"))]
             file_panels: None,
+            about_dialog: Default::default(),
+            about_mark: None,
             shortcuts: None,
             notices: waraq_ui::notices::NoticeCenter::new(),
             settings: waraq_settings::SettingsStore::open(waraq_settings::Location::Memory).0,

@@ -9,7 +9,6 @@ use waraq_ui::contract::{Pad, Scroll, ShowContainer as _};
 use waraq_ui::display::Text;
 use waraq_ui::layout_components::Stack;
 use waraq_ui::list::EventLevel;
-use waraq_ui::patterns::form_dialogs::{AboutDialog, AboutImage, AboutInfo, AboutLink, Credits};
 use waraq_ui::patterns::panels::{HistoryEvent, HistoryKey, HistoryPanel, HistoryRow};
 use waraq_ui::style::TypeRole;
 use egui::Ui;
@@ -53,36 +52,55 @@ pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     crate::updates_ui::show(app, ui);
 }
 
-/// Help ▸ About: the version, with the build's commit on a Nightly, the app's links, and on a Nightly a way to report
-/// a problem
+/// The texts the program ships under «Licences and notices», unchanged.
+const LICENCES: &str = concat!(
+    include_str!("../../../NOTICE"),
+    "\n\n",
+    include_str!("../../../ATTRIBUTION.md"),
+    "\n\n",
+    include_str!("../../../LICENSE-MIT"),
+    "\n\n",
+    include_str!("../../../LICENSE-APACHE")
+);
+
+/// Help ▸ About: the shared Waraq dialog (name, version, one line, site, licences).
 fn about(app: &mut MaterialWaraqApp, ui: &mut Ui) {
+    let ctx = ui.ctx().clone();
+    if app.about_mark.is_none() {
+        let bytes = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.materialwaraq.png");
+        if let Ok(image) = image::load_from_memory(bytes) {
+            let image = image.to_rgba8();
+            let size = [image.width() as usize, image.height() as usize];
+            app.about_mark = Some(ctx.load_texture("about-mark", egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw()), egui::TextureOptions::LINEAR));
+        }
+    }
+    if !app.about_dialog.is_open() {
+        app.about_dialog.open();
+    }
     let identity = crate::os_window::identity();
-    let nightly = identity == crate::os_window::LaunchIdentity::NightlyV1;
-    let version = if nightly {
-        // The exact commit the feed names, when the build recorded one. Nothing is invented.
-        let commit = if app.build_commit.is_empty() { tr("unavailable") } else { app.build_commit.as_str() };
-        format!("{} ({commit})", app.build_version)
+    let version = if identity == crate::os_window::LaunchIdentity::NightlyV1 && !app.build_commit.is_empty() {
+        format!("{} ({})", app.build_version, app.build_commit)
     } else {
         app.build_version.clone()
     };
-    let mut links = vec![
-        AboutLink::new("waraqapps.com", "https://waraqapps.com"),
-        AboutLink::new("github.com/waraq-apps/materialwaraq", "https://github.com/waraq-apps/materialwaraq"),
-    ];
-    if nightly {
-        // Opens only after a click. No diagnostics, paths or documents are sent automatically.
-        links.push(AboutLink::new(tr("Report a problem"), "https://github.com/waraq-apps/materialwaraq/issues/new"));
+    let lang = if crate::i18n::current().code == "ar" { waraq_about::Lang::Ar } else { waraq_about::Lang::En };
+    let mark = app.about_mark.as_ref().map(|texture| egui::load::SizedTexture::new(texture.id(), texture.size_vec2()));
+    app.about_dialog.show(
+        &ctx,
+        &waraq_about::AboutInfo {
+            name_ar: crate::os_window::ARABIC_NAME,
+            name_en: crate::os_window::name_for(identity),
+            version: &version,
+            line_ar: "مواد إجرائية قائمة على العقد",
+            line_en: "Node-based procedural materials",
+            mark,
+            licences: LICENCES,
+        },
+        lang,
+    );
+    if !app.about_dialog.is_open() {
+        app.ui.windows.about = false;
     }
-    let blurb =
-        tr("Node-based procedural materials.").to_owned();
-    let info = AboutInfo::new(crate::os_window::display_name(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg(crate::os_window::display_name(identity), include_bytes!("../../../assets/app-icon/materialwaraq.svg")));
-
-    let mut open = true;
-    let shown = AboutDialog::new(&info, &Credits::default()).opened(Bind::bound(&mut open)).show(ui);
-    if let Some(url) = shown.link {
-        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
-    }
-    app.ui.windows.about = open;
 }
 
 /// The Console panel: the session's log, oldest first, warnings in the warning tone, then each node failure in the

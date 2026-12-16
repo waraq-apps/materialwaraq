@@ -106,6 +106,8 @@ waraq-platform = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0
 waraq-quit = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq", features = ["ui"] }
 waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq" }
 # Who draws the window frame, and an app-drawn strip as the title bar: waraq-apps/waraq-libs, MIT OR Apache-2.0
+# The one About dialog of the Waraq programs.
+waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.0" }
 waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq", features = ["ui"] }
 # Release checks and self-updates for the desktop app: waraq-apps/waraq-libs, MIT OR Apache-2.0
 waraq-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-materialwaraq", features = ["ui"] }

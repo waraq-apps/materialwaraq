@@ -98,6 +98,17 @@ pub(crate) fn ui_font_stack() -> Stack {
         stack.insert(family, 0, &format!("waraq-inter-{weight}"), egui::FontData::from_static(latin));
         stack.insert(family, 1, &format!("waraq-plex-arabic-{weight}"), egui::FontData::from_static(arabic));
     }
+    // The shared About dialog draws with these families.
+    for (name, latin, arabic) in [
+        ("wq-regular", &include_bytes!("../../../assets/fonts/Inter-Regular.ttf")[..], &include_bytes!("../../../assets/fonts/IBMPlexSansArabic-400.ttf")[..]),
+        ("wq-medium", &include_bytes!("../../../assets/fonts/Inter-Regular.ttf")[..], &include_bytes!("../../../assets/fonts/IBMPlexSansArabic-400.ttf")[..]),
+        ("wq-semibold", &include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf")[..], &include_bytes!("../../../assets/fonts/IBMPlexSansArabic-700.ttf")[..]),
+        ("wq-bold", &include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf")[..], &include_bytes!("../../../assets/fonts/IBMPlexSansArabic-700.ttf")[..]),
+    ] {
+        let family = FontRef::named(name);
+        stack.insert(&family, 0, &format!("{name}-latin"), egui::FontData::from_static(latin));
+        stack.insert(&family, 1, &format!("{name}-arabic"), egui::FontData::from_static(arabic));
+    }
     for (name, data) in crate::theme::icon_faces() {
         let data = std::sync::Arc::unwrap_or_clone(data);
         for family in &families {
