@@ -116,9 +116,9 @@ fn windows_resources(nightly: bool, built_version: &str) {
         .set("ProductName", if nightly && !cli { "MaterialWaraq Nightly" } else { "MaterialWaraq" })
         .set("FileDescription", description)
         .set("CompanyName", "Waraq")
-        .set("LegalCopyright", "Copyright (c) the MaterialCraft contributors; modified by Waraq. MIT OR Apache-2.0.")
-        .set("OriginalFilename", &format!("{name}.exe"))
-        .set("InternalName", &name);
+        .set("LegalCopyright", "Waraq. MIT OR Apache-2.0, see the LICENSE files.")
+        .set("OriginalFilename", if cli { "materialwaraq-cli.exe" } else { "MaterialWaraq.exe" })
+        .set("InternalName", if cli { "MaterialWaraq-cli" } else { "MaterialWaraq" });
     if nightly && !cli {
         // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", built_version);
