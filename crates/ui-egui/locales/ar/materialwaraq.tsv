@@ -1004,3 +1004,941 @@ preferences.defaultHint	Default	الافتراضي
 preferences.cannotOk	These settings can't be applied yet.	لا يمكن تطبيق هذه الإعدادات بعد.
 formDialog.preview	Preview	معاينة
 formDialog.close	Close	إغلاق
+	2D transform spline	تحويل ثنائي الأبعاد للمنحنى
+	2Pow	اثنان أس
+	3D Perlin noise	ضجيج بيرلن ثلاثي الأبعاد
+	3D Perlin noise fractal	ضجيج بيرلن كسوري ثلاثي الأبعاد
+	3D Texture Jump Flood Iteration	دورة الغمر القفزي لخامة ثلاثية الأبعاد
+	3D Viewer Sub	العارض ثلاثي الأبعاد (فرعي)
+	3D Viewer Sub 2 Wip	العارض ثلاثي الأبعاد (فرعي 2 قيد العمل)
+	3D Voronoi	فورونوي ثلاثي الأبعاد
+	3D Voronoi fractal	فورونوي كسوري ثلاثي الأبعاد
+	3D Worley noise	ضجيج وورلي ثلاثي الأبعاد
+	3D linear gradient	تدرج خطي ثلاثي الأبعاد
+	3D planar projection color	إسقاط مستوٍ ثلاثي الأبعاد (ملوّن)
+	3D planar projection grayscale	إسقاط مستوٍ ثلاثي الأبعاد (رمادي)
+	3D ridged noise fractal	ضجيج كسوري ذو حواف ثلاثي الأبعاد
+	3D simplex noise	ضجيج سمبلكس ثلاثي الأبعاد
+	3D texture SDF	حقل المسافة لخامة ثلاثية الأبعاد
+	3D texture jump flood	غمر قفزي لخامة ثلاثية الأبعاد
+	3D texture offset color	إزاحة خامة ثلاثية الأبعاد (ملوّن)
+	3D texture offset grayscale	إزاحة خامة ثلاثية الأبعاد (رمادي)
+	3D texture position	موضع الخامة ثلاثية الأبعاد
+	3D texture position render	تصيير موضع الخامة ثلاثية الأبعاد
+	3D texture surface render	تصيير سطح الخامة ثلاثية الأبعاد
+	3D texture volume IBL render	تصيير حجم الخامة بإضاءة البيئة
+	3D texture volume render	تصيير حجم الخامة ثلاثية الأبعاد
+	3D texture volume render pass	مرحلة تصيير حجم الخامة
+	3D viewer	عارض ثلاثي الأبعاد
+	3D volume mask	قناع حجمي ثلاثي الأبعاد
+	ACEScg to linear sRGB	من ACEScg إلى sRGB الخطي
+	ACEScg to sRGB	من ACEScg إلى sRGB
+	AO cancellation	إلغاء ظل الإحاطة
+	Acceleration Struct	بنية التسريع
+	Acceleration Struct Impl	تنفيذ بنية التسريع
+	Add (Deprecated)	جمع (متقادم)
+	Add/sub (Deprecated)	جمع وطرح (متقادم)
+	Advanced Material	مادة متقدمة
+	Alpha merge	دمج قناة ألفا
+	Alpha split	فصل قناة ألفا
+	Alveolus	حويصلة
+	Alveolus (Legacy)	حويصلة (قديم)
+	Ambient occlusion (Deprecated)	ظل الإحاطة (متقادم)
+	Ambient occlusion (HBAO)	ظل الإحاطة (HBAO)
+	Ambient occlusion (RTAO)	ظل الإحاطة (RTAO)
+	Ambient occlusion (hbao) (Deprecated)	ظل الإحاطة (HBAO) (متقادم)
+	Angle To Normal	من الزاوية إلى الناظم
+	Angle Weight	وزن الزاوية
+	Angle to vector	من الزاوية إلى متجه
+	Anisotropic Kuwahara color	كواهارا متباين الاتجاه (ملوّن)
+	Anisotropic Kuwahara grayscale	كواهارا متباين الاتجاه (رمادي)
+	Anisotropic blur color	تمويه متباين الاتجاه (ملوّن)
+	Anisotropic blur grayscale	تمويه متباين الاتجاه (رمادي)
+	Anisotropic noise	ضجيج متباين الاتجاه
+	Append Splines Sub	إلحاق المنحنيات (فرعي)
+	Apply color palette	تطبيق لوحة ألوان
+	Arc pavement	رصف مقوّس
+	Asphalt	أسفلت
+	Atlas scatter	نثر الأطلس
+	Atlas splitter	مقسّم الأطلس
+	Auto crop color	قص تلقائي (ملوّن)
+	Auto crop grayscale	قص تلقائي (رمادي)
+	Auto levels	مستويات تلقائية
+	Average Luminance Merge	دمج متوسط السطوع
+	BBoxMipmap	خرائط المستويات للصندوق المحيط
+	BBoxMipmapStep	خطوة خرائط الصندوق المحيط
+	BVHT	شجرة الأحجام المحيطة
+	Base Algorithm Height Distance	الخوارزمية الأساسية لمسافة الارتفاع
+	Base algorithm	الخوارزمية الأساسية
+	Base color 2 inputs	اللون الأساسي بمدخلين
+	Base color 4 inputs	اللون الأساسي بأربعة مداخل
+	Base color 8 inputs	اللون الأساسي بثمانية مداخل
+	Base color/metallic/roughness converter	محوّل اللون الأساسي والمعدنية والخشونة
+	Base color/metallic/roughness to diffuse/specular/glossiness	من الأساسي والمعدنية والخشونة إلى الانتشار والانعكاس واللمعان
+	Base material	مادة أساسية
+	Bent normal	ناظم منحنٍ
+	Bevel	شطف
+	Bevel smooth	شطف ناعم
+	Bevel smooth debug position	موضع فحص الشطف الناعم
+	Bitmap Based Material Composite	تركيب مادة من صورة
+	Bitmap To Material	من صورة إلى مادة
+	Bitmap To Material Advanced	من صورة إلى مادة (متقدم)
+	Bitmap To Splatter Material	من صورة إلى مادة منثورة
+	Bitmap To Tileable Material	من صورة إلى مادة قابلة للتكرار
+	Bitmap to material light	من صورة إلى مادة (خفيف)
+	Bitmap2Material light	من صورة إلى مادة (خفيف)
+	Bitonic Sort 256x256	ترتيب ثنائي النغمة 256x256
+	Bitonic Sort Iteration	دورة الترتيب ثنائي النغمة
+	Bitonic sort 256x256	ترتيب ثنائي النغمة 256x256
+	Bitonic sort iteration	دورة الترتيب ثنائي النغمة
+	Blackbody	الجسم الأسود
+	Blend	مزج
+	Blend (Deprecated)	مزج (متقادم)
+	Blend Content	محتوى المزج
+	Blend Content Grayscale	محتوى المزج الرمادي
+	Blend Content Pre Post Composite	محتوى المزج قبل التركيب وبعده
+	Blend Content Pre Post Composite Grayscale	محتوى المزج الرمادي قبل التركيب وبعده
+	Blend Matte	غطاء المزج
+	Blend Matte Bg Passthrough	غطاء المزج مع تمرير الخلفية
+	Blend Matte Fg Passthrough	غطاء المزج مع تمرير المقدمة
+	Blue Noise	ضجيج أزرق
+	Blue noise fast	ضجيج أزرق سريع
+	Blur HQ color	تمويه عالي الجودة (ملوّن)
+	Blur HQ grayscale	تمويه عالي الجودة (رمادي)
+	Blur gaussian grayscale	تمويه غاوسي (رمادي)
+	BnW spots 1	بقع بالأبيض والأسود 1
+	BnW spots 1 (Legacy)	بقع بالأبيض والأسود 1 (قديم)
+	BnW spots 2	بقع بالأبيض والأسود 2
+	BnW spots 2 (Legacy)	بقع بالأبيض والأسود 2 (قديم)
+	BnW spots 3	بقع بالأبيض والأسود 3
+	BnW spots 3 (Legacy)	بقع بالأبيض والأسود 3 (قديم)
+	Bottom to top	من الأسفل إلى الأعلى
+	Brick 1	طوب 1
+	Brick 1 (Legacy)	طوب 1 (قديم)
+	Brick 2	طوب 2
+	Brick 2 (Legacy)	طوب 2 (قديم)
+	Brick 3 (Legacy)	طوب 3 (قديم)
+	Brick generator	مولّد الطوب
+	Brick generator (Legacy)	مولّد الطوب (قديم)
+	Bricks 001	طوب 001
+	Bricks 005	طوب 005
+	Bullets Holes Filter	مرشح ثقوب الرصاص
+	Cardboard 001	ورق مقوّى 001
+	Cartesian	ديكارتي
+	Cartesian to polar color	من الديكارتي إلى القطبي (ملوّن)
+	Cartesian to polar grayscale	من الديكارتي إلى القطبي (رمادي)
+	Cdf Pass	مرحلة التوزيع التراكمي
+	Cells 1	خلايا 1
+	Cells 1 (Legacy)	خلايا 1 (قديم)
+	Cells 2	خلايا 2
+	Cells 2 (Legacy)	خلايا 2 (قديم)
+	Cells 3	خلايا 3
+	Cells 3 (Legacy)	خلايا 3 (قديم)
+	Cells 4	خلايا 4
+	Cells 4 (Legacy)	خلايا 4 (قديم)
+	Channel mixer	خالط القنوات
+	Channels shuffle	تبديل القنوات
+	Checker 1	رقعة شطرنج 1
+	Checker 1 (Legacy)	رقعة شطرنج 1 (قديم)
+	Checker 2 (Legacy)	رقعة شطرنج 2 (قديم)
+	Chroma Shift	إزاحة اللون
+	Chrominance extract	استخلاص اللونية
+	Circular Array Wip	مصفوفة دائرية (قيد العمل)
+	Clamp (Deprecated)	حصر (متقادم)
+	Clamp color	حصر (ملوّن)
+	Clamp grayscale	حصر (رمادي)
+	Classic brown concrete	خرسانة بنية كلاسيكية
+	Clone patch color	رقعة استنساخ (ملوّن)
+	Clone patch grayscale	رقعة استنساخ (رمادي)
+	Cloth wear	اهتراء القماش
+	Clouds 1	غيوم 1
+	Clouds 1 (Legacy)	غيوم 1 (قديم)
+	Clouds 2	غيوم 2
+	Clouds 2 (Legacy)	غيوم 2 (قديم)
+	Clouds 3	غيوم 3
+	Clouds 3 (Legacy)	غيوم 3 (قديم)
+	Color burn	حرق اللون
+	Color dodge	تفتيح اللون
+	Color equalizer	معادل الألوان
+	Color match	مطابقة الألوان
+	Color picker	منتقي الألوان
+	Color temperature adjustment	ضبط حرارة اللون
+	Color to mask	من اللون إلى قناع
+	Compute Bbox	حساب الصندوق المحيط
+	Compute Bridge Distance	حساب مسافة الجسر
+	Compute Curvature V2	حساب الانحناء (الإصدار 2)
+	Compute Irradiance	حساب الإشعاع
+	Compute Paths Lengths	حساب أطوال المسارات
+	Compute Pdf Emissive	حساب كثافة الاحتمال للمنبعث
+	Compute Pdf Ibl	حساب كثافة الاحتمال للبيئة
+	Compute Ray Direction	حساب اتجاه الشعاع
+	Compute Spline Distance	حساب مسافة المنحنى
+	Compute Spline Distance Iteration	دورة حساب مسافة المنحنى
+	Compute Spline Mapper Data	حساب بيانات مُسقِط المنحنى
+	Compute spline bridge data	حساب بيانات جسر المنحنى
+	Compute spline length init	تهيئة حساب طول المنحنى
+	Compute spline tangents	حساب مماسات المنحنى
+	Compute uniform distribution	حساب التوزيع المنتظم
+	Concrete 002	خرسانة 002
+	Concrete 005	خرسانة 005
+	Concrete 006	خرسانة 006
+	Concrete 010	خرسانة 010
+	Concrete 011	خرسانة 011
+	Concrete 044	خرسانة 044
+	Concrete 070	خرسانة 070
+	Concrete pavement	رصف خرساني
+	Contrast/luminosity color	التباين والإضاءة (ملوّن)
+	Contrast/luminosity grayscale	التباين والإضاءة (رمادي)
+	Convert Lab To Rgb	تحويل Lab إلى RGB
+	Convert Rgb To Lab	تحويل RGB إلى Lab
+	Convert to linear	تحويل إلى خطي
+	Convert to linear grayscale	تحويل إلى خطي (رمادي)
+	Convert to sRGB grayscale	تحويل إلى sRGB (رمادي)
+	Copy (Deprecated)	نسخ (متقادم)
+	Cracks weathering	تعتيق بالشقوق
+	Creased	مجعّد
+	Creased (Legacy)	مجعّد (قديم)
+	Creases Filter	مرشح التجاعيد
+	Create color palette (16)	إنشاء لوحة ألوان (16)
+	Crop And Transform	قص وتحويل
+	Crop And Transform Sub	قص وتحويل (فرعي)
+	Crop color	قص (ملوّن)
+	Crop grayscale	قص (رمادي)
+	Cross section	مقطع عرضي
+	Crystal 1	بلّور 1
+	Crystal 1 (Legacy)	بلّور 1 (قديم)
+	Crystal 2	بلّور 2
+	Crystal 2 (Legacy)	بلّور 2 (قديم)
+	Cube 3D	مكعب ثلاثي الأبعاد
+	Cube 3D G-Buffers	مخازن المكعب ثلاثي الأبعاد
+	Curvature smooth	انحناء ناعم
+	Curvature sobel	انحناء سوبل
+	Debug Find Cell	فحص إيجاد الخلية
+	Debug hit UV	فحص إصابة UV
+	Details to baked maps	من التفاصيل إلى خرائط مخبوزة
+	Diffuse/metallic/roughness to diffuse/specular/glossiness (Deprecated)	من الانتشار والمعدنية والخشونة إلى الانتشار والانعكاس واللمعان (متقادم)
+	Diffusion UV	انتشار UV
+	Diffusion color	انتشار (ملوّن)
+	Diffusion grayscale	انتشار (رمادي)
+	Directional blur	تمويه اتجاهي
+	Directional distance	مسافة اتجاهية
+	Directional leaks	تسربات اتجاهية
+	Directional noise (Legacy)	ضجيج اتجاهي (قديم)
+	Directional noise 1	ضجيج اتجاهي 1
+	Directional noise 2	ضجيج اتجاهي 2
+	Directional noise 3	ضجيج اتجاهي 3
+	Directional noise 4	ضجيج اتجاهي 4
+	Directional scratches	خدوش اتجاهية
+	Directional warp	التواء اتجاهي
+	Dirt	أوساخ
+	Dirt 1	أوساخ 1
+	Dirt 1 (Legacy)	أوساخ 1 (قديم)
+	Dirt 2	أوساخ 2
+	Dirt 2 (Legacy)	أوساخ 2 (قديم)
+	Dirt 3	أوساخ 3
+	Dirt 3 (Legacy)	أوساخ 3 (قديم)
+	Dirt 4	أوساخ 4
+	Dirt 4 (Legacy)	أوساخ 4 (قديم)
+	Dirt 5	أوساخ 5
+	Dirt 5 (Legacy)	أوساخ 5 (قديم)
+	Dirt 6 (Legacy)	أوساخ 6 (قديم)
+	Dirt gradient	تدرج الأوساخ
+	Dirt gradient (Legacy)	تدرج الأوساخ (قديم)
+	Displace spline (Curve)	إزاحة المنحنى
+	Dissolve	تذويب
+	Dot node	عقدة تمرير
+	Dot product	الضرب القياسي
+	Dripping rust	صدأ سائل
+	Dust	غبار
+	Edge blur	تمويه الحواف
+	Edge damages	تلف الحواف
+	Edge detect	كشف الحواف
+	Edge dirt	أوساخ الحواف
+	Edge notch	ثلم الحواف
+	Edge select	تحديد الحواف
+	Edge spatter	رذاذ الحواف
+	Edge speckle	تنقيط الحواف
+	Edge wear	اهتراء الحواف
+	Emboss highlight	إبراز النقش
+	Emboss shadow	ظل النقش
+	Emboss with gloss	نقش بلمعان
+	Environment Map Rescale	إعادة قياس خريطة البيئة
+	Exclusion (Deprecated)	استبعاد (متقادم)
+	Exposure preview	معاينة التعريض
+	Extend shape color	تمديد الشكل (ملوّن)
+	Extend shape grayscale	تمديد الشكل (رمادي)
+	Extended Material	مادة موسّعة
+	FXAA color	تنعيم الحواف FXAA (ملوّن)
+	FXAA grayscale	تنعيم الحواف FXAA (رمادي)
+	Fabric 002	قماش 002
+	Fabric 009	قماش 009
+	Fabric 025	قماش 025
+	Fabric weathering	تعتيق القماش
+	Facets To Paths	من الأوجه إلى مسارات
+	Facets To Paths 2	من الأوجه إلى مسارات 2
+	Facets to paths template	قالب من الأوجه إلى مسارات
+	Facets to paths template 2	قالب من الأوجه إلى مسارات 2
+	Facing normal	ناظم المواجهة
+	Fencing	سياج
+	Fiber glass edge wear	اهتراء حواف الألياف الزجاجية
+	Fibers 1	ألياف 1
+	Fibers 1 (Legacy)	ألياف 1 (قديم)
+	Fibers 2	ألياف 2
+	Fibers 2 (Legacy)	ألياف 2 (قديم)
+	Filter Mask	قناع المرشح
+	Filter Split Rgb A	مرشح فصل RGB وA
+	Filter Transformation	مرشح التحويل
+	Filter Transformation Grayscale	مرشح التحويل الرمادي
+	Flood Fill Main	التعبئة بالغمر (الرئيسية)
+	Flood Fill Step	خطوة التعبئة بالغمر
+	Flood Fill Step A	خطوة التعبئة أ
+	Flood Fill Step A Switch	مبدّل خطوة التعبئة أ
+	Flood Fill Step B	خطوة التعبئة ب
+	Flood fill mapper color	مُسقِط التعبئة بالغمر (ملوّن)
+	Flood fill mapper grayscale	مُسقِط التعبئة بالغمر (رمادي)
+	Flood fill to Bbox size	من التعبئة إلى حجم الصندوق
+	Flood fill to color	من التعبئة إلى لون
+	Flood fill to gradient	من التعبئة إلى تدرج
+	Flood fill to grayscale	من التعبئة إلى رمادي
+	Flood fill to index	من التعبئة إلى فهرس
+	Flood fill to position	من التعبئة إلى موضع
+	Flood fill to random color	من التعبئة إلى عشوائي (ملوّن)
+	Flood fill to random grayscale	من التعبئة إلى عشوائي (رمادي)
+	Fluid	سائل
+	Fluid (Legacy)	سائل (قديم)
+	Fractal sum 1	مجموع كسوري 1
+	Fractal sum 1 (Legacy)	مجموع كسوري 1 (قديم)
+	Fractal sum 2	مجموع كسوري 2
+	Fractal sum 2 (Legacy)	مجموع كسوري 2 (قديم)
+	Fractal sum 3	مجموع كسوري 3
+	Fractal sum 3 (Legacy)	مجموع كسوري 3 (قديم)
+	Fractal sum 4	مجموع كسوري 4
+	Fractal sum 4 (Legacy)	مجموع كسوري 4 (قديم)
+	Fractal sum base	أساس المجموع الكسوري
+	Fractal sum base (Legacy)	أساس المجموع الكسوري (قديم)
+	Function nodes/Cast	عقد الدوال/تحويل النوع
+	Function nodes/Comparison	عقد الدوال/مقارنة
+	Function nodes/Constant	عقد الدوال/ثوابت
+	Function nodes/Control	عقد الدوال/تحكم
+	Function nodes/Function	عقد الدوال/دالة
+	Function nodes/Logical	عقد الدوال/منطقية
+	Function nodes/Operator	عقد الدوال/معاملات
+	Function nodes/Samplers	عقد الدوال/أخذ العيّنات
+	Function nodes/Variables	عقد الدوال/متغيرات
+	Function nodes/Vector	عقد الدوال/متجهات
+	Fur 1	فرو 1
+	Fur 1 (Legacy)	فرو 1 (قديم)
+	Fur 2	فرو 2
+	Fur 2 (Legacy)	فرو 2 (قديم)
+	Fur 3	فرو 3
+	Fur 3 (Legacy)	فرو 3 (قديم)
+	Fur 4 (Legacy)	فرو 4 (قديم)
+	Gauss spots 2 (Legacy)	بقع غاوس 2 (قديم)
+	Gaussian 1	غاوسي 1
+	Gaussian 1 (Legacy)	غاوسي 1 (قديم)
+	Gaussian 2	غاوسي 2
+	Gaussian 2 (Legacy)	غاوسي 2 (قديم)
+	Gaussian noise	ضجيج غاوسي
+	Gaussian spots 1	بقع غاوسية 1
+	Gaussian spots 1 (Legacy)	بقع غاوسية 1 (قديم)
+	Gaussian spots 2	بقع غاوسية 2
+	Generate Splines On Splines	توليد منحنيات على منحنيات
+	Generate splines on splines preprocess	تحضير توليد منحنيات على منحنيات
+	Get Boolean	جلب قيمة منطقية
+	Get Float	جلب عدد عشري
+	Get Float2	جلب عشري ثنائي
+	Get Float3	جلب عشري ثلاثي
+	Get Float4	جلب عشري رباعي
+	Get Integer	جلب عدد صحيح
+	Get Integer2	جلب صحيح ثنائي
+	Get Integer3	جلب صحيح ثلاثي
+	Get Integer4	جلب صحيح رباعي
+	Get Max Coord	جلب أكبر إحداثي
+	Get String	جلب نص
+	Get intensity iteration	دورة جلب الشدة
+	Get number of valid paths	جلب عدد المسارات الصالحة
+	Get size color	جلب الحجم (ملوّن)
+	Get size grayscale	جلب الحجم (رمادي)
+	Get spline point coords	جلب إحداثيات نقاط المنحنى
+	Getmaxfromalpha V2	أقصى قيمة من ألفا (2)
+	Getmaxfromalpha V3	أقصى قيمة من ألفا (3)
+	Getoneparam	جلب معلمة واحدة
+	Glow Base	أساس التوهج
+	Glow color	توهج (ملوّن)
+	Glow grayscale	توهج (رمادي)
+	Gradient (Dynamic)	تدرج ديناميكي
+	Gradient 2 points	تدرج بنقطتين
+	Gradient axial	تدرج محوري
+	Gradient axial reflected	تدرج محوري معكوس
+	Gradient circular	تدرج دائري
+	Gradient linear	تدرج خطي
+	Gradient linear 1	تدرج خطي 1
+	Gradient linear 2	تدرج خطي 2
+	Gradient linear 3	تدرج خطي 3
+	Gradient map	خريطة التدرج
+	Gradient radial	تدرج شعاعي
+	Gravel	حصى
+	Grayscale conversion	التحويل إلى رمادي
+	Grayscale conversion advanced	التحويل إلى رمادي (متقدم)
+	Grease	شحم
+	Grid atlas color	أطلس شبكي (ملوّن)
+	Grid atlas grayscale	أطلس شبكي (رمادي)
+	Ground dirt	تراب الأرض
+	Grunge Damas	اتساخ دمشقي
+	Grunge concrete	اتساخ خرساني
+	Grunge galvanic large	اتساخ جلفاني كبير
+	Grunge galvanic small	اتساخ جلفاني صغير
+	Grunge leaks	تسربات متسخة
+	Grunge leaky paint	طلاء سائل متسخ
+	Grunge map 001	خريطة اتساخ 001
+	Grunge map 001 (Legacy)	خريطة اتساخ 001 (قديم)
+	Grunge map 002	خريطة اتساخ 002
+	Grunge map 002 (Legacy)	خريطة اتساخ 002 (قديم)
+	Grunge map 003	خريطة اتساخ 003
+	Grunge map 003 (Legacy)	خريطة اتساخ 003 (قديم)
+	Grunge map 004	خريطة اتساخ 004
+	Grunge map 004 (Legacy)	خريطة اتساخ 004 (قديم)
+	Grunge map 005	خريطة اتساخ 005
+	Grunge map 005 (Legacy)	خريطة اتساخ 005 (قديم)
+	Grunge map 006	خريطة اتساخ 006
+	Grunge map 006 (Legacy)	خريطة اتساخ 006 (قديم)
+	Grunge map 007	خريطة اتساخ 007
+	Grunge map 007 (Legacy)	خريطة اتساخ 007 (قديم)
+	Grunge map 008	خريطة اتساخ 008
+	Grunge map 008 (Legacy)	خريطة اتساخ 008 (قديم)
+	Grunge map 009	خريطة اتساخ 009
+	Grunge map 009 (Legacy)	خريطة اتساخ 009 (قديم)
+	Grunge map 010	خريطة اتساخ 010
+	Grunge map 010 (Legacy)	خريطة اتساخ 010 (قديم)
+	Grunge map 011	خريطة اتساخ 011
+	Grunge map 011 (Legacy)	خريطة اتساخ 011 (قديم)
+	Grunge map 012	خريطة اتساخ 012
+	Grunge map 012 (Legacy)	خريطة اتساخ 012 (قديم)
+	Grunge map 013	خريطة اتساخ 013
+	Grunge map 013 (Legacy)	خريطة اتساخ 013 (قديم)
+	Grunge map 014	خريطة اتساخ 014
+	Grunge map 014 (Legacy)	خريطة اتساخ 014 (قديم)
+	Grunge map 015	خريطة اتساخ 015
+	Grunge map 015 (Legacy)	خريطة اتساخ 015 (قديم)
+	Grunge rough dirty	اتساخ خشن قذر
+	Grunge rust fine	صدأ دقيق متسخ
+	Grunge scratches dirty	خدوش متسخة قذرة
+	Grunge scratches fine	خدوش متسخة دقيقة
+	Grunge scratches rough	خدوش متسخة خشنة
+	Grunge shavings	نشارة متسخة
+	Grunge splashes dusty	رشقات مغبرّة
+	Grunge spots	بقع متسخة
+	Grunge spots dirty	بقع قذرة
+	HDR merge	دمج HDR
+	HDR range viewer color	عارض مدى HDR (ملوّن)
+	HDR range viewer grayscale	عارض مدى HDR (رمادي)
+	HSL	تدرج اللون والتشبع والإضاءة
+	Hald CLUT	جدول ألوان Hald
+	Hard light (Deprecated)	إضاءة قوية (متقادم)
+	Hbao Mip	مستويات HBAO
+	Hbao Sample	عيّنة HBAO
+	Hbao Subsample	عيّنة فرعية HBAO
+	Height adjust	ضبط الارتفاع
+	Height blend	مزج بالارتفاع
+	Height extrude	بثق الارتفاع
+	Height map frequencies mapper	مُسقِط ترددات خريطة الارتفاع
+	Height normal blender	خالط الارتفاع والناظم
+	Height to normal world units	من الارتفاع إلى الناظم بوحدات العالم
+	Height to normal world units (Deprecated)	من الارتفاع إلى الناظم بوحدات العالم (متقادم)
+	Hemisphere	نصف كرة
+	Herb 1 (Legacy)	عشب 1 (قديم)
+	Highpass color	مرشح الترددات العالية (ملوّن)
+	Highpass grayscale	مرشح الترددات العالية (رمادي)
+	Histogram compute	حساب المدرج التكراري
+	Histogram equalize	موازنة المدرج التكراري
+	Histogram range	مدى المدرج التكراري
+	Histogram render	رسم المدرج التكراري
+	Histogram scan	مسح المدرج التكراري
+	Histogram select	تحديد من المدرج التكراري
+	Histogram shift	إزاحة المدرج التكراري
+	Horizontal lines (Legacy)	خطوط أفقية (قديم)
+	Horizontal max	الحد الأقصى الأفقي
+	Hotspot	نقطة ساخنة
+	ID extract color	استخلاص المعرّف (ملوّن)
+	ID to mask grayscale	من المعرّف إلى قناع (رمادي)
+	Ibl Irradiance	إشعاع إضاءة البيئة
+	Ibl Shadow	ظل إضاءة البيئة
+	Ibl Shadow Hq	ظل إضاءة البيئة عالي الجودة
+	Ibl Shadow Pass	مرحلة ظل إضاءة البيئة
+	Id Anisotropic Blur	تمويه متباين الاتجاه حسب المعرّف
+	Initial Iteration	الدورة الأولى
+	Initial iteration	الدورة الأولى
+	Inner glow	توهج داخلي
+	Inner shadow	ظل داخلي
+	Input color	دخل ملوّن
+	Input grayscale	دخل رمادي
+	Input value	دخل قيمة
+	Integer2	صحيح ثنائي
+	Integer3	صحيح ثلاثي
+	Integer4	صحيح رباعي
+	Invert color	عكس الألوان (ملوّن)
+	Invert grayscale	عكس الألوان (رمادي)
+	Is defined	هل هو معرَّف
+	Iterate	تكرار
+	Jump Flood Segment Iteration	دورة الغمر القفزي للقطع
+	Kmeans iteration	دورة تجميع المتوسطات
+	Leaks	تسربات
+	Leather wear	اهتراء الجلد
+	Leather weathering	تعتيق الجلد
+	Light Base	أساس الإضاءة
+	Lighting cancel high frequencies	إلغاء الإضاءة بالترددات العالية
+	Lighting cancel low frequencies	إلغاء الإضاءة بالترددات المنخفضة
+	Line light	ضوء خطي
+	Linear burn	حرق خطي
+	Linear sRGB to ACEScg	من sRGB الخطي إلى ACEScg
+	Linear sRGB to sRGB color	من sRGB الخطي إلى sRGB (ملوّن)
+	Linear sRGB to sRGB grayscale	من sRGB الخطي إلى sRGB (رمادي)
+	Liquid	سائل
+	Liquid (Legacy)	سائل (قديم)
+	Lod	مستوى التفاصيل
+	Logarithm base 2	لوغاريتم للأساس 2
+	Luminance highpass	ترددات السطوع العالية
+	MLV color	مرشح أقل تباين (ملوّن)
+	MLV grayscale	مرشح أقل تباين (رمادي)
+	Mainimpl	التنفيذ الرئيسي
+	Make it tile patch color	جعله قابلاً للتكرار بالرقع (ملوّن)
+	Make it tile patch grayscale	جعله قابلاً للتكرار بالرقع (رمادي)
+	Make it tile photo color	جعل الصورة قابلة للتكرار (ملوّن)
+	Make it tile photo grayscale	جعل الصورة قابلة للتكرار (رمادي)
+	Mask builder	منشئ الأقنعة
+	Mask builder (Deprecated)	منشئ الأقنعة (متقادم)
+	Mask to facets	من القناع إلى أوجه
+	Mask to paths	من القناع إلى مسارات
+	Mask to paths (Deprecated)	من القناع إلى مسارات (متقادم)
+	Material Composite Clone	تركيب المادة: استنساخ
+	Material Composite Shadows	تركيب المادة: ظلال
+	Material Composite Vectorgraphicsmask	تركيب المادة: قناع متجهي
+	Material adjustment blend	مزج تعديلات المادة
+	Material blend	مزج المواد
+	Material clone patch	رقعة استنساخ المادة
+	Material color blend	مزج لون المادة
+	Material composite	تركيب المواد
+	Material crop	قص المادة
+	Material height blend	مزج المواد بالارتفاع
+	Material mesh data blender	خالط المادة ببيانات المجسم
+	Material selector	محدد المادة
+	Material switch	مبدّل المادة
+	Material transform	تحويل المادة
+	Material transforms	تحويلات المادة
+	Max (Deprecated)	الأكبر (متقادم)
+	Max Ba	أكبر قيمة (Ba)
+	Median filter color	مرشح الوسيط (ملوّن)
+	Median filter grayscale	مرشح الوسيط (رمادي)
+	Mesh 1	شبكة 1
+	Mesh 1 (Legacy)	شبكة 1 (قديم)
+	Mesh 2	شبكة 2
+	Mesh 2 (Legacy)	شبكة 2 (قديم)
+	Mesh Lighter Base	أساس إضاءة المجسم
+	Mesh data combiner	دامج بيانات المجسم
+	Mesh material blender 2 inputs	خالط مواد المجسم بمدخلين
+	Mesh material blender 4 inputs	خالط مواد المجسم بأربعة مداخل
+	Mesh material blender 8 inputs	خالط مواد المجسم بثمانية مداخل
+	Mesh warper (Deprecated)	لاوي المجسم (متقادم)
+	Messy fibers 1	ألياف مبعثرة 1
+	Messy fibers 1 (Legacy)	ألياف مبعثرة 1 (قديم)
+	Messy fibers 2	ألياف مبعثرة 2
+	Messy fibers 2 (Legacy)	ألياف مبعثرة 2 (قديم)
+	Messy fibers 3	ألياف مبعثرة 3
+	Messy fibers 3 (Legacy)	ألياف مبعثرة 3 (قديم)
+	Messy fibers 4 (Legacy)	ألياف مبعثرة 4 (قديم)
+	Metal 002	معدن 002
+	Metal 003	معدن 003
+	Metal 006	معدن 006
+	Metal edge wear	اهتراء حواف المعدن
+	Metal plate 001	صفيحة معدنية 001
+	Metal plate 004	صفيحة معدنية 004
+	Metal weathering	تعتيق المعدن
+	Microscope view	منظر مجهري
+	Microscope view (Legacy)	منظر مجهري (قديم)
+	Min (Deprecated)	الأصغر (متقادم)
+	Min Max	الأصغر والأكبر
+	Min max	الأصغر والأكبر
+	Mip Max	أكبر قيمة عبر المستويات
+	Mip Max Step	خطوة أكبر قيمة عبر المستويات
+	Mipmap Generator	مولّد خرائط المستويات
+	Mipmap N from O (Color)	خريطة مستوى من أخرى (ملوّن)
+	Mirror color	مرآة (ملوّن)
+	Mirror grayscale	مرآة (رمادي)
+	Mlv Color Iteration	دورة أقل تباين (ملوّن)
+	Mlv Grayscale Iteration	دورة أقل تباين (رمادي)
+	Modify Spline Property Sub	تعديل خاصية المنحنى (فرعي)
+	Modify color palette	تعديل لوحة الألوان
+	Moisture noise	ضجيج الرطوبة
+	Moisture noise (Legacy)	ضجيج الرطوبة (قديم)
+	Moisture noise 1	ضجيج الرطوبة 1
+	Moisture noise 2	ضجيج الرطوبة 2
+	Mosaic color	فسيفساء (ملوّن)
+	Mosaic grayscale	فسيفساء (رمادي)
+	Moss	طحلب
+	Moss weathering	تعتيق بالطحلب
+	Multiangle to albedo	من زوايا متعددة إلى اللون الأساسي
+	Multiangle to normal	من زوايا متعددة إلى الناظم
+	Multiclone patch color	رقعة استنساخ متعددة (ملوّن)
+	Multiclone patch grayscale	رقعة استنساخ متعددة (رمادي)
+	Multicolor equalizer	معادل متعدد الألوان
+	Multicrop color	قص متعدد (ملوّن)
+	Multicrop grayscale	قص متعدد (رمادي)
+	Multidir. warp color	التواء متعدد الاتجاهات (ملوّن)
+	Multidir. warp grayscale	التواء متعدد الاتجاهات (رمادي)
+	Multimaterial blend	مزج مواد متعددة
+	Multiply (Deprecated)	ضرب (متقادم)
+	Multiswitch color	مبدّل متعدد (ملوّن)
+	Multiswitch grayscale	مبدّل متعدد (رمادي)
+	Nadir extract	استخلاص السمت السفلي
+	Nadir patch	رقعة السمت السفلي
+	Noise blend	مزج الضجيج
+	Noise disorder	اضطراب الضجيج
+	Noise upscale	تكبير الضجيج
+	Noise upscale 1	تكبير الضجيج 1
+	Noise upscale 2	تكبير الضجيج 2
+	Noise upscale 3	تكبير الضجيج 3
+	Non Uniform Blur Grayscale Sample	عيّنة تمويه غير منتظم رمادي
+	Non Uniform Blur Sample	عيّنة تمويه غير منتظم
+	Non-square transform color	تحويل غير مربع (ملوّن)
+	Non-square transform grayscale	تحويل غير مربع (رمادي)
+	Non-uniform blur color	تمويه غير منتظم (ملوّن)
+	Non-uniform blur grayscale	تمويه غير منتظم (رمادي)
+	Non-uniform dir. warp color	التواء اتجاهي غير منتظم (ملوّن)
+	Non-uniform dir. warp grayscale	التواء اتجاهي غير منتظم (رمادي)
+	Non-uniform histogram scan	مسح مدرج تكراري غير منتظم
+	Non-uniform rotation color	دوران غير منتظم (ملوّن)
+	Non-uniform rotation grayscale	دوران غير منتظم (رمادي)
+	Normal add	جمع النواظم
+	Normal blend	مزج النواظم
+	Normal color	ناظم (ملوّن)
+	Normal combine	دمج النواظم
+	Normal intensity	شدة الناظم
+	Normal invert	عكس الناظم
+	Normal mapper (Deprecated, use the standard normal filter instead)	مُسقِط الناظم (متقادم، استعمل مرشح الناظم القياسي)
+	Normal normalize	تطبيع الناظم
+	Normal sobel	ناظم سوبل
+	Normal sobel (Deprecated)	ناظم سوبل (متقادم)
+	Normal to height	من الناظم إلى الارتفاع
+	Normal to height HQ	من الناظم إلى الارتفاع (جودة عالية)
+	Normal transform	تحويل الناظم
+	Normal uncombine	فك دمج النواظم
+	Normal vector rotation	تدوير متجه الناظم
+	Normalize spline distance	تطبيع مسافة المنحنى
+	Occlusion	انسداد
+	Occlusion noise	ضجيج الانسداد
+	Old painted planks	ألواح خشبية مطلية قديمة
+	Outer glow	توهج خارجي
+	Overlay (Deprecated)	تراكب (متقادم)
+	PBR albedo safe color	لون أساسي آمن PBR (ملوّن)
+	PBR base color / metallic validate	التحقق من اللون الأساسي والمعدنية PBR
+	PBR dielectric F0	انعكاسية العازل F0
+	PBR metal reflectance	انعكاسية المعدن PBR
+	PBR render	تصيير PBR
+	PBR render (Deprecated)	تصيير PBR (متقادم)
+	PBR render mapping (Color)	إسقاط تصيير PBR (ملوّن)
+	PBR render mapping (Grayscale)	إسقاط تصيير PBR (رمادي)
+	PBR render mapping color	إسقاط تصيير PBR (ملوّن)
+	PBR render mapping grayscale	إسقاط تصيير PBR (رمادي)
+	Paint wear	اهتراء الطلاء
+	Panorama 3D position	موضع ثلاثي الأبعاد للبانوراما
+	Panorama rotation	تدوير البانوراما
+	Panorama shape	شكل البانوراما
+	Panoramic Lod	مستوى تفاصيل البانوراما
+	Paper 005	ورق 005
+	Paper path (Legacy)	مسار ورقي (قديم)
+	Parquet 1 (Legacy)	باركيه 1 (قديم)
+	Pass	تمرير
+	Pass Gray	تمرير رمادي
+	Pass Normal	تمرير الناظم
+	Pass Rgba	تمرير RGBA
+	Pass Uv	تمرير UV
+	Path 2D transform	تحويل المسار ثنائي الأبعاد
+	Path warp	التواء المسار
+	Paths polygon	مضلع المسارات
+	Paths preview	معاينة المسارات
+	Paths select	تحديد المسارات
+	Paths to spline	من المسارات إلى منحنى
+	Paths vertex processor	معالج رؤوس المسارات
+	Paths vertex processor simple	معالج رؤوس المسارات (مبسط)
+	Paths warp	التواء المسارات
+	Pattern find edges	إيجاد حواف النمط
+	Pattern find edges step	خطوة إيجاد حواف النمط
+	Pavement 1 (Legacy)	رصف 1 (قديم)
+	Perlin noise 1 (Legacy)	ضجيج بيرلن 1 (قديم)
+	Perlin noise 2 (Legacy)	ضجيج بيرلن 2 (قديم)
+	Perlin noise zoom (Legacy)	تكبير ضجيج بيرلن (قديم)
+	Physical sun/sky	شمس وسماء فيزيائية
+	Pin	دبوس
+	Pixel processor	معالج البكسل
+	Plane light	ضوء مستوٍ
+	Plasma	بلازما
+	Plasma (Legacy)	بلازما (قديم)
+	Point list	قائمة النقاط
+	Points preview	معاينة النقاط
+	Poisson Disc Iteration	دورة أقراص بواسون
+	Polar to cartesian color	من القطبي إلى الديكارتي (ملوّن)
+	Polar to cartesian grayscale	من القطبي إلى الديكارتي (رمادي)
+	Polygon 1	مضلع 1
+	Polygon 1 (Legacy)	مضلع 1 (قديم)
+	Polygon 2	مضلع 2
+	Polygon 2 (Legacy)	مضلع 2 (قديم)
+	Position To Normal	من الموضع إلى الناظم
+	Position debug	فحص الموضع
+	Post Effects	التأثيرات اللاحقة
+	Pow	الأس
+	Pow color	الأس (ملوّن)
+	Pow grayscale	الأس (رمادي)
+	Pp Template	قالب المعالجة اللاحقة
+	Pp Template 64c	قالب المعالجة اللاحقة 64c
+	Pp Template 64c Inst	نسخة قالب المعالجة اللاحقة 64c
+	Pp Template 64g	قالب المعالجة اللاحقة 64g
+	Pp Template 64g Inst	نسخة قالب المعالجة اللاحقة 64g
+	Pp Template Inst	نسخة قالب المعالجة اللاحقة
+	Premultiplied to straight	من المضروب مسبقاً إلى المباشر
+	Quad transform color	تحويل رباعي (ملوّن)
+	Quad transform grayscale	تحويل رباعي رمادي
+	Quad transform on path	تحويل رباعي على مسار
+	Quadrant	ربع
+	Quantize color	تكميم (ملوّن)
+	Quantize color (Simple)	تكميم اللون (مبسط)
+	Quantize grayscale	تكميم (رمادي)
+	RGBA merge	دمج RGBA
+	RGBA split	فصل RGBA
+	RT caustics base	أساس البؤر الضوئية
+	RT caustics color	بؤر ضوئية (ملوّن)
+	RT caustics grayscale	بؤر ضوئية (رمادي)
+	RT irradiance	إشعاع بتتبع الأشعة
+	RT shadows	ظلال بتتبع الأشعة
+	Radial blur color	تمويه شعاعي (ملوّن)
+	Radial blur grayscale	تمويه شعاعي (رمادي)
+	Random dirt	أوساخ عشوائية
+	Rattan	خيزران
+	Raytrace Position	موضع تتبع الأشعة
+	Raytraced Irradiance	إشعاع متتبَّع
+	Raytraced Irradiance Is	إشعاع متتبَّع (أخذ عيّنات مهم)
+	Raytraced Irradiance Is Pass 8	إشعاع متتبَّع (عيّنات مهمة، مرحلة 8)
+	Raytraced Irradiance Pass 8	إشعاع متتبَّع، مرحلة 8
+	Raytraced Specular	انعكاس متتبَّع
+	Raytraced Specular Pass 8	انعكاس متتبَّع، مرحلة 8
+	Reaction diffusion fast	تفاعل وانتشار سريع
+	Reaction-diffusion iteration	دورة التفاعل والانتشار
+	Relative to input PP	نسبةً إلى دخل المعالجة اللاحقة
+	Remap Sorting	ترتيب بإعادة التعيين
+	Remap sorting	ترتيب بإعادة التعيين
+	Reorder Seeds	إعادة ترتيب البذور
+	Replace color	استبدال اللون
+	Replace color range	استبدال نطاق لوني
+	Resample spline position	إعادة أخذ عيّنات موضع المنحنى
+	Road	طريق
+	Rock weathering	تعتيق الصخر
+	Rotate Environment	تدوير البيئة
+	Rough	خشن
+	Rough concrete with lines	خرسانة خشنة بخطوط
+	Rt Irradiance Primary	الإشعاع الأولي بتتبع الأشعة
+	Rt Irradiance Secondary	الإشعاع الثانوي بتتبع الأشعة
+	Rt Shadows Debug	فحص ظلال تتبع الأشعة
+	Rust weathering	تعتيق بالصدأ
+	SSS	تشتت تحت السطح
+	Safe transform color	تحويل آمن (ملوّن)
+	Safe transform grayscale	تحويل آمن (رمادي)
+	Sample Warping	التواء العيّنة
+	Sample color	عيّنة لون
+	Sample gray	عيّنة رمادية
+	Sat	جدول المساحات المجمّعة
+	Sat Iteration	دورة المساحات المجمّعة
+	Scalar multiplication	ضرب بعدد
+	Scatter on spline color	نثر على المنحنى (ملوّن)
+	Scatter on spline grayscale	نثر على المنحنى (رمادي)
+	Scatter splines on splines	نثر منحنيات على منحنيات
+	Scratches 1 (Legacy)	خدوش 1 (قديم)
+	Scratches 2	خدوش 2
+	Scratches 2 (Legacy)	خدوش 2 (قديم)
+	Scratches 3 (Legacy)	خدوش 3 (قديم)
+	Scratches 4 (Legacy)	خدوش 4 (قديم)
+	Scratches generator	مولّد الخدوش
+	Scratches generator (Legacy)	مولّد الخدوش (قديم)
+	Scratches generator anisotropy	مولّد خدوش متباينة الاتجاه
+	Scratches generator normal	مولّد خدوش الناظم
+	Screen (Deprecated)	شاشة (متقادم)
+	Season filter	مرشح الفصول
+	Season filter (Deprecated)	مرشح الفصول (متقادم)
+	Select spline sub	تحديد المنحنى (فرعي)
+	Selective dirt	أوساخ انتقائية
+	Sequence	تسلسل
+	Shadow Base	أساس الظل
+	Shadows (Deprecated)	ظلال (متقادم)
+	Shape (Legacy)	شكل (قديم)
+	Shape drop shadow color	ظل الشكل الساقط (ملوّن)
+	Shape drop shadow grayscale	ظل الشكل الساقط (رمادي)
+	Shape extrude	بثق الشكل
+	Shape glow color	توهج الشكل (ملوّن)
+	Shape glow grayscale	توهج الشكل (رمادي)
+	Shape light	إضاءة الشكل
+	Shape mapper	مُسقِط الأشكال
+	Shape splatter	نثر الأشكال
+	Shape splatter blend color	مزج نثر الأشكال (ملوّن)
+	Shape splatter blend grayscale	مزج نثر الأشكال (رمادي)
+	Shape splatter data extract	استخلاص بيانات نثر الأشكال
+	Shape splatter to mask	من نثر الأشكال إلى قناع
+	Shape splatter v2	نثر الأشكال (الإصدار 2)
+	Shape splatter v2 mapper color	مُسقِط نثر الأشكال (الإصدار 2) (ملوّن)
+	Shape splatter v2 mapper grayscale	مُسقِط نثر الأشكال (الإصدار 2) (رمادي)
+	Shape splatter v2 to mask	من نثر الأشكال (2) إلى قناع
+	Shape stroke color	حدّ الشكل (ملوّن)
+	Shape stroke grayscale	حدّ الشكل (رمادي)
+	Simple Material	مادة بسيطة
+	Skew color	إمالة (ملوّن)
+	Skew grayscale	إمالة (رمادي)
+	Slope blur color	تمويه حسب الميل (ملوّن)
+	Slope blur grayscale	تمويه حسب الميل (رمادي)
+	Smart auto tile	تكرار تلقائي ذكي
+	Snow	ثلج
+	Snow cover	غطاء ثلجي
+	Soft light (Deprecated)	إضاءة ناعمة (متقادم)
+	Sort By Blue	ترتيب حسب الأزرق
+	Sphere Displace	إزاحة الكرة
+	Sphere light	ضوء كروي
+	Splatter	نثر
+	Splatter circular (Legacy)	نثر دائري (قديم)
+	Splatter circular color	نثر دائري (ملوّن)
+	Splatter circular color (Legacy)	نثر دائري (ملوّن) (قديم)
+	Splatter circular grayscale	نثر دائري (رمادي)
+	Splatter color	نثر (ملوّن)
+	Spline (Cubic)	منحنى تكعيبي
+	Spline (Poly quadratic)	منحنى تربيعي متعدد
+	Spline (Quadratic)	منحنى تربيعي
+	Spline 2D transform	تحويل المنحنى ثنائي الأبعاد
+	Spline Render Position	موضع رسم المنحنى
+	Spline append	إلحاق منحنى
+	Spline bridge (2 splines)	جسر المنحنيات (منحنيان)
+	Spline bridge (List)	جسر المنحنيات (قائمة)
+	Spline bridge (list) (Deprecated)	جسر المنحنيات (قائمة) (متقادم)
+	Spline bridge mapper base	أساس مُسقِط جسر المنحنى
+	Spline bridge mapper color	مُسقِط جسر المنحنى (ملوّن)
+	Spline bridge mapper grayscale	مُسقِط جسر المنحنى (رمادي)
+	Spline circle	دائرة منحنية
+	Spline fill	تعبئة المنحنى
+	Spline flow mapper	مُسقِط جريان المنحنى
+	Spline mapper base	أساس مُسقِط المنحنى
+	Spline mapper color	مُسقِط المنحنى (ملوّن)
+	Spline mapper grayscale	مُسقِط المنحنى (رمادي)
+	Spline merge list	دمج قائمة المنحنيات
+	Spline morph	تحويل شكل المنحنى
+	Spline render	رسم المنحنى
+	Spline sample height	أخذ ارتفاع المنحنى
+	Spline sample thickness	أخذ سماكة المنحنى
+	Spline select	تحديد المنحنى
+	Spline warp	التواء بالمنحنى
+	Spline warp sub	التواء بالمنحنى (فرعي)
+	Spot emboss	نقش موضعي
+	Stains	لطخات
+	Starburst	انفجار نجمي
+	Straight to premultiplied	من المباشر إلى المضروب مسبقاً
+	Straighten horizon	تعديل الأفق
+	String	نص
+	Stripes	أشرطة
+	Stripes (Legacy)	أشرطة (قديم)
+	Stroke Base	أساس الحدّ
+	Subtract (Deprecated)	طرح (متقادم)
+	Summed Area Table	جدول المساحات المجمّعة
+	Summed Area Table Iteration	دورة المساحات المجمّعة
+	Summed area table	جدول المساحات المجمّعة
+	Sun bleach	بهتان الشمس
+	Surface brush	فرشاة السطح
+	Swirl color	دوامة (ملوّن)
+	Swirl grayscale	دوامة (رمادي)
+	Switch	مبدّل
+	Switch color	مبدّل (ملوّن)
+	Switch grayscale	مبدّل (رمادي)
+	Swizzle Float1	إعادة ترتيب العشري 1
+	Swizzle Float2	إعادة ترتيب العشري 2
+	Swizzle Float3	إعادة ترتيب العشري 3
+	Swizzle Float4	إعادة ترتيب العشري 4
+	Swizzle Integer1	إعادة ترتيب الصحيح 1
+	Swizzle Integer2	إعادة ترتيب الصحيح 2
+	Swizzle Integer3	إعادة ترتيب الصحيح 3
+	Swizzle Integer4	إعادة ترتيب الصحيح 4
+	Symmetry	تناظر
+	Symmetry slice	تناظر القطاعات
+	Tile generator (Legacy)	مولّد البلاط (قديم)
+	Tile generator color	مولّد البلاط (ملوّن)
+	Tile generator color (Legacy)	مولّد البلاط (ملوّن) (قديم)
+	Tile generator grayscale	مولّد البلاط (رمادي)
+	Tile random (Legacy)	بلاط عشوائي (قديم)
+	Tile random 2	بلاط عشوائي 2
+	Tile random color	بلاط عشوائي (ملوّن)
+	Tile random color (Legacy)	بلاط عشوائي (ملوّن) (قديم)
+	Tile random grayscale	بلاط عشوائي (رمادي)
+	Tile sampler (Legacy)	أخذ عيّنات البلاط (قديم)
+	Tile sampler color	أخذ عيّنات البلاط (ملوّن)
+	Tile sampler color (Legacy)	أخذ عيّنات البلاط (ملوّن) (قديم)
+	Tile sampler grayscale	أخذ عيّنات البلاط (رمادي)
+	Tileable material to mesh material	من مادة متكررة إلى مادة مجسم
+	Tiles 002	بلاط 002
+	Tiles 003	بلاط 003
+	Tiles 008	بلاط 008
+	Tiles 011	بلاط 011
+	Tiles 025	بلاط 025
+	To Float2	إلى عشري ثنائي
+	To Float3	إلى عشري ثلاثي
+	To Float4	إلى عشري رباعي
+	To Integer2	إلى صحيح ثنائي
+	To Integer3	إلى صحيح ثلاثي
+	To Integer4	إلى صحيح رباعي
+	Transform from center	تحويل من المركز
+	Transform to center color	تحويل إلى المركز (ملوّن)
+	Transform to center grayscale	تحويل إلى المركز (رمادي)
+	Transformation 2D	تحويل ثنائي الأبعاد
+	Trapezoid transform color	تحويل شبه منحرف (ملوّن)
+	Trapezoid transform grayscale	تحويل شبه منحرف (رمادي)
+	Triangle grid base	أساس الشبكة المثلثية
+	Triangle grid color	شبكة مثلثية (ملوّن)
+	Triangle grid grayscale	شبكة مثلثية (رمادي)
+	Triplanar	إسقاط ثلاثي المستويات
+	Triplanar color	إسقاط ثلاثي المستويات (ملوّن)
+	Triplanar grayscale	إسقاط ثلاثي المستويات (رمادي)
+	UV mapper color	مُسقِط UV (ملوّن)
+	UV mapper grayscale	مُسقِط UV (رمادي)
+	Uber emboss	نقش شامل
+	Uniform Color Float3	لون موحد ثلاثي
+	Uniform color	لون موحد
+	Untitled_graph	مخطط بلا اسم
+	Value processor	معالج القيم
+	Vector Integer2	متجه صحيح ثنائي
+	Vector Integer3	متجه صحيح ثلاثي
+	Vector Integer4	متجه صحيح رباعي
+	Vector Shadow Pass	مرحلة ظل المتجه
+	Vector morph color	تحويل شكل متجهي (ملوّن)
+	Vector morph grayscale	تحويل شكل متجهي (رمادي)
+	Vector warp color	التواء متجهي (ملوّن)
+	Vector warp grayscale	التواء متجهي (رمادي)
+	Vertical noise (Legacy)	ضجيج عمودي (قديم)
+	View Color Palette Sub	عرض لوحة الألوان (فرعي)
+	View color palette	عرض لوحة الألوان
+	Voronoi	فورونوي
+	Voronoi fractal	فورونوي كسوري
+	Voxel surface render pass	مرحلة تصيير سطح الفوكسل
+	Water level	منسوب الماء
+	Waveform 1	شكل موجي 1
+	Weave 1	نسيج 1
+	Weave 1 (Legacy)	نسيج 1 (قديم)
+	Weave 2	نسيج 2
+	Weave 2 (Legacy)	نسيج 2 (قديم)
+	Weave 3 (Legacy)	نسيج 3 (قديم)
+	Weave 4 (Legacy)	نسيج 4 (قديم)
+	Weave generator	مولّد النسيج
+	Weave generator (Legacy)	مولّد النسيج (قديم)
+	While loop	حلقة شرطية
+	White noise	ضجيج أبيض
+	White noise fast	ضجيج أبيض سريع
+	Wood american cherry	خشب الكرز الأمريكي
+	Wood fibers 1 (Legacy)	ألياف الخشب 1 (قديم)
+	Wood fibers 2 (Legacy)	ألياف الخشب 2 (قديم)
+	Wood weathering (Deprecated)	تعتيق الخشب (متقادم)
+	grid to scanline	من الشبكة إلى خطوط المسح
+	poisson disc	أقراص بواسون
+	sRGB to ACEScg	من sRGB إلى ACEScg
+	sRGB to linear sRGB color	من sRGB إلى sRGB الخطي (ملوّن)
+	sRGB to linear sRGB grayscale	من sRGB إلى sRGB الخطي (رمادي)
+	scanline to z order	من خطوط المسح إلى ترتيب Z
+	shape splatter compute normal	حساب ناظم نثر الأشكال

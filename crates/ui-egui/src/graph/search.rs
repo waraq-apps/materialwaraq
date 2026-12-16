@@ -80,7 +80,7 @@ pub(crate) fn candidates(app: &MaterialWaraqApp, function: Option<&FunctionEdito
                 {
                     let group = entry.category.rsplit('/').next().unwrap_or(&entry.category).to_string();
                     let pick = SearchPick::Function(FunctionLibraryDrag::Instance { package: package.clone(), graph: graph.clone() });
-                    entries.push((entry.id.clone(), SearchCandidate { label: entry.label.clone(), group, pick }));
+                    entries.push((entry.id.clone(), SearchCandidate { label: crate::i18n::tr(&entry.label).to_string(), group, pick }));
                 }
             }
             let mut seen = BTreeSet::new();

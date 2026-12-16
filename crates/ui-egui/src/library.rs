@@ -530,7 +530,7 @@ impl Pictures<'_> {
 
 /// The tooltip of an entry: its name, category and description, then why the open graph can't take it.
 fn entry_tooltip(target: &LibraryTarget, entry: &LibraryEntry) -> String {
-    let mut tip = format!("{}\n{}", entry.label, tr(&entry.category));
+    let mut tip = format!("{}\n{}", tr(&entry.label), tr(&entry.category));
     if !entry.description.is_empty() {
         tip.push_str(&format!("\n\n{}", entry.description));
     }
@@ -623,7 +623,7 @@ fn items(app: &mut MaterialWaraqApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry
             .drag_payload(function_drag)
             .show_items(ui, &rows, &mut |id, _| {
                 let Some(entry) = rows.get(id) else { return ListRow::new("") };
-                let mut row = ListRow::new(entry.label.clone()).tooltip(entry_tooltip(target, entry));
+                let mut row = ListRow::new(tr(&entry.label).to_string()).tooltip(entry_tooltip(target, entry));
                 row = match pictures.of(entry) {
                     Some(paint) => row.thumb(ThumbSize::Small, paint),
                     None => row.icon(IconSpec::svg(entry_icon(entry))),
@@ -653,7 +653,7 @@ fn items(app: &mut MaterialWaraqApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry
             .drag_payload(function_drag)
             .show_items(ui, &rows, &mut |id, _| {
                 let Some(entry) = rows.get(id) else { return Tile::new("") };
-                let mut tile = Tile::new(entry.label.clone()).tooltip(entry_tooltip(target, entry)).hue(DataColor::new(rgba_color(hue(entry))));
+                let mut tile = Tile::new(tr(&entry.label).to_string()).tooltip(entry_tooltip(target, entry)).hue(DataColor::new(rgba_color(hue(entry))));
                 tile = match pictures.of(entry) {
                     Some(paint) => tile.thumb(ThumbAspect::SQUARE, paint),
                     None => tile.icon(entry_icon(entry)),
