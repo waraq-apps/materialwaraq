@@ -1953,3 +1953,228 @@ aboutDialog.title	About {app}	حول {app}
 	[0, 1] to [1, 0]	من [0, 1] إلى [1, 0]
 	[0,1] to [0,1,0]	من [0,1] إلى [0,1,0]
 	[a,b] to [0,1]	من [a,b] إلى [0,1]
+	1<<N / 2Pow (16bits)	1<<N / اثنان أس (16 بت)
+	1>>N / 0.5^N (16bits)	1>>N / 0.5^N (16 بت)
+	2 Pi	ضعف ط
+	ACES tonemapper	مُطابق النغمات ACES
+	AND_float	و (عشري)
+	AgX tonemapper	مُطابق النغمات AgX
+	Average Float1	متوسط عشري
+	Average Float2	متوسط عشري ثنائي
+	Average Float3	متوسط عشري ثلاثي
+	Average Float4	متوسط عشري رباعي
+	Axis helper	مساعد المحاور
+	BBoxIntersectBBox	تقاطع صندوقين محيطين
+	Bend (inexact)	ثني (تقريبي)
+	BlendBBox	مزج الصناديق المحيطة
+	Boolean to Float1	من منطقي إلى عشري
+	Box frame	إطار صندوقي
+	Capped cone	مخروط مغلق
+	Capped cone 2 points	مخروط مغلق بنقطتين
+	Capped torus	طارة مغلقة
+	Capsule	كبسولة
+	Cartesian to polar	من الديكارتي إلى القطبي
+	Count to size	من العدد إلى الحجم
+	Cross product	الضرب الاتجاهي
+	Cross product Vec2	الضرب الاتجاهي لمتجه ثنائي
+	Cylinder 2 points	أسطوانة بنقطتين
+	Cylinder Y axis	أسطوانة على المحور Y
+	Degrees to radians	من الدرجات إلى الراديان
+	Degrees to turns	من الدرجات إلى الدورات
+	Direction to normal	من الاتجاه إلى الناظم
+	Directional offset	إزاحة اتجاهية
+	Disorder	اضطراب
+	Distance Float2	مسافة عشري ثنائي
+	Distance Float3	مسافة عشري ثلاثي
+	Ease in circ	تسارع في البداية دائري
+	Ease in cubic	تسارع في البداية تكعيبي
+	Ease in expo	تسارع في البداية أسي
+	Ease in out circ	تسارع في الطرفين دائري
+	Ease in out cubic	تسارع في الطرفين تكعيبي
+	Ease in out expo	تسارع في الطرفين أسي
+	Ease in out quad	تسارع في الطرفين تربيعي
+	Ease in out quart	تسارع في الطرفين رباعي
+	Ease in out quint	تسارع في الطرفين خماسي
+	Ease in out sine	تسارع في الطرفين جيبي
+	Ease in quad	تسارع في البداية تربيعي
+	Ease in quart	تسارع في البداية رباعي
+	Ease in quint	تسارع في البداية خماسي
+	Ease in sine	تسارع في البداية جيبي
+	Ease out circ	تسارع في النهاية دائري
+	Ease out cubic	تسارع في النهاية تكعيبي
+	Ease out expo	تسارع في النهاية أسي
+	Ease out quad	تسارع في النهاية تربيعي
+	Ease out quart	تسارع في النهاية رباعي
+	Ease out quint	تسارع في النهاية خماسي
+	Ease out sine	تسارع في النهاية جيبي
+	Ellipsoid	مجسم إهليلجي
+	Elongate	إطالة
+	Elongated cylinder	أسطوانة مطوّلة
+	EmptyBBox	صندوق محيط فارغ
+	Equality Float2	تساوي عشري ثنائي
+	Equality Float3	تساوي عشري ثلاثي
+	Equality Float4	تساوي عشري رباعي
+	Equality boolean	تساوي منطقي
+	EulerAnglesToVector	من زوايا أويلر إلى متجه
+	EvalBezier	حساب بيزييه
+	EvalParam	حساب المعامل
+	EvalSunWl	حساب طيف الشمس
+	Even count	عدد زوجي
+	EvenSize	حجم زوجي
+	Flat arc	قوس مسطح
+	Fmod	باقي القسمة العشرية
+	Frac	الجزء الكسري
+	Global random	عشوائي عام
+	HCL to RGB	من HCL إلى RGB
+	HSI to RGB	من HSI إلى RGB
+	HSL offset	إزاحة HSL
+	HSL to RGB	من HSL إلى RGB
+	HSV to RGB	من HSV إلى RGB
+	Height balance	موازنة الارتفاع
+	Hejl tonemapper	مُطابق النغمات Hejl
+	Helix (approx.)	لولب (تقريبي)
+	Helper union	اتحاد مساعد
+	Hexagonal prism	موشور سداسي
+	Horizontal grid	شبكة أفقية
+	IBLSpecularContribution	مساهمة انعكاس البيئة
+	IBLSpecularContributionSample	عيّنة مساهمة انعكاس البيئة
+	Infinite ground plane	مستوى أرضي لانهائي
+	Infinite plane	مستوى لانهائي
+	Intersect union	تقاطع واتحاد
+	Intersect union simple	تقاطع واتحاد بسيط
+	Intersection smooth	تقاطع ناعم
+	Intersection surface	سطح التقاطع
+	Is closest	هل هو الأقرب
+	Length Float2	طول عشري ثنائي
+	Length Float3	طول عشري ثلاثي
+	Level Infos	معلومات المستويات
+	Linear to sRGB	من الخطي إلى sRGB
+	Linear to sRGB (Luminance)	من الخطي إلى sRGB (السطوع)
+	Ln	اللوغاريتم الطبيعي
+	MSbit / Int Log2 (16bits)	أعلى بت / لوغاريتم 2 (16 بت)
+	Matrix invert	عكس المصفوفة
+	Matrix invert 2x2	عكس مصفوفة 2x2
+	Matrix multiply	ضرب المصفوفات
+	MaxFunction	دالة الأكبر
+	MaxFunctionFromAlpha	دالة الأكبر من ألفا
+	Merge Float3	دمج عشري ثلاثي
+	Merge Float4	دمج عشري رباعي
+	Morph	تحويل الشكل
+	Negate Float1 (Deprecated)	سالب عشري (متقادم)
+	Non-square expansion UV scale	مقياس UV للتوسيع غير المربع
+	Non-square output size	حجم خرج غير مربع
+	Normal distribution	التوزيع الطبيعي
+	Normal to cos-sin	من الناظم إلى جيب وتمام
+	Normalize Vec2	تطبيع متجه ثنائي
+	Normalize Vec3	تطبيع متجه ثلاثي
+	Normalize Vec4	تطبيع متجه رباعي
+	Not equal Float2	عدم تساوي عشري ثنائي
+	Not equal Float3	عدم تساوي عشري ثلاثي
+	Not equal Float4	عدم تساوي عشري رباعي
+	Not equal boolean	عدم تساوي منطقي
+	Odd count	عدد فردي
+	OddSize	حجم فردي
+	Offset P	إزاحة النقطة
+	One minus	واحد ناقص
+	Orthogonal Vec2	متعامد متجه ثنائي
+	Out of bounds	خارج الحدود
+	Out of bounds Float2	خارج الحدود (ثنائي)
+	Parity test	اختبار الزوجية
+	Patch	رقعة
+	Pi	ط
+	Plane frame	إطار مستوٍ
+	Plane infinite	مستوى لانهائي
+	Polar to cartesian	من القطبي إلى الديكارتي
+	PolarToCarthesian	من القطبي إلى الديكارتي
+	Pow (Deprecated)	الأس (متقادم)
+	Pyramid square	هرم مربع القاعدة
+	Quaternion axis angle	رباعي من محور وزاوية
+	RGB chroma 2 polar	لونية RGB (قطبية 2)
+	RGB chroma hexagonal	لونية RGB سداسية
+	RGB hue 2 polar	تدرج RGB (قطبي 2)
+	RGB hue hexagonal	تدرج RGB سداسي
+	RGB lightness average	إضاءة RGB بالمتوسط
+	RGB lightness bi-hexcone	إضاءة RGB ثنائية المخروط
+	RGB lightness hexcone	إضاءة RGB مخروطية
+	RGB lightness luma Rec. 601	إضاءة RGB وفق Rec. 601
+	RGB lightness luma Rec. 709	إضاءة RGB وفق Rec. 709
+	RGB saturation HSI	تشبع RGB وفق HSI
+	RGB saturation HSL	تشبع RGB وفق HSL
+	RGB saturation HSV	تشبع RGB وفق HSV
+	RGB to HCL	من RGB إلى HCL
+	RGB to HSI	من RGB إلى HSI
+	RGB to HSL	من RGB إلى HSL
+	RGB to HSV	من RGB إلى HSV
+	Random color	لون عشوائي
+	Random luminosity	سطوع عشوائي
+	Reflect	انعكاس
+	Repeat mirror range	تكرار معكوس للمدى
+	Rock	صخر
+	Rotate 2D	تدوير ثنائي الأبعاد
+	Rotate P	تدوير النقطة
+	Rotate Vec2	تدوير متجه ثنائي
+	Rotate Vec2 (Radian)	تدوير متجه ثنائي (راديان)
+	Rotation matrix	مصفوفة الدوران
+	Round Float1	تقريب عشري
+	Rounding	تدوير الحواف
+	Saturate	حصر بين 0 و1
+	Saturate Float2	حصر عشري ثنائي
+	Sawtooth wave	موجة سن المنشار
+	Scalar division Float2	قسمة على عدد عشري ثنائي
+	Scalar division Float3	قسمة على عدد عشري ثلاثي
+	Scalar division Float4	قسمة على عدد عشري رباعي
+	Scale matrix	مصفوفة القياس
+	Scanline++	خط المسح++
+	Scanline++Auto	خط المسح++ التلقائي
+	Set color	تعيين اللون
+	Set helper color	تعيين لون المساعد
+	Set ior	تعيين معامل الانكسار
+	Set material	تعيين المادة
+	Set material ID	تعيين معرّف المادة
+	Set metalness	تعيين المعدنية
+	Set roughness	تعيين الخشونة
+	Shell	قشرة
+	Sign	الإشارة
+	Smallest_Brick	أصغر طوبة
+	Smoothstep	انتقال ناعم
+	Subtraction smooth 	طرح ناعم
+	Switch Float1 2 inputs	مبدّل عشري بمداخل 2
+	Switch Float1 4 inputs	مبدّل عشري بمداخل 4
+	Switch Float1 8 inputs	مبدّل عشري بمداخل 8
+	Switch Float2 2 inputs	مبدّل عشري ثنائي بمداخل 2
+	Switch Float2 4 inputs	مبدّل عشري ثنائي بمداخل 4
+	Switch Float2 8 inputs	مبدّل عشري ثنائي بمداخل 8
+	Switch Float3 2 inputs	مبدّل عشري ثلاثي بمداخل 2
+	Switch Float3 4 inputs	مبدّل عشري ثلاثي بمداخل 4
+	Switch Float3 8 inputs	مبدّل عشري ثلاثي بمداخل 8
+	Switch Float4 2 inputs	مبدّل عشري رباعي بمداخل 2
+	Switch Float4 4 inputs	مبدّل عشري رباعي بمداخل 4
+	Switch Float4 8 inputs	مبدّل عشري رباعي بمداخل 8
+	Switch Integer1 2 inputs	مبدّل صحيح بمداخل 2
+	Switch Integer1 4 inputs	مبدّل صحيح بمداخل 4
+	Switch Integer1 8 inputs	مبدّل صحيح بمداخل 8
+	Switch Integer2 2 inputs	مبدّل صحيح ثنائي بمداخل 2
+	Switch Integer2 4 inputs	مبدّل صحيح ثنائي بمداخل 4
+	Switch Integer2 8 inputs	مبدّل صحيح ثنائي بمداخل 8
+	Switch Integer3 2 inputs	مبدّل صحيح ثلاثي بمداخل 2
+	Switch Integer4 2 inputs	مبدّل صحيح رباعي بمداخل 2
+	Switch Integer4 4 inputs	مبدّل صحيح رباعي بمداخل 4
+	Switch Integer4 8 inputs	مبدّل صحيح رباعي بمداخل 8
+	Symmetry helper	مساعد التناظر
+	Temperature to RGB	من الحرارة إلى RGB
+	Temperature to RGB fit	من الحرارة إلى RGB (تقريب)
+	Tile matrix	مصفوفة التبليط
+	Transform (quaternion)	تحويل (رباعي)
+	Transform matrix	مصفوفة التحويل
+	Triangle wave	موجة مثلثية
+	TriangleBBox	الصندوق المحيط بالمثلث
+	Truncate Float1	اقتطاع عشري
+	Turns to degrees	من الدورات إلى الدرجات
+	Twist (inexact)	لي (تقريبي)
+	Union chamfer	اتحاد مشطوف
+	Union smooth	اتحاد ناعم
+	Union stairs	اتحاد متدرج
+	XOR	أو الحصرية
+	XOR_float	أو الحصرية (عشري)
+	sRGB to linear	من sRGB إلى خطي
+	sRGB to linear (Luminance)	من sRGB إلى خطي (السطوع)
