@@ -45,8 +45,7 @@ fn waraq_arabic_screens() {
         .into_iter()
         .flat_map(|entry| [entry.label, entry.category])
         .collect();
-    std::fs::create_dir_all("../../waraq-render").expect("render folder");
-    std::fs::write("../../waraq-render/labels.txt", labels.into_iter().collect::<Vec<_>>().join("\n")).expect("labels");
+    std::fs::write(out_dir().join("labels.txt"), labels.into_iter().collect::<Vec<_>>().join("\n")).expect("labels");
     save(&mut app("ar", |_| {}), "01-main-ar");
     assert_eq!(i18n::current().code, "ar", "Arabic is offered and applied");
     save(&mut app("ar", |app| app.ui.windows.about = true), "02-about-ar");
