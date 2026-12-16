@@ -57,6 +57,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: tests
+      - uses: actions/checkout@v4
+        with:
+          repository: waraq-apps/waraq-libs
+          ref: arabic-check-v1
+          path: .waraq-libs
+          persist-credentials: false
+      - name: Arabic render check (shared)
+        shell: bash
+        run: bash .waraq-libs/tools/arabic-check/run.sh Cargo.toml
       - name: Arabic and English renders
         shell: pwsh
         run: |
