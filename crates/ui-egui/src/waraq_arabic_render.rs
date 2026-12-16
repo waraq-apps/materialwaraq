@@ -30,6 +30,16 @@ fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'st
     setup(&mut app);
     let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).wgpu().build_eframe(|cc| {
         MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        // egui's own debug warnings are written with an emoji: keep a face for it so the
+        // picture shows the warning instead of the run stopping on a missing glyph.
+        if let Some(face) = egui::FontDefinitions::default().font_data.get("NotoEmoji-Regular") {
+            use egui::epaint::text::{FontInsert, FontPriority, InsertFontFamily};
+            cc.egui_ctx.add_font(FontInsert::new(
+                "render-emoji",
+                egui::FontData::clone(face),
+                vec![InsertFontFamily { family: egui::FontFamily::Monospace, priority: FontPriority::Lowest }],
+            ));
+        }
         app
     });
     harness.run_steps(12);
