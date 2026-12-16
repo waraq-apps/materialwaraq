@@ -75,7 +75,7 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
     }
     let blurb =
         tr("Node-based procedural materials, built in pure Rust.").to_owned();
-    let info = AboutInfo::new(crate::os_window::name_for(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg("MaterialWaraq", include_bytes!("../../../assets/app-icon/materialcraft.svg")));
+    let info = AboutInfo::new(crate::os_window::display_name(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0").mark(AboutImage::svg(crate::os_window::display_name(identity), include_bytes!("../../../assets/app-icon/materialcraft.svg")));
 
     let mut open = true;
     let shown = AboutDialog::new(&info, &Credits::default()).opened(Bind::bound(&mut open)).show(ui);

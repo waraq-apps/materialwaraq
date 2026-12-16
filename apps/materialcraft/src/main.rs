@@ -289,7 +289,7 @@ fn main() {
     use craft_window::policy;
     let window_frame = policy::decide_for(craft_window::Prefix::new("MATERIALCRAFT"), policy::Backend::from_env(), policy::TitleBarPref::Integrated);
     let mut viewport = policy::apply(
-        egui::ViewportBuilder::default().with_title(os_window::name_for(os_window::identity())).with_inner_size(DEFAULT_SIZE).with_min_inner_size(MIN_SIZE),
+        egui::ViewportBuilder::default().with_title(if nightly { os_window::name_for(os_window::identity()).to_owned() } else { os_window::ARABIC_NAME.to_owned() }).with_inner_size(DEFAULT_SIZE).with_min_inner_size(MIN_SIZE),
         &window_frame.frame,
     );
     // Stable keeps eframe's implicit app id, so its saved layout stays where it is; a Nightly
@@ -364,8 +364,8 @@ fn main() {
             }
             // Waraq licence lock: sign-in / code screens fill the window until the plan allows use.
             // The owner plan never locks.
-            let gate = Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::Refuse), AppName::new("MaterialWaraq", ARABIC_NAME));
-            Ok(Box::new(Gated { app, gate }))
+            let gate = Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::Refuse), AppName::new("MaterialWaraq", materialcraft_ui_egui::os_window::ARABIC_NAME));
+            Ok(Box::new(Gated { app, gate, title: String::new() }))
         }),
     );
     // This is a controlled return: a handled startup error is not an abnormal exit. The exit hook
@@ -379,13 +379,12 @@ fn main() {
     }
 }
 
-/// PLACEHOLDER: the approved Arabic product name is not decided yet. This is the only place to change.
-const ARABIC_NAME: &str = "مواد ورق";
-
 /// The app behind the Waraq licence gate: every eframe hook goes to the app, and the gate draws first.
 struct Gated {
     app: MaterialCraftApp,
     gate: Gate,
+    /// The window title last sent (it follows the interface language).
+    title: String,
 }
 
 impl eframe::App for Gated {
@@ -405,6 +404,11 @@ impl eframe::App for Gated {
         eframe::App::logic(&mut self.app, ctx, frame);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let title = os_window::display_name(os_window::identity());
+        if title != self.title {
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.title = title;
+        }
         let lang = if materialcraft_ui_egui::i18n::current().code == "ar" { Lang::Ar } else { Lang::En };
         if self.gate.show(ui, lang) == Access::Blocked {
             return; // the gate drew its own screen

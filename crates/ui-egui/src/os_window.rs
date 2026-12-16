@@ -46,6 +46,22 @@ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     }
 }
 
+/// The approved Arabic product name (Aaref, 16 Dec 2026).
+pub const ARABIC_NAME: &str = "مواد ورق";
+
+/// The name shown to people (window title, About): Arabic while the interface is Arabic. Folders, ids and
+/// storage keep the Latin [`name_for`].
+pub fn display_name(identity: LaunchIdentity) -> String {
+    let latin = name_for(identity);
+    if crate::i18n::current().code != "ar" {
+        return latin.to_owned();
+    }
+    match identity {
+        LaunchIdentity::Stable => ARABIC_NAME.to_owned(),
+        LaunchIdentity::NightlyV1 => format!("{ARABIC_NAME} Nightly"),
+    }
+}
+
 pub fn stable_services_for(identity: LaunchIdentity) -> bool {
     matches!(identity, LaunchIdentity::Stable)
 }
