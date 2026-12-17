@@ -89,7 +89,7 @@ fn wide(range: RangeInclusive<f32>) -> RangeInclusive<f64> {
 /// The button that opens the displacement sliders: how far the height output raises the mesh,
 /// which height stays on the surface and how finely the mesh is subdivided
 fn displacement(app: &mut MaterialWaraqApp, ui: &mut Ui, body: &mut BodyCx<'_>, view: &View3d) {
-    let (response, clicked) = button(ui, "mountains", "Displacement", view.displacement);
+    let (response, clicked) = button(ui, "image", "Displacement", view.displacement);
     let mut open = *body.memory_at::<bool>("displacement");
     if clicked {
         open = true;

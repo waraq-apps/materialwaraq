@@ -44,6 +44,9 @@ fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mu
     // Thumbnails and previews are made on worker threads: give them a moment, then draw again.
     std::thread::sleep(std::time::Duration::from_millis(600));
     harness.run_steps(12);
+    // "Fit to view" once the scale and the canvas size are settled, as a user would press it.
+    harness.state_mut().ui.frame_all = true;
+    harness.run_steps(12);
     harness
 }
 
