@@ -133,7 +133,7 @@ jobs:
           MATERIALWARAQ_BUILD_CHANNEL: stable
           MATERIALWARAQ_REQUIRE_WINRES: "1"
           MATERIALWARAQ_BUILD_SHA: ${{ github.sha }}
-          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static --remap-path-prefix=C:\Users\runneradmin=build --remap-path-prefix=D:\a=work
         run: |
           $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
           $env:MATERIALWARAQ_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
@@ -195,6 +195,10 @@ jobs:
         run: |
           bash tools/no-craft.sh
           bash tools/no-craft.sh --bin dist/*/*.exe
+          # No build-machine path may reach a shipped program
+          for f in dist/*/*.exe; do
+            if tr -d '\000' <"$f" | grep -aqi runneradmin; then echo "build path in $f"; exit 1; fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}

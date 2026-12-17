@@ -51,8 +51,10 @@ fn brightness(appearance: &AppChoice) -> usize {
     let defaults = crate::appearance::app_defaults();
     let choices = crate::appearance::brightness_choices();
     let at = |theme: &ThemePair, mode: ModeChoice| choices.iter().position(|(t, m)| t == theme && *m == mode);
-    at(appearance.theme.as_ref().unwrap_or(&defaults.theme), appearance.mode.unwrap_or(defaults.mode))
-        .or_else(|| at(&defaults.theme, defaults.mode))
+    let mode = appearance.mode.unwrap_or(defaults.mode);
+    at(appearance.theme.as_ref().unwrap_or(&defaults.theme), mode)
+        // A theme none of the four levels uses still has a mode: Light reads as Light, anything else as the default level
+        .or_else(|| if mode == ModeChoice::Light { Some(3) } else { at(&defaults.theme, defaults.mode) })
         .unwrap_or(0)
 }
 

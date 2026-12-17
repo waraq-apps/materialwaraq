@@ -81,7 +81,7 @@ const GRID_SUBDIVISIONS: u32 = 8;
 /// The screen sizes node titles and footers stay between at any zoom, so a zoomed-out graph stays readable: never
 /// under 11 px (the design gate).
 fn node_text() -> NodeTextBounds {
-    NodeTextBounds::default().title(11.0, 16.0).footer(11.0, 14.0)
+    NodeTextBounds::default().title(12.0, 20.0).footer(12.0, 16.0)
 }
 
 /// One port of a node as the canvas publishes it: id, label, value kind and whether it is an output.

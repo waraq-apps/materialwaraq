@@ -53,7 +53,7 @@ pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
 /// The texts the program ships under «Licences and notices», unchanged.
 const LICENCES: &str = concat!(
     "\n",
-    include_str!("../../../NOTICE"),
+    include_str!("../assets/third-party-notices.txt"),
     "\n\n",
     include_str!("../../../ATTRIBUTION.md"),
     "\n\n",

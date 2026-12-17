@@ -16,9 +16,9 @@ use crate::{
 
 /// The side of a node card: every card of every graph type is this square.
 pub(crate) const NODE_W: f32 = 100.0;
-pub(crate) const HEADER_HEIGHT: f32 = 18.0;
+pub(crate) const HEADER_HEIGHT: f32 = 22.0;
 /// The height of the resolution caption under a card.
-pub(crate) const FOOTER_HEIGHT: f32 = 14.0;
+pub(crate) const FOOTER_HEIGHT: f32 = 16.0;
 pub(crate) const PORT_GAP: f32 = 18.0;
 pub(crate) const DOT_DIAMETER: f32 = 14.0;
 
