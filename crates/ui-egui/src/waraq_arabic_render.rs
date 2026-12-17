@@ -41,6 +41,9 @@ fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mu
         app
     });
     harness.run_steps(12);
+    // Thumbnails and previews are made on worker threads: give them a moment, then draw again.
+    std::thread::sleep(std::time::Duration::from_millis(600));
+    harness.run_steps(12);
     harness
 }
 

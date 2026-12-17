@@ -114,7 +114,7 @@ pub fn table(ui: &mut Ui, settings: &mut ExportSettings, closed: &mut BTreeSet<S
         std::iter::once(Entry::new(None, tr("Automatic"))).chain(ColorSpace::ALL.into_iter().map(|space| Entry::new(Some(space), space.label()))).collect();
     let columns = vec![
         ColumnSpec::toggle(INCLUDE, "", ToggleColumn::sweepable()),
-        ColumnSpec::new(OUTPUT, tr("Outputs"), ColumnWidth::fill(1.0)),
+        ColumnSpec::new(OUTPUT, tr("Output"), ColumnWidth::fill(1.0)),
         ColumnSpec::new(COLOR, tr("Exported color space"), ColumnWidth::fill(1.0)),
     ];
     let picked: RefCell<Vec<(String, Option<ColorSpace>)>> = RefCell::new(Vec::new());
@@ -132,7 +132,7 @@ pub fn table(ui: &mut Ui, settings: &mut ExportSettings, closed: &mut BTreeSet<S
                     all if all == outputs[*at].len() => ToggleState::On,
                     _ => ToggleState::Mixed,
                 };
-                ListRow::new(graphs[*at].name.clone())
+                ListRow::new(crate::i18n::doc_name(&graphs[*at].name).to_owned())
                     .cells(icx.cells())
                     .state(icx.row.clone())
                     .group(!hidden.contains(&paths[*at]))
@@ -144,7 +144,7 @@ pub fn table(ui: &mut Ui, settings: &mut ExportSettings, closed: &mut BTreeSet<S
                 let space = shown.color_spaces.get(&key).copied();
                 let name = format!("{} {}", output.identifier, tr("color space"));
                 let picked = &picked;
-                ListRow::new(output.identifier.clone())
+                ListRow::new(crate::i18n::doc_name(&output.identifier).to_owned())
                     .cells(icx.cells())
                     .state(icx.row.clone())
                     .depth(1)

@@ -2710,3 +2710,4 @@ aboutDialog.title	About {app}	حول {app}
 	worldposition_to_local_[-1,1]	موضع العالم إلى محلي [-1,1]
 	wrap_PI	التفاف باي
 	wrap_uv	التفاف UV
+	Output	المخرج
