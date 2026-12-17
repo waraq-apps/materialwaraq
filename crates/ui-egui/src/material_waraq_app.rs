@@ -107,6 +107,8 @@ pub struct MaterialWaraqApp {
     pub(crate) downloads: std::collections::VecDeque<(waraq_host::PickRequest, Vec<u8>)>,
     /// The unsaved-changes prompt, while it is open.
     pub(crate) unsaved: Option<crate::unsaved::Pending>,
+    /// The card that asks the unsaved-changes question of one package, with the name it was made for.
+    pub(crate) save_card: Option<(String, waraq_save_prompt::SavePrompt)>,
     /// Autosave of a modified package.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) autosave: crate::autosave::State,
@@ -307,6 +309,7 @@ impl MaterialWaraqApp {
             picks: Default::default(),
             downloads: Default::default(),
             unsaved: None,
+            save_card: None,
             #[cfg(not(target_arch = "wasm32"))]
             autosave: Default::default(),
             cooker: cook::Cooker::default(),

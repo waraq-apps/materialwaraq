@@ -33,7 +33,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.5.3"
+version = "0.5.4"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -106,6 +106,8 @@ waraq-platform = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0
 waraq-quit = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.4-materialwaraq", features = ["ui"] }
 waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.4-materialwaraq" }
 # Who draws the window frame, and an app-drawn strip as the title bar: waraq-apps/waraq-libs, MIT OR Apache-2.0
+# The unsaved-changes card, settings gear, update icon and sun/moon toggle of the Waraq programs.
+waraq-save-prompt = { git = "https://github.com/waraq-apps/waraq-libs", tag = "design-v1.0.3" }
 # The one About dialog of the Waraq programs.
 waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.1" }
 waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.4-materialwaraq", features = ["ui"] }

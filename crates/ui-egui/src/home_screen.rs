@@ -40,13 +40,15 @@ pub(crate) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let version = format!("{} {}", tr("Version"), materialwaraq_engine::VERSION);
     let show_home = &mut app.ui.prefs.show_home;
 
+    // Home fills the window (a start screen, not a small floating box), leaving a margin so the app shows behind it
+    let home_size = (ui.ctx().content_rect().size() - egui::vec2(24.0, 24.0)).max(egui::vec2(640.0, 420.0));
     let mut open = app.ui.windows.home;
     // Production's fixed Home size, kept inside the window; the rail and the page scroll on their own
     let shown = Dialog::new(tr("Home"))
         .id_salt("home")
         .modeless()
         .resizable(true)
-        .overlay(|overlay| overlay.body_scroll(false).size(egui::vec2(1018.0, 670.0)))
+        .overlay(|overlay| overlay.body_scroll(false).size(home_size))
         .opened(Bind::bound(&mut open))
         .show(ui, |ui, _| {
             // Production shows the list newest first and saves neither choice.

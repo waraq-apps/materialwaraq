@@ -54,6 +54,22 @@ pub(crate) fn tick(app: &mut MaterialWaraqApp, ctx: &egui::Context) {
     }
 }
 
+/// The interface language as the shared Waraq controls know it.
+pub(crate) fn lang() -> waraq_save_prompt::Lang {
+    if crate::i18n::current().code == "ar" { waraq_save_prompt::Lang::Ar } else { waraq_save_prompt::Lang::En }
+}
+
+/// What the update icon shows: grey when there is nothing, blue when a newer version waits, a spinner while checking.
+pub(crate) fn icon_state(app: &MaterialWaraqApp) -> waraq_save_prompt::controls::UpdateState {
+    use waraq_save_prompt::controls::UpdateState;
+    use waraq_site_update::ui::Status;
+    match app.updates_rt.updater.as_ref().map(Updater::status) {
+        Some(Status::Checking | Status::Downloading { .. }) => UpdateState::Checking,
+        Some(Status::Available(_) | Status::Ready { .. }) => UpdateState::Available(1),
+        _ => UpdateState::None,
+    }
+}
+
 /// Draws the update bar, above everything else in the window.
 pub(crate) fn bar(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
     let lang = if crate::i18n::current().code == "ar" { Lang::Ar } else { Lang::En };

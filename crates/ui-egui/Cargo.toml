@@ -16,6 +16,7 @@ eframe = { workspace = true, features = ["wgpu", "persistence"] }
 egui = { workspace = true }
 waraq-ui = { workspace = true }
 waraq-about = { workspace = true }
+waraq-save-prompt = { workspace = true }
 waraq-keymap = { workspace = true }
 waraq-behavior = { workspace = true }
 waraq-host = { workspace = true }

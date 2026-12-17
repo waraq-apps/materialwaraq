@@ -11,7 +11,7 @@
 
 use waraq_quit::{CloseGuard, CloseScope, GuardStep};
 use waraq_ui::contract::Bind;
-use waraq_ui::dialog::{UnsavedAnswer, UnsavedChangesDialog};
+use waraq_ui::dialog::UnsavedChangesDialog;
 use waraq_ui::shell::embed::CloseDecision;
 use serde_json::{Value, json};
 
@@ -222,17 +222,35 @@ pub fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
     }
 
     // The framework asks the one unsaved-changes question every Waraq app asks: its words and order are fixed
+    // The last (or only) question is the shared card; several at once keep the framework's dialog with "Apply to All"
+    if remaining == 0 {
+        let name = crate::i18n::doc_name(&app.session.pkg.name).to_owned();
+        if app.save_card.as_ref().is_none_or(|(shown, _)| *shown != name) {
+            app.save_card = Some((name.clone(), waraq_save_prompt::SavePrompt::new(name)));
+        }
+        let lang = crate::updates_ui::lang();
+        let answer = app.save_card.as_mut().and_then(|(_, card)| card.show(ui.ctx(), lang));
+        if let Some(answer) = answer {
+            app.save_card = None;
+            answer_prompt(app, match answer {
+                waraq_save_prompt::Answer::Save => waraq_quit::CloseAnswer::Save,
+                waraq_save_prompt::Answer::DontSave => waraq_quit::CloseAnswer::DontSave,
+                waraq_save_prompt::Answer::Cancel => waraq_quit::CloseAnswer::Cancel,
+            }, false);
+        }
+        return;
+    }
     let dialog = UnsavedChangesDialog::new(scope, app.session.pkg.name.clone()).remaining(remaining);
     // `app.unsaved`'s Ask step is the open state
     let mut open = true;
     if let Some(answer) = dialog.opened(Bind::bound(&mut open)).show(ui).answer {
-        answer_prompt(app, answer);
+        answer_prompt(app, answer.answer, answer.apply_to_all);
     }
 }
 
-fn answer_prompt(app: &mut MaterialWaraqApp, answer: UnsavedAnswer) {
+fn answer_prompt(app: &mut MaterialWaraqApp, answer: waraq_quit::CloseAnswer, all: bool) {
     let Some(mut pending) = app.unsaved.take() else { return };
-    pending.step = if answer.apply_to_all { pending.guard.answer_all(answer.answer) } else { pending.guard.answer(answer.answer) };
+    pending.step = if all { pending.guard.answer_all(answer) } else { pending.guard.answer(answer) };
     advance(app, pending);
 }
 

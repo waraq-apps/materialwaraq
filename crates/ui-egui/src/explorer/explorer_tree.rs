@@ -116,7 +116,7 @@ impl ExplorerRows {
 
     fn row(&self, key: &ExplorerTarget) -> ListRow<'static> {
         let Some(row) = self.index.get(key).and_then(|at| self.rows.get(*at)) else { return ListRow::spacer() };
-        let line = ListRow::new(crate::i18n::doc_name(&row.name).to_owned()).depth(row.depth).icon(IconSpec::svg(IconId::new(row.icon)));
+        let line = ListRow::new(shown_name(&row.name)).depth(row.depth).icon(IconSpec::svg(IconId::new(row.icon)));
         let line = if row.has_children { line.group(row.open) } else { line };
         let line = match &row.path {
             Some(path) => line.tooltip(path.clone()),
@@ -381,4 +381,12 @@ pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) -> Output {
         }
     }
     out
+}
+
+/// A row's name in the interface language; a package with unsaved changes keeps its leading `*`.
+fn shown_name(name: &str) -> String {
+    match name.strip_prefix('*') {
+        Some(rest) => format!("*{}", crate::i18n::doc_name(rest)),
+        None => crate::i18n::doc_name(name).to_owned(),
+    }
 }

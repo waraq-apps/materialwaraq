@@ -16,12 +16,39 @@ const GROUPS: [&[&str]; 3] = [&["ui.newGraph", "file.open", "file.save"], &["edi
 /// name and icon).
 /// Each button's icon, tooltip and enabled state come from its command, so a dialog that blocks a command disables
 /// its button.
-pub fn main_toolbar(_app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
-    Bar::new(tr("Main toolbar"), BarKind::Tool).show(ui, |ui, _| {
+pub fn main_toolbar(app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
+    // The shared identity controls at the end of the bar: settings gear, sun/moon, update icon
+    let lang = crate::updates_ui::lang();
+    let state = crate::updates_ui::icon_state(app);
+    let events = std::rc::Rc::new(std::cell::Cell::new((false, None::<bool>, false)));
+    let sink = std::rc::Rc::clone(&events);
+    Bar::new(tr("Main toolbar"), BarKind::Tool).trailing(move |ui, _| {
+        use waraq_save_prompt::controls::{gear_button, theme_toggle, update_icon};
+        let mut now = sink.get();
+        ui.horizontal(|ui| {
+            now.0 |= gear_button(ui, lang).clicked();
+            let dark = ui.visuals().dark_mode;
+            if let Some(to_dark) = theme_toggle(ui, lang, dark) {
+                now.1 = Some(to_dark);
+            }
+            now.2 |= update_icon(ui, lang, state).clicked();
+        });
+        sink.set(now);
+    }).show(ui, |ui, _| {
         for group in GROUPS {
             BarItems::new(group.iter().map(|&command| BarItem::new(command)).collect()).show(ui);
         }
     });
+    let (gear, theme, update) = events.get();
+    if gear {
+        app.ui.windows.preferences = true;
+    }
+    if let Some(to_dark) = theme {
+        app.ui.prefs.appearance.mode = Some(if to_dark { waraq_theme::ModeChoice::Dark } else { waraq_theme::ModeChoice::Light });
+    }
+    if update {
+        crate::updates_ui::check(app);
+    }
 }
 
 /// The body of the shell's status slot: the engine state or the last status message, and the engine readout at the
