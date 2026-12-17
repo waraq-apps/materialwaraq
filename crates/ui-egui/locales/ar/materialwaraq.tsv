@@ -2711,3 +2711,7 @@ aboutDialog.title	About {app}	حول {app}
 	wrap_PI	التفاف باي
 	wrap_uv	التفاف UV
 	Output	المخرج
+	Account and licence...	الحساب والترخيص...
+	Account and licence	الحساب والترخيص
+	The licence has ended: editing is off. Open Help > Account and licence	انتهى الترخيص: التعديل متوقف. افتح مساعدة ← الحساب والترخيص
+	The licence has ended: the last save of this package was used. Open Help > Account and licence	انتهى الترخيص: استُخدم آخر حفظ لهذه الحزمة. افتح مساعدة ← الحساب والترخيص

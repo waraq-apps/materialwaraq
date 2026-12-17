@@ -358,7 +358,10 @@ fn main() {
             }
             // Waraq licence lock: sign-in / code screens fill the window until the plan allows use.
             // The owner plan never locks.
-            let gate = Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::Refuse), AppName::new("MaterialWaraq", materialwaraq_ui_egui::os_window::ARABIC_NAME));
+            let gate = std::rc::Rc::new(std::cell::RefCell::new(Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::ReadOnly), AppName::new("MaterialWaraq", materialwaraq_ui_egui::os_window::ARABIC_NAME)));
+            // The window asks the gate before each save: one last save per document once the licence has ended
+            let asked = std::rc::Rc::clone(&gate);
+            materialwaraq_ui_egui::licence::set_save_hook(Box::new(move |document| asked.borrow_mut().may_save(document)));
             Ok(Box::new(Gated { app, gate, title: String::new() }))
         }),
     );
@@ -376,7 +379,7 @@ fn main() {
 /// The app behind the Waraq licence gate: every eframe hook goes to the app, and the gate draws first.
 struct Gated {
     app: MaterialWaraqApp,
-    gate: Gate,
+    gate: std::rc::Rc<std::cell::RefCell<Gate>>,
     /// The window title last sent (it follows the interface language).
     title: String,
 }
@@ -399,14 +402,19 @@ impl eframe::App for Gated {
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let title = os_window::display_name(os_window::identity());
-        if title != self.title {
-            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
-            self.title = title;
-        }
         let lang = if materialwaraq_ui_egui::i18n::current().code == "ar" { Lang::Ar } else { Lang::En };
-        if self.gate.show(ui, lang) == Access::Blocked {
+        let mut gate = self.gate.borrow_mut();
+        // The title carries «(غير مرخّص)» once the licence has ended
+        gate.sync_title(ui.ctx(), &title, lang);
+        self.title = title;
+        if materialwaraq_ui_egui::licence::ACCOUNT_REQUESTED.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            gate.open_account();
+        }
+        materialwaraq_ui_egui::licence::set_read_only(gate.is_read_only());
+        if gate.show(ui, lang) == Access::Blocked {
             return; // the gate drew its own screen
         }
+        drop(gate);
         eframe::App::ui(&mut self.app, ui, frame);
     }
 }

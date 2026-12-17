@@ -211,6 +211,8 @@ pub const CATALOG: &[Row] = &[
     sep("Help"),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Check for updates...", "ui.help.checkForUpdates", None),
+    sep("Help"),
+    it("Help", "Account and licence...", "ui.help.account", None),
     it("Help", "About MaterialWaraq...", "ui.about", None),
 ];
 
@@ -314,6 +316,7 @@ pub(crate) fn dispatch(app: &mut MaterialWaraqApp, ctx: &egui::Context, id: &str
         "ui.home" => app.ui.windows.home = true,
         "ui.help.shortcuts" => app.ui.windows.shortcuts = true,
         "ui.about" => app.ui.windows.about = true,
+        "ui.help.account" => crate::licence::ACCOUNT_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed),
         #[cfg(not(target_arch = "wasm32"))]
         "ui.help.checkForUpdates" => crate::updates_ui::check(app),
         #[cfg(not(target_arch = "wasm32"))]

@@ -439,6 +439,18 @@ impl MaterialWaraqApp {
             self.toast(format!("{} ({id}): {error}", crate::i18n::tr("An AI agent can't do this")), true);
             return None;
         }
+        // An ended licence leaves the program read-only: no edits, and one last save of each document
+        if crate::licence::blocks(id) {
+            self.toast(crate::i18n::tr("The licence has ended: editing is off. Open Help > Account and licence"), true);
+            return None;
+        }
+        if crate::licence::is_save(id) {
+            let document = self.session.path.clone().unwrap_or_else(|| "unsaved package".to_owned());
+            if !crate::licence::may_save(&document) {
+                self.toast(crate::i18n::tr("The licence has ended: the last save of this package was used. Open Help > Account and licence"), true);
+                return None;
+            }
+        }
         // Text held in a graph or folder field commits first, against the target it was typed for: a later command
         // can delete, rename or save that target
         crate::edit_commit::flush_pending_text(self);

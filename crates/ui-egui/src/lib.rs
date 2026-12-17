@@ -26,6 +26,7 @@ pub mod graph;
 mod graph_drag_payload;
 use materialwaraq_engine::graph_pixels;
 mod help_links;
+pub mod licence;
 mod history;
 mod home_screen;
 pub mod i18n;

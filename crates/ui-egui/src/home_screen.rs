@@ -17,7 +17,7 @@ use crate::template_card::TemplateCard;
 /// The links down the left side, under their headings: (heading, [(label, Help menu id)])
 const LINKS: [(&str, &[(&str, &str)]); 2] = [
     ("Learn", &[("Tutorials", "ui.help.tutorials"), ("Documentation", "ui.help.docs"), ("What's new", "ui.help.news")]),
-    ("Community", &[("Report a bug", "ui.help.bug"), ("All Waraq apps", "ui.help.apps")]),
+    ("Community", &[("Report a bug", "ui.help.bug"), ("All Waraq apps", "ui.help.apps"), ("Account and licence", "ui.help.account")]),
 ];
 
 /// Home as a tool window over the start screen: it leaves the app usable behind it, and closes on every action it runs
