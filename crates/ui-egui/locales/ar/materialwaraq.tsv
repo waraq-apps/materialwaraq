@@ -451,7 +451,7 @@
 	Perspective	منظوري
 	Phong tessellation	تقسيم فونغ
 	Phong tessellation factor	معامل تقسيم فونغ
-	Pick an image file (a mesh map baked in TextureWaraq)	اختر ملف صورة (خريطة مجسم مخبوزة في TextureWaraq)
+	Pick an image file (a mesh map baked in TextureWaraq)	اختر ملف صورة (خريطة مجسم مخبوزة في خامات ورق)
 	Pink	وردي
 	Pixels	البكسلات
 	placeholder node(s) stand in for nodes MaterialWaraq doesn't have yet (see the warnings above)	عقدة (عقد) بديلة تحل محل عقد لا يملكها مواد ورق بعد (انظر التحذيرات أعلاه)
@@ -576,8 +576,8 @@
 	Selected max	الحد الأقصى المحدد
 	Selected pixels	البكسلات المحددة
 	Selected range	النطاق المحدد
-	Send to TextureWaraq	إرسال إلى TextureWaraq
-	Sent to TextureWaraq: find it on the shelf under My smart materials	أُرسل إلى TextureWaraq: ستجده على الرف ضمن موادي الذكية
+	Send to TextureWaraq	إرسال إلى خامات ورق
+	Sent to TextureWaraq: find it on the shelf under My smart materials	أُرسل إلى خامات ورق: ستجده على الرف ضمن موادي الذكية
 	Set function...	تعيين دالة...
 	Shader	المظلِّل
 	Shadows	الظلال
@@ -2229,5 +2229,5 @@ aboutDialog.title	About {app}	حول {app}
 	{n} px	{n} بكسل
 	{n} ms	{n} مللي ثانية
 	{n} MB	{n} م.ب
-	TextureWaraq	نسيج ورق
+	TextureWaraq	خامات ورق
 	Send to	إرسال إلى

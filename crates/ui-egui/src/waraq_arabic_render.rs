@@ -48,8 +48,7 @@ fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mu
 #[ignore = "writes PNG files; CI runs it alone"]
 fn waraq_arabic_screens() {
     // A neutral per-user folder, so no build-machine path reaches a picture.
-    // SAFETY: the test runs alone (`--test-threads=1`).
-    unsafe { std::env::set_var("MATERIALWARAQ_DATA_DIR", "C:\\Users\\User\\Documents\\MaterialWaraq") };
+    let _ = crate::user_directory::SHOWN_ROOT.set("C:\\Users\\User\\Documents\\MaterialWaraq");
     // Every library name and category, so the Arabic catalogue can be checked against them.
     let labels: std::collections::BTreeSet<String> = materialwaraq_engine::NodeLibrary::shared()
         .entries(&Default::default())
