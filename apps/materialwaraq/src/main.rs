@@ -358,7 +358,7 @@ fn main() {
             }
             // Waraq licence lock: sign-in / code screens fill the window until the plan allows use.
             // The owner plan never locks.
-            let gate = std::rc::Rc::new(std::cell::RefCell::new(Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::ReadOnly), AppName::new("MaterialWaraq", materialwaraq_ui_egui::os_window::ARABIC_NAME)));
+            let gate = std::rc::Rc::new(std::cell::RefCell::new(Gate::start(Config::new("material", env!("CARGO_PKG_VERSION")).policy(LockPolicy::ReadOnly), AppName::new("MaterialWaraq", materialwaraq_ui_egui::os_window::ARABIC_NAME))));
             // The window asks the gate before each save: one last save per document once the licence has ended
             let asked = std::rc::Rc::clone(&gate);
             materialwaraq_ui_egui::licence::set_save_hook(Box::new(move |document| asked.borrow_mut().may_save(document)));
