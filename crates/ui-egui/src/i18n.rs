@@ -88,6 +88,12 @@ pub fn trf(template: &str, args: &[(&str, &dyn Display)]) -> String {
     waraq_i18n::fmt(tr(template), &pairs)
 }
 
+/// A number with its unit as the interface language writes it: `unit(4, "MB")` reads «4 م.ب» in Arabic.
+pub fn unit(value: &dyn Display, unit: &str) -> String {
+    let template = format!("{{n}} {unit}");
+    trf(&template, &[("n", value)])
+}
+
 /// The operating system's (or browser's) UI language among the offered ones, for the first run; English when none
 /// fits.
 pub fn os_language() -> &'static str {

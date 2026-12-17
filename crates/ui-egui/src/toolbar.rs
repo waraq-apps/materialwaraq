@@ -52,16 +52,16 @@ pub fn status_bar(app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_>)
 fn readout(app: &MaterialWaraqApp) -> String {
     let cache = app.session.cache.lock().map(|c| c.bytes()).unwrap_or(0);
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let preview = app.session.preview_size.map_or_else(|| tr("full size").to_string(), |p| format!("{p} px"));
+    let preview = app.session.preview_size.map_or_else(|| tr("full size").to_string(), |p| crate::i18n::unit(&p, "px"));
     format!(
-        "{}: CPU ({threads} {})  |  {}: {:.0} ms  |  {}: {preview}  |  {}: {} MB  |  {} {}",
+        "{}: CPU ({threads} {})  |  {}: {}  |  {}: {preview}  |  {}: {}  |  {} {}",
         tr("Engine"),
         tr("threads"),
         tr("Last compute"),
-        app.session.cooked.ms,
+        crate::i18n::unit(&format!("{:.0}", app.session.cooked.ms), "ms"),
         tr("Preview"),
         tr("Cache"),
-        cache >> 20,
+        crate::i18n::unit(&(cache >> 20), "MB"),
         tr("Version"),
         materialwaraq_engine::VERSION,
     )

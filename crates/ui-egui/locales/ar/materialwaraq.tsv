@@ -2181,7 +2181,7 @@ aboutDialog.title	About {app}	حول {app}
 	Save your work first, then restart to update	احفظ عملك أولاً ثم أعد التشغيل للتحديث
 	Atomic_sample	عيّنة ذرية
 	Untitled package	حزمة بلا اسم
-	New_graph	مخطط جديد
+	New_graph	مخطط_جديد
 	brightness	السطوع
 	brightness_value	قيمة السطوع
 	Brightness Value	قيمة السطوع
@@ -2226,3 +2226,8 @@ aboutDialog.title	About {app}	حول {app}
 	User 5	مخصص 5
 	User 6	مخصص 6
 	User 7	مخصص 7
+	{n} px	{n} بكسل
+	{n} ms	{n} مللي ثانية
+	{n} MB	{n} م.ب
+	TextureWaraq	نسيج ورق
+	Send to	إرسال إلى

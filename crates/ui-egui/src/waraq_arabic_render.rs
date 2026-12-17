@@ -7,6 +7,8 @@ use std::path::PathBuf;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
+use waraq_theme::ModeChoice;
+
 use crate::i18n::{self, tr};
 use crate::{MaterialWaraqApp, UiState};
 
@@ -24,8 +26,14 @@ fn save<S>(harness: &mut Harness<'_, S>, name: &str) {
 }
 
 fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'static, MaterialWaraqApp> {
+    shot_app(language, ModeChoice::Dark, 1.0, setup)
+}
+
+fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'static, MaterialWaraqApp> {
     let mut ui = UiState::default();
     ui.prefs.language = language.to_owned();
+    ui.prefs.appearance.mode = Some(mode);
+    ui.prefs.ui_scale = scale;
     let mut app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), ui);
     setup(&mut app);
     let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).allow_missing_glyphs().wgpu().build_eframe(|cc| {
@@ -39,6 +47,9 @@ fn app(language: &str, setup: impl FnOnce(&mut MaterialWaraqApp)) -> Harness<'st
 #[test]
 #[ignore = "writes PNG files; CI runs it alone"]
 fn waraq_arabic_screens() {
+    // A neutral per-user folder, so no build-machine path reaches a picture.
+    // SAFETY: the test runs alone (`--test-threads=1`).
+    unsafe { std::env::set_var("MATERIALWARAQ_DATA_DIR", "C:\\Users\\User\\Documents\\MaterialWaraq") };
     // Every library name and category, so the Arabic catalogue can be checked against them.
     let labels: std::collections::BTreeSet<String> = materialwaraq_engine::NodeLibrary::shared()
         .entries(&Default::default())
@@ -46,15 +57,37 @@ fn waraq_arabic_screens() {
         .flat_map(|entry| [entry.label, entry.category])
         .collect();
     std::fs::write(out_dir().join("labels.txt"), labels.into_iter().collect::<Vec<_>>().join("\n")).expect("labels");
-    save(&mut app("ar", |_| {}), "01-main-ar");
-    assert_eq!(i18n::current().code, "ar", "Arabic is offered and applied");
-    save(&mut app("ar", |app| app.ui.windows.about = true), "02-about-ar");
-    save(&mut app("ar", |app| app.ui.windows.home = true), "03-home-ar");
-    save(&mut app("ar", |app| app.ui.windows.preferences = true), "04-preferences-ar");
-    save(&mut app("ar", |app| app.ui.windows.new_graph = true), "05-new-graph-ar");
-    save(&mut app("ar", |app| app.ui.windows.export = true), "06-export-ar");
 
-    for (file, menu) in [("07-menu-file-ar", "File"), ("08-menu-help-ar", "Help")] {
+    // The design gate's set: every view, Arabic and English, dark and light, at 100% and 150%.
+    type Open = fn(&mut MaterialWaraqApp);
+    let views: [(&str, Open); 7] = [
+        ("main", |_| {}),
+        ("home", |app| app.ui.windows.home = true),
+        ("settings", |app| app.ui.windows.preferences = true),
+        ("about", |app| app.ui.windows.about = true),
+        ("save-prompt", |app| {
+            app.run("edit.selectAll", serde_json::json!({}));
+            app.run("edit.delete", serde_json::json!({}));
+            crate::unsaved::guard(app, crate::unsaved::Guarded::Quit);
+        }),
+        ("new-graph", |app| app.ui.windows.new_graph = true),
+        ("export", |app| app.ui.windows.export = true),
+    ];
+    for language in ["ar", "en"] {
+        for (mode, mode_name) in [(ModeChoice::Dark, "dark"), (ModeChoice::Light, "light")] {
+            for (scale, scale_name) in [(1.0, "100"), (1.5, "150")] {
+                for (view, open) in views {
+                    let mut harness = shot_app(language, mode, scale, open);
+                    if language == "ar" {
+                        assert_eq!(i18n::current().code, "ar", "Arabic is offered and applied");
+                    }
+                    save(&mut harness, &format!("{language}-{mode_name}-{scale_name}-{view}"));
+                }
+            }
+        }
+    }
+
+    for (file, menu) in [("menu-file-ar", "File"), ("menu-help-ar", "Help")] {
         let mut harness = app("ar", |_| {});
         let label = tr(menu).to_owned();
         let found = harness.query_all_by_label(&label).next().map(|node| node.click()).is_some();
@@ -72,12 +105,13 @@ fn waraq_arabic_screens() {
             ui.ctx().request_repaint();
             return;
         }
+        let version = format!("الإصدار {} من مواد ورق جاهز في 2026", env!("CARGO_PKG_VERSION"));
         for line in [
             "وثيقة معدلة، مناقصة، أقلام، لا، الإلزامي، الآن، مبلّغ",
             "مُحَمَّدٌ رَسُولُ اللَّهِ، السَّلَامُ عَلَيْكُمْ",
-            "الإصدار 0.5.0 من MaterialWaraq جاهز في 2026",
+            version.as_str(),
             "حفظ الملف brick wall.mwaraq (1024 بكسل) 75%",
-            "لا إله إلا الله، الأرقام ١٢٣ و 456.",
+            "لا إله إلا الله، الأرقام 123 و 456.",
             "English UI text: The quick brown fox 0123456789",
         ] {
             ui.label(egui::RichText::new(line).size(22.0));
@@ -86,9 +120,5 @@ fn waraq_arabic_screens() {
         ui.strong("عنوان بخط عريض: لوحة الخصائص");
     });
     text.run_steps(6);
-    save(&mut text, "09-text-samples");
-
-    save(&mut app("en", |_| {}), "10-main-en");
-    save(&mut app("en", |app| app.ui.windows.about = true), "11-about-en");
-    save(&mut app("en", |app| app.ui.windows.preferences = true), "12-preferences-en");
+    save(&mut text, "text-samples");
 }

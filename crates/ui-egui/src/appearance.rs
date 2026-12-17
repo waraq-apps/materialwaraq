@@ -1,6 +1,6 @@
 //! The app's look as the framework resolves it: theme defaults, the root environment and the interface fonts.
 
-use waraq_theme::{AppDefaults, AppSizes, ComponentSet, ModeChoice, Size, ThemeId, ThemePair};
+use waraq_theme::{AppDefaults, AppSizes, ComponentSet, ModeChoice, Size, TextSize, ThemeId, ThemePair};
 use waraq_ui::fonts::{FontRef, I18nScripts, Stack, UiFonts};
 use waraq_ui::runtime::env::{RootEnv, Scale};
 use std::sync::{Arc, LazyLock};
@@ -67,6 +67,12 @@ pub(crate) fn root_env(prefs: &Prefs) -> RootEnv {
     let mut root =
         RootEnv::new().theme(id).mode(mode).density(choice.size.unwrap_or(defaults.size)).scale(Scale::new(prefs.ui_scale)).accents(prefs.accent.seeds());
     root.sizes = app_sizes().clone();
+    // The interface runs the way its language does, and an Arabic one is drawn a size larger so the dots stay apart.
+    let direction = waraq_i18n::direction(&prefs.language);
+    root = root.direction(direction);
+    if direction.is_rtl() {
+        root.text_size = TextSize::Medium;
+    }
     // App shortcuts repeat while held, as a held zoom key keeps zooming.
     root.shortcuts_repeat = true;
     // Enter in a number field commits it and leaves the window open, as production's windows never closed on Enter.

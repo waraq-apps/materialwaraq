@@ -165,7 +165,7 @@ impl NewGraph {
         NewGraph {
             kind: app.ui.new_graph_kind,
             template: app.ui.new_graph_template.clone(),
-            name: app.ui.new_graph_name.clone(),
+            name: crate::i18n::doc_name(&app.ui.new_graph_name).to_owned(),
             width: app.ui.new_graph_size,
             height: app.ui.new_graph_height,
             linked: app.ui.new_graph_linked,
@@ -245,7 +245,7 @@ impl DocumentSettings for NewGraph {
     fn details(ui: &mut Ui, values: &mut Self, _cx: &mut DetailsCx<'_, Self>) {
         // The dialog's own row takes the name; a taken name still gets a number from the engine
         if values.kind == GraphKind::Material {
-            let sides: Vec<Entry<u32>> = SIDES.iter().map(|&side| Entry::new(side, format!("{side} px"))).collect();
+            let sides: Vec<Entry<u32>> = SIDES.iter().map(|&side| Entry::new(side, crate::i18n::unit(&side, "px"))).collect();
             Field::new(tr("Size")).layout(FieldLayout::Above).id_salt("size").show(ui, |ui, _| {
                 Row::new().show(ui, |ui, _| {
                     let _ = Select::new(tr("Width"), Bind::bound(&mut values.width), &sides).sizing(Sizing::FillWidth).show(ui);

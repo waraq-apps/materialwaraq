@@ -173,7 +173,7 @@ fn base_parameters(app: &mut MaterialWaraqApp, ui: &mut Ui, target: GraphTarget,
         for (axis, label) in [(0usize, "Width"), (1, "Height")] {
             // A size read from a file may lie past the slider's end; it shows at the end
             let exponent = size[axis].min(MAX_SIZE_LOG2);
-            let caption = format!("{}  {} px", tr(label), 1u32 << exponent);
+            let caption = format!("{}  {}", tr(label), crate::i18n::unit(&(1u32 << exponent), "px"));
             let range = f64::from(MIN_SIZE_LOG2)..=f64::from(MAX_SIZE_LOG2);
             let events = super::parameter::slider_row(ui, &caption, f64::from(exponent), range, 0);
             let _ = edit_commit::send(app, &events, "graph.size", |value| {

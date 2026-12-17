@@ -164,7 +164,7 @@ fn size_control(app: &mut MaterialWaraqApp, ui: &mut Ui, node: &materialwaraq_en
     let absolute = node.base.size_mode == materialwaraq_engine::core::SizeMode::Absolute;
     for (axis, label) in [(0, "Width"), (1, "Height")] {
         let caption = if absolute {
-            format!("{}: {} px", tr(label), 1u32 << node.base.size[axis].clamp(4, 13))
+            format!("{}: {}", tr(label), crate::i18n::unit(&(1u32 << node.base.size[axis].clamp(4, 13)), "px"))
         } else {
             format!("{}: ×{}", tr(label), 2f32.powi(node.base.size[axis].clamp(-12, 12)))
         };
