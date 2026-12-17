@@ -39,7 +39,7 @@ waraq-automation = { workspace = true }
 # lack (Arabic), so the language list can offer them.
 waraq-ui = { workspace = true, features = ["system_fonts"] }
 # The Waraq licence lock: private repository, fetched over SSH on CI. The owner is never locked out.
-waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.1.1", features = ["ui"] }
+waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.2.0", features = ["ui"] }
 
 # The Windows update helper is a copy of this program started with `--finish-update`.
 [target.'cfg(windows)'.dependencies]
