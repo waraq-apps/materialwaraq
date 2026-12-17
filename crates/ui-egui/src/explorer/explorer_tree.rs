@@ -386,6 +386,7 @@ pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) -> Output {
 /// A row's name in the interface language; a package with unsaved changes keeps its leading `*`.
 fn shown_name(name: &str) -> String {
     match name.strip_prefix('*') {
+        Some(rest) if waraq_i18n::direction(crate::i18n::current().code).is_rtl() => format!("{} *", waraq_i18n::isolate(crate::i18n::doc_name(rest))),
         Some(rest) => format!("*{}", crate::i18n::doc_name(rest)),
         None => crate::i18n::doc_name(name).to_owned(),
     }

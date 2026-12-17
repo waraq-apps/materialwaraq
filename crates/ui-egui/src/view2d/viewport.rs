@@ -313,7 +313,7 @@ fn sampler_mark(painter: &ContentPainterCx<'_>, center: Pos2) {
 /// any image. It senses nothing, so every press stays the canvas's.
 fn size_line(ui: &mut Ui, rect: Rect, shown: &Shown) {
     let kind = if shown.image.is_gray() { tr("Grayscale") } else { "RGBA" };
-    let line = format!("{} x {} ({kind}, {}bpc)", shown.image.width(), shown.image.height(), shown.bits);
+    let line = crate::i18n::ltr_run(format!("{} × {} ({kind}, {}bpc)", shown.image.width(), shown.image.height(), shown.bits));
     let env = Env::of(ui);
     let cx = StyleCx::of_env(ui.ctx(), &env);
     let ink: ViewportInk = cx.token_group();

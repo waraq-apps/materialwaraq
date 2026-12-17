@@ -24,24 +24,24 @@ pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     // A narrow view wraps the strip onto a second row instead of growing past its panel
     let _ = Bar::new(tr("3D view tools"), BarKind::Tool).wrap().show(ui, |ui, body| {
         let browser = app.view3d.scene_browser;
-        if button(ui, "tree-view", "Scene browser", browser).1 {
+        if button(ui, "panel_left", "Scene browser", browser).1 {
             app.view3d.scene_browser = !browser;
         }
         tool(app, ui, "mouse_pointer_2", "Select: click the mesh (Shift+click with any tool)", Tool::Select);
-        tool(app, ui, "video-camera", "Camera: drag to orbit, pan and zoom (C)", Tool::Camera);
-        tool(app, ui, "lightbulb", "Light: drag to move the first point light, which switches it on (L)", Tool::Light);
+        tool(app, ui, "rotate_cw", "Camera: drag to orbit, pan and zoom (C)", Tool::Camera);
+        tool(app, ui, "sun", "Light: drag to move the first point light, which switches it on (L)", Tool::Light);
         Divider::vertical().show(ui);
 
         let view = app.session.view3d.clone();
         let environment_shown = view.background == Background::Environment;
-        if button(ui, "globe-hemisphere-west", "Show the environment behind the mesh", environment_shown).1 {
+        if button(ui, "globe", "Show the environment behind the mesh", environment_shown).1 {
             let background = if environment_shown { Background::default() } else { Background::Environment };
             app.run("view.3d", json!({"background": background.id()}));
         }
         if button(ui, "adjustments", "Renderer settings", false).1 {
             super::inspect(app, Subject::Renderer);
         }
-        setting(app, ui, "sun-horizon", "The point lights cast shadows", "shadows", view.shadows);
+        setting(app, ui, "contrast", "The point lights cast shadows", "shadows", view.shadows);
         displacement(app, ui, body, &view);
         Divider::vertical().show(ui);
 
@@ -52,12 +52,12 @@ pub(super) fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
         if !hidden {
             setting(app, ui, "grid_small", "Grid", "grid", view.show_grid);
             setting(app, ui, "list_numbered", "Scene stats", "sceneStats", view.scene_stats);
-            setting(app, ui, "vector-three", "Axis", "axis", view.show_axis);
-            setting(app, ui, "cube-transparent", "Backface culling", "backfaceCulling", view.backface_culling);
-            setting(app, ui, "bounding-box", "Bounding box", "boundingBox", view.bounding_box);
+            setting(app, ui, "rotate_ccw", "Axis", "axis", view.show_axis);
+            setting(app, ui, "layers", "Backface culling", "backfaceCulling", view.backface_culling);
+            setting(app, ui, "panels_top_left", "Bounding box", "boundingBox", view.bounding_box);
             setting(app, ui, "move", "Vertex tangent space", "vertexTangentSpace", view.vertex_tangent_space);
             setting(app, ui, "pentagon", "Wireframe", "wireframe", view.wireframe);
-            setting(app, ui, "lightbulb-filament", "Light", "lightHelpers", view.light_helpers);
+            setting(app, ui, "sparkles", "Light", "lightHelpers", view.light_helpers);
         }
     });
 }

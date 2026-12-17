@@ -763,6 +763,7 @@ impl MaterialWaraqApp {
         if ui.ctx().input(|i| !i.raw.dropped_files.is_empty()) {
             self.drop_refused = crate::shell::modality::Modality::capture(self, ui.ctx()).is_blocked();
         }
+        crate::appearance::sync_egui_theme(ui.ctx(), &self.ui.prefs);
         #[cfg(not(target_arch = "wasm32"))]
         crate::updates_ui::bar(self, ui);
         let veil = waraq_ui::popover::DropVeil::new(i18n::tr("Drop files to open")).show_with_files(ui, |ui, _| {

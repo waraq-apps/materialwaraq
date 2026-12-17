@@ -53,6 +53,21 @@ pub(crate) fn brightness_labels() -> [&'static str; 4] {
     [tr("Dark"), tr("Medium dark"), tr("Medium light"), tr("Light")]
 }
 
+/// Whether the interface is drawn dark now: the chosen mode, the OS's for "System", dark when the OS says nothing.
+pub(crate) fn is_dark(ctx: &egui::Context, prefs: &Prefs) -> bool {
+    match prefs.appearance.mode.unwrap_or(app_defaults().mode) {
+        ModeChoice::Light => false,
+        ModeChoice::Dark => true,
+        ModeChoice::System => ctx.system_theme().is_none_or(|theme| theme == egui::Theme::Dark),
+    }
+}
+
+/// The shared Waraq cards (About, the unsaved-changes card) read egui's own theme, while the framework styles each
+/// `Ui` itself: egui's theme follows the app's mode so they match the rest of the window.
+pub(crate) fn sync_egui_theme(ctx: &egui::Context, prefs: &Prefs) {
+    ctx.set_theme(if is_dark(ctx, prefs) { egui::Theme::Dark } else { egui::Theme::Light });
+}
+
 /// The root environment each frame: theme and mode from `prefs.appearance`, density from the prefs, the accent from
 /// `prefs.accent` (`Accent::seeds`), repeating shortcuts
 /// and number fields that keep Enter.

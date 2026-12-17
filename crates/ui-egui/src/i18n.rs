@@ -94,6 +94,11 @@ pub fn unit(value: &dyn Display, unit: &str) -> String {
     trf(&template, &[("n", value)])
 }
 
+/// `text` as one left-to-right run inside Arabic text (sizes, bit depths, paths); unchanged in a left-to-right language.
+pub fn ltr_run(text: String) -> String {
+    if waraq_i18n::direction(current().code).is_rtl() { waraq_i18n::ltr(&text) } else { text }
+}
+
 /// The operating system's (or browser's) UI language among the offered ones, for the first run; English when none
 /// fits.
 pub fn os_language() -> &'static str {

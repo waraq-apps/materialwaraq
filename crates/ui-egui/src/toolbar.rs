@@ -20,6 +20,7 @@ pub fn main_toolbar(app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_
     // The shared identity controls at the end of the bar: settings gear, sun/moon, update icon
     let lang = crate::updates_ui::lang();
     let state = crate::updates_ui::icon_state(app);
+    let dark_now = crate::appearance::is_dark(ui.ctx(), &app.ui.prefs);
     let events = std::rc::Rc::new(std::cell::Cell::new((false, None::<bool>, false)));
     let sink = std::rc::Rc::clone(&events);
     Bar::new(tr("Main toolbar"), BarKind::Tool).trailing(move |ui, _| {
@@ -27,8 +28,7 @@ pub fn main_toolbar(app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_
         let mut now = sink.get();
         ui.horizontal(|ui| {
             now.0 |= gear_button(ui, lang).clicked();
-            let dark = ui.visuals().dark_mode;
-            if let Some(to_dark) = theme_toggle(ui, lang, dark) {
+            if let Some(to_dark) = theme_toggle(ui, lang, dark_now) {
                 now.1 = Some(to_dark);
             }
             now.2 |= update_icon(ui, lang, state).clicked();

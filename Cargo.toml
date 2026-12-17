@@ -109,7 +109,7 @@ waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.4-m
 # The unsaved-changes card, settings gear, update icon and sun/moon toggle of the Waraq programs.
 waraq-save-prompt = { git = "https://github.com/waraq-apps/waraq-libs", tag = "design-v1.0.3" }
 # The one About dialog of the Waraq programs.
-waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.1" }
+waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.2" }
 waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.4-materialwaraq", features = ["ui"] }
 # Release checks and self-updates for the desktop app: waraq-apps/waraq-libs, MIT OR Apache-2.0
 waraq-site-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "site-update-v1.0.0" }

@@ -532,7 +532,7 @@
 	Resources	الموارد
 	Revert	استرجاع
 	Right	اليمين
-	Right-click a node parameter > Expose as graph input	انقر بزر الفأرة الأيمن على معلمة العقدة > كشف كمدخل للمخطط
+	Right-click a node parameter > Expose as graph input	انقر بزر الفأرة الأيمن على معلمة العقدة ← كشف كمدخل للمخطط
 	Right-click or Space to add operations; drag from an output dot to an input; the starred node is the result.	انقر بزر الفأرة الأيمن أو مفتاح المسافة لإضافة عمليات؛ اسحب من نقطة المخرج إلى المدخل؛ العقدة المميزة بنجمة هي النتيجة.
 	Rotation	التدوير
 	Rotation Angle	زاوية الدوران
@@ -735,7 +735,7 @@
 	Assign an image with View in 3D view, or connect Output nodes with material usages	عيّن صورة بأمر العرض في العرض ثلاثي الأبعاد، أو صِل عقد المخرجات باستخدامات المادة
 	Atomic sample	عيّنة أساسية
 	Bind parameter to input	ربط المعلمة بمدخل
-	Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.	غيّر حجم المعاينة أثناء التحرير من تحرير > التفضيلات. يستخدم التصدير حجم الإخراج المضبوط لكل عقدة.
+	Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.	غيّر حجم المعاينة أثناء التحرير من تحرير ← التفضيلات. يستخدم التصدير حجم الإخراج المضبوط لكل عقدة.
 	Changes take effect when the graph input is created.	تسري التغييرات عند إنشاء مدخل المخطط.
 	Choose an output of the expected type and connect it to a value source, such as a constant or variable input	اختر مخرجًا من النوع المتوقع وصِله بمصدر قيمة، مثل ثابت أو مدخل متغيّر
 	Clear input preview image	مسح صورة معاينة المدخل
