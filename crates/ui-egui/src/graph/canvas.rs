@@ -186,6 +186,17 @@ fn to_screen(view: &CanvasView, at: Pos2) -> Pos2 {
 /// body runs twice when the canvas measures first; only the run with a canvas space (the real one) returns the
 /// graph's response, so the events, the publish and the queue drop happen once per pass.
 fn canvas(app: &mut MaterialWaraqApp, ui: &mut Ui) {
+    // A new interface scale (150% chosen in Preferences, or applied after the first frame) changes the points per
+    // pixel the fitted camera was computed for: the graph is framed again so its nodes stay in view.
+    let scale_id = egui::Id::new("materialwaraq-graph-pixels-per-point");
+    let scale_now = ui.ctx().pixels_per_point();
+    let scale_before = ui.ctx().data_mut(|data| data.get_temp::<f32>(scale_id));
+    if scale_before != Some(scale_now) {
+        ui.ctx().data_mut(|data| data.insert_temp(scale_id, scale_now));
+        if scale_before.is_some() {
+            app.ui.frame_all = true;
+        }
+    }
     if app.ui.frame_all || app.graph.framed_graph != Some(app.session.graph) {
         app.ui.frame_all = false;
         app.graph.framed_graph = Some(app.session.graph);
