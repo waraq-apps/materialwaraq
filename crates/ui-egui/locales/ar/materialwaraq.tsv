@@ -2231,3 +2231,16 @@ aboutDialog.title	About {app}	حول {app}
 	{n} MB	{n} م.ب
 	TextureWaraq	خامات ورق
 	Send to	إرسال إلى
+@id	unsaved.closing	هل تريد حفظ التغييرات التي أجريتها على «{name}» قبل الإغلاق؟
+@id	unsaved.quitting	هل تريد حفظ التغييرات التي أجريتها على «{name}» قبل الخروج؟
+@id	unsaved.reverting	هل تريد إرجاع «{name}» إلى آخر نسخة محفوظة؟ ستفقد تغييراتك.
+@id	unsaved.applyToAll	تطبيق على الكل
+@id	prompt.confirmDeleteOne	هل تريد حذف {name}؟
+@id	prompt.confirmDeleteMany	هل تريد حذف {things}؟ {names}
+@id	prompt.damagedMessage	«{name}» يحتوي على بيانات تالفة. هل تريد فتحه على أي حال؟
+@id	prompt.changedOnDiskMessage	«{name}» تغيّر بواسطة تطبيق آخر بعد فتحه أو حفظه هنا.
+@id	prompt.changedOnDiskDetail	استبدله بهذا المستند، أو ألغِ واستخدم «حفظ باسم» للإبقاء على الاثنين.
+@id	prompt.replaceFileMessage	«{name}» موجود بالفعل. هل تريد استبداله؟
+@id	prompt.replaceFileDetail	الاسم في مربع الحفظ كان «{answered}».
+@id	recovery.message	«{name}» فيه تغييرات غير محفوظة من تشغيل سابق، حُفظت تلقائياً {age}.
+@id	jobProgress.hide	المتابعة في الخلفية
