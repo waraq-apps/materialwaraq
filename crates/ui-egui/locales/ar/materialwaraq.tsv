@@ -2186,3 +2186,43 @@ aboutDialog.title	About {app}	حول {app}
 	brightness_value	قيمة السطوع
 	Brightness Value	قيمة السطوع
 	height	الارتفاع
+	Any	أي مخرج
+	Base color	اللون الأساسي
+	Metallic	المعدنية
+	Emissive	الإضاءة الذاتية
+	Diffuse	الانتشار
+	Specular level	مستوى الانعكاس
+	Specular edge color	لون حافة الانعكاس
+	Anisotropy level	مستوى تباين الخواص
+	Anisotropy angle	زاوية تباين الخواص
+	Index of refraction	معامل الانكسار
+	Scattering	التشتت
+	Scattering color	لون التشتت
+	Scattering distance	مسافة التشتت
+	Scattering distance scale	مقياس مسافة التشتت
+	Transmissive	النفاذية
+	Translucency	الشفافية الجزئية
+	Absorption color	لون الامتصاص
+	Absorption distance	مسافة الامتصاص
+	Coat opacity	عتامة الطلاء
+	Coat color	لون الطلاء
+	Coat roughness	خشونة الطلاء
+	Coat specular level	مستوى انعكاس الطلاء
+	Coat normal	ناظم الطلاء
+	Coat index of refraction	معامل انكسار الطلاء
+	Sheen opacity	عتامة اللمعة
+	Sheen color	لون اللمعة
+	Sheen roughness	خشونة اللمعة
+	Reflection	الانعكاس
+	Ambient	المحيط
+	Mask	القناع
+	Blending mask	قناع المزج
+	Bump	النتوء
+	User 0	مخصص 0
+	User 1	مخصص 1
+	User 2	مخصص 2
+	User 3	مخصص 3
+	User 4	مخصص 4
+	User 5	مخصص 5
+	User 6	مخصص 6
+	User 7	مخصص 7
