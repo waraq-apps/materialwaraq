@@ -46,7 +46,7 @@ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     }
 }
 
-/// The approved Arabic product name (Aaref, 16 Dec 2026).
+/// The approved Arabic product name (16 Dec 2026).
 pub const ARABIC_NAME: &str = "مواد ورق";
 
 /// The name shown to people (window title, About): Arabic while the interface is Arabic. Folders, ids and
