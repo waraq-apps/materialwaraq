@@ -128,19 +128,6 @@ fn waraq_arabic_screens() {
     }
     save(&mut library, "ar-light-library-loaded");
 
-    // One popup at a time, and a press outside only closes it.
-    let mut popups = shot_app("ar", ModeChoice::Light, 1.0, |_| {});
-    let (size_box, preset_box, empty_canvas) = (egui::pos2(395.0, 112.0), egui::pos2(1040.0, 855.0), egui::pos2(1150.0, 300.0));
-    for (at, name) in [(size_box, "popup-1-first"), (preset_box, "popup-2-then-another"), (size_box, "popup-3-open-again"), (empty_canvas, "popup-4-after-click-outside")] {
-        popups.hover_at(at);
-        popups.run_steps(2);
-        popups.drag_at(at);
-        popups.run_steps(2);
-        popups.drop_at(at);
-        popups.run_steps(8);
-        save(&mut popups, &format!("ar-light-{name}"));
-    }
-
     // Plain text samples in the app's own font stack.
     let mut installed = false;
     let mut text = Harness::builder().with_size(egui::vec2(900.0, 460.0)).with_pixels_per_point(1.5).wgpu().build_ui(move |ui| {
@@ -166,4 +153,21 @@ fn waraq_arabic_screens() {
     });
     text.run_steps(6);
     save(&mut text, "text-samples");
+
+    // One popup at a time: one click goes from one dropdown to the other, a press outside closes.
+    // Last, so a failure here keeps every other picture.
+    let mut popups = shot_app("ar", ModeChoice::Light, 1.0, |_| {});
+    let (width_box, height_box, empty_canvas) = (egui::pos2(395.0, 112.0), egui::pos2(310.0, 112.0), egui::pos2(1150.0, 300.0));
+    let steps = [(width_box, 1, "popup-1-width"), (height_box, 1, "popup-2-one-click-to-height"), (width_box, 1, "popup-3-one-click-back"), (empty_canvas, 0, "popup-4-after-click-outside")];
+    for (at, open, name) in steps {
+        popups.hover_at(at);
+        popups.run_steps(2);
+        popups.drag_at(at);
+        popups.run_steps(2);
+        popups.drop_at(at);
+        popups.run_steps(8);
+        save(&mut popups, &format!("ar-light-{name}"));
+        // Only an open size list shows its largest entry
+        assert_eq!(popups.query_all_by_label("8192").count(), open, "size lists open after {name}");
+    }
 }
