@@ -6,6 +6,11 @@ pub mod agents;
 mod annotation;
 mod app_icons;
 mod appearance;
+
+/// The interface fonts, for captures made outside this crate (the licence screens).
+pub fn install_ui_fonts(ctx: &egui::Context) {
+    appearance::ui_font_stack().install(ctx);
+}
 #[cfg(not(target_arch = "wasm32"))]
 mod autosave;
 #[cfg(test)]

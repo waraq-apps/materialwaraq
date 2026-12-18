@@ -73,6 +73,8 @@ jobs:
           $env:WARAQ_RENDER_DIR = "$PWD\waraq-render"
           cargo test -p materialwaraq-ui-egui --lib waraq_arabic -- --ignored --test-threads=1
           if ($LASTEXITCODE -ne 0) { throw "Arabic render failed" }
+          cargo test -p materialwaraq --test licence_shots -- --ignored
+          if ($LASTEXITCODE -ne 0) { throw "Licence captures failed" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

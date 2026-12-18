@@ -52,6 +52,7 @@ waraq-menu = { workspace = true }
 
 [dev-dependencies]
 # The licence test signs its own tokens with a throw-away key.
+egui_kittest = { workspace = true, features = ["wgpu"] }
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 base64 = "0.22"
 

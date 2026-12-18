@@ -236,7 +236,7 @@ fn image_options(app: &MaterialWaraqApp, ui: &mut Ui, settings: &mut ExportSetti
             let _ = ComboBox::new(tr("Pattern"), Bind::bound(&mut settings.pattern), &patterns).show(ui);
         });
         Field::new(tr("Preview")).show(ui, |ui, _| {
-            Text::new(preview.clone()).italic().show(ui);
+            Text::new(preview.clone()).show(ui);
         });
     });
     browse.get()

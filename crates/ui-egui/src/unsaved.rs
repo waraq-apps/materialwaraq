@@ -240,7 +240,7 @@ pub fn show(app: &mut MaterialWaraqApp, ui: &mut egui::Ui) {
         }
         return;
     }
-    let dialog = UnsavedChangesDialog::new(scope, app.session.pkg.name.clone()).remaining(remaining);
+    let dialog = UnsavedChangesDialog::new(scope, crate::i18n::doc_name(&app.session.pkg.name).to_owned()).remaining(remaining);
     // `app.unsaved`'s Ask step is the open state
     let mut open = true;
     if let Some(answer) = dialog.opened(Bind::bound(&mut open)).show(ui).answer {

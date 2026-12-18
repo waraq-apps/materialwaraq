@@ -42,12 +42,33 @@ fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mu
     });
     harness.run_steps(12);
     // Thumbnails and previews are made on worker threads: give them a moment, then draw again.
-    std::thread::sleep(std::time::Duration::from_millis(600));
+    std::thread::sleep(std::time::Duration::from_millis(2500));
     harness.run_steps(12);
     // "Fit to view" once the scale and the canvas size are settled, as a user would press it.
     harness.state_mut().ui.frame_all = true;
     harness.run_steps(12);
     harness
+}
+
+/// The app with one of the framework's prompts over it.
+struct Prompted {
+    app: MaterialWaraqApp,
+    replace: bool,
+}
+
+impl eframe::App for Prompted {
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        eframe::App::logic(&mut self.app, ctx, frame);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        eframe::App::ui(&mut self.app, ui, frame);
+        if self.replace {
+            let _ = waraq_ui::dialog::StandardPrompt::replace_file("مادة الطوب.sbs", None).show(ui);
+        } else {
+            let document = waraq_ui::dialog::RecoveredDocument::new("sample", "مادة الطوب", std::time::Duration::from_secs(600));
+            let _ = waraq_ui::dialog::RecoveryDialog::new(document).show(ui);
+        }
+    }
 }
 
 #[test]
@@ -99,6 +120,32 @@ fn waraq_arabic_screens() {
         harness.run_steps(8);
         save(&mut harness, file);
         assert!(found, "the {menu} menu is labelled {label}");
+    }
+
+    // The update badge, the Arabic hemisphere tile, and the framework's replace and recovery prompts.
+    crate::updates_ui::SHOW_BADGE.store(true, std::sync::atomic::Ordering::Relaxed);
+    for (language, mode, mode_name) in [("ar", ModeChoice::Light, "light"), ("ar", ModeChoice::Dark, "dark"), ("en", ModeChoice::Light, "light")] {
+        let mut harness = shot_app(language, mode, 1.0, |_| {});
+        save(&mut harness, &format!("{language}-{mode_name}-update-badge"));
+    }
+    crate::updates_ui::SHOW_BADGE.store(false, std::sync::atomic::Ordering::Relaxed);
+    let mut tiles = shot_app("ar", ModeChoice::Light, 1.0, |app| app.ui.library_search = "hemisphere".to_owned());
+    save(&mut tiles, "ar-light-library-hemisphere");
+
+    for (language, mode, mode_name) in [("ar", ModeChoice::Light, "light"), ("ar", ModeChoice::Dark, "dark"), ("en", ModeChoice::Light, "light")] {
+        for replace in [true, false] {
+            let mut ui = UiState::default();
+            ui.prefs.language = language.to_owned();
+            ui.prefs.appearance.mode = Some(mode);
+            let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), ui);
+            let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).allow_missing_glyphs().wgpu().build_eframe(|cc| {
+                MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+                Prompted { app, replace }
+            });
+            harness.run_steps(12);
+            let kind = if replace { "replace" } else { "recovery" };
+            save(&mut harness, &format!("{language}-{mode_name}-{kind}-prompt"));
+        }
     }
 
     // Plain text samples in the app's own font stack.

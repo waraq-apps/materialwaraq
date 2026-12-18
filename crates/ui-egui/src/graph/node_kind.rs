@@ -84,7 +84,7 @@ impl NodeKind<()> for MaterialKind {
         Some(if self.texture.is_some() { header.overlay() } else { header })
     }
     fn footer(&self) -> Option<NodeFooter<'_>> {
-        self.footer.as_deref().map(|text| NodeFooter::new(text, FOOTER_HEIGHT).below())
+        self.footer.as_deref().map(|text| NodeFooter::new(text, FOOTER_HEIGHT))
     }
     fn shape(&self) -> NodeShape {
         if self.dot { NodeShape::Dot } else { NodeShape::Card }
