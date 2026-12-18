@@ -279,6 +279,24 @@ fn main() {
         eprintln!("materialwaraq: internal error: {info}");
         prev(info);
     }));
+    // One running program: a later launch hands its file to the first window and exits, so the same file opened
+    // three times is one document. A scripted run and a Nightly keep their own process.
+    let mut args = args;
+    if let Some(file) = &mut args.file
+        && !file.starts_with("sbs://")
+    {
+        *file = waraq_single_instance::normalize(std::path::Path::new(file.as_str())).to_string_lossy().into_owned();
+    }
+    let instance = if nightly || args.control.is_some() || std::env::var_os("MATERIALWARAQ_NO_PREFS").is_some() {
+        None
+    } else {
+        let files: Vec<std::path::PathBuf> = args.file.iter().map(std::path::PathBuf::from).collect();
+        match waraq_single_instance::claim("material", &files) {
+            waraq_single_instance::Launch::Forwarded => return,
+            waraq_single_instance::Launch::Primary(instance) => Some(instance),
+            waraq_single_instance::Launch::Alone => None,
+        }
+    };
     let session = initial_session(&args);
     use waraq_window::policy;
     let window_frame = policy::decide_for(waraq_window::Prefix::new("MATERIALWARAQ"), policy::Backend::from_env(), policy::TitleBarPref::Integrated);
@@ -362,7 +380,11 @@ fn main() {
             // The window asks the gate before each save: one last save per document once the licence has ended
             let asked = std::rc::Rc::clone(&gate);
             materialwaraq_ui_egui::licence::set_save_hook(Box::new(move |document| asked.borrow_mut().may_save(document)));
-            Ok(Box::new(Gated { app, gate, title: String::new() }))
+            if let Some(instance) = &instance {
+                let ctx = cc.egui_ctx.clone();
+                instance.set_waker(move || ctx.request_repaint());
+            }
+            Ok(Box::new(Gated { app, gate, title: String::new(), instance }))
         }),
     );
     // This is a controlled return: a handled startup error is not an abnormal exit. The exit hook
@@ -382,6 +404,8 @@ struct Gated {
     gate: std::rc::Rc<std::cell::RefCell<Gate>>,
     /// The window title last sent (it follows the interface language).
     title: String,
+    /// Set in the first running program: later launches hand it their files.
+    instance: Option<waraq_single_instance::Instance>,
 }
 
 impl eframe::App for Gated {
@@ -398,6 +422,14 @@ impl eframe::App for Gated {
         eframe::App::raw_input_hook(&mut self.app, ctx, raw);
     }
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        for files in self.instance.as_ref().map(waraq_single_instance::Instance::poll).unwrap_or_default() {
+            for file in files {
+                // A file already open is shown, not opened again (the engine knows its open packages)
+                self.app.run("file.open", serde_json::json!({"path": file.to_string_lossy()}));
+            }
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        }
         eframe::App::logic(&mut self.app, ctx, frame);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {

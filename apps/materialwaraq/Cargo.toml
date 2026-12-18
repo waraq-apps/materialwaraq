@@ -11,6 +11,8 @@ build = "build.rs"
 workspace = true
 
 [dependencies]
+# One running program: a file opened again goes to the running window.
+waraq-single-instance = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.0-singleinstancewaraq" }
 materialwaraq-engine = { workspace = true }
 materialwaraq-automation = { workspace = true }
 materialwaraq-ui-egui = { workspace = true }
