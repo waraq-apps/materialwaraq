@@ -50,27 +50,6 @@ fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mu
     harness
 }
 
-/// The app with one of the framework's prompts over it.
-struct Prompted {
-    app: MaterialWaraqApp,
-    replace: bool,
-}
-
-impl eframe::App for Prompted {
-    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-        eframe::App::logic(&mut self.app, ctx, frame);
-    }
-    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        eframe::App::ui(&mut self.app, ui, frame);
-        if self.replace {
-            let _ = waraq_ui::dialog::StandardPrompt::replace_file("مادة الطوب.sbs", None).show(ui);
-        } else {
-            let document = waraq_ui::dialog::RecoveredDocument::new("sample", "مادة الطوب", std::time::Duration::from_secs(600));
-            let _ = waraq_ui::dialog::RecoveryDialog::new(document).show(ui);
-        }
-    }
-}
-
 #[test]
 #[ignore = "writes PNG files; CI runs it alone"]
 fn waraq_arabic_screens() {
@@ -133,20 +112,21 @@ fn waraq_arabic_screens() {
     save(&mut tiles, "ar-light-library-hemisphere");
 
     for (language, mode, mode_name) in [("ar", ModeChoice::Light, "light"), ("ar", ModeChoice::Dark, "dark"), ("en", ModeChoice::Light, "light")] {
-        for replace in [true, false] {
-            let mut ui = UiState::default();
-            ui.prefs.language = language.to_owned();
-            ui.prefs.appearance.mode = Some(mode);
-            let app = MaterialWaraqApp::headless(materialwaraq_engine::sample_session(), ui);
-            let mut harness = Harness::builder().with_size(SIZE).with_pixels_per_point(1.0).allow_missing_glyphs().wgpu().build_eframe(|cc| {
-                MaterialWaraqApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
-                Prompted { app, replace }
-            });
-            harness.run_steps(12);
-            let kind = if replace { "replace" } else { "recovery" };
+        for (which, kind) in [(1, "replace"), (2, "recovery")] {
+            crate::material_waraq_app::CAPTURE_PROMPT.store(which, std::sync::atomic::Ordering::Relaxed);
+            let mut harness = shot_app(language, mode, 1.0, |_| {});
             save(&mut harness, &format!("{language}-{mode_name}-{kind}-prompt"));
         }
     }
+    crate::material_waraq_app::CAPTURE_PROMPT.store(0, std::sync::atomic::Ordering::Relaxed);
+
+    // The library draws one picture at a time: wait for the visible tiles.
+    let mut library = shot_app("ar", ModeChoice::Light, 1.0, |_| {});
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        library.run_steps(3);
+    }
+    save(&mut library, "ar-light-library-loaded");
 
     // Plain text samples in the app's own font stack.
     let mut installed = false;

@@ -71,10 +71,9 @@ jobs:
         run: |
           $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
           $env:WARAQ_RENDER_DIR = "$PWD\waraq-render"
-          cargo test -p materialwaraq-ui-egui --lib waraq_arabic -- --ignored --test-threads=1
-          if ($LASTEXITCODE -ne 0) { throw "Arabic render failed" }
-          cargo test -p materialwaraq --test licence_shots -- --ignored
-          if ($LASTEXITCODE -ne 0) { throw "Licence captures failed" }
+          # One invocation, so the shared libraries compile once
+          cargo test -p materialwaraq-ui-egui -p materialwaraq --lib --test licence_shots -- --ignored --test-threads=1 waraq_arabic licence_screens
+          if ($LASTEXITCODE -ne 0) { throw "Screen captures failed" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -147,7 +147,7 @@ fn library_render(library: &Arc<NodeLibrary>, key: &LibraryThumb, side: u32, can
     }
 }
 
-/// The one source of template pictures, for Home and the New graph dialog alike; the function template is blank.
+/// The one source of template pictures, for Home and the New graph dialog alike; the function template shows a curve.
 pub struct TemplateSource;
 
 impl ThumbSource<ThumbKey> for TemplateSource {
@@ -162,9 +162,39 @@ impl ThumbSource<ThumbKey> for TemplateSource {
                 let (id, side) = (id.clone(), request.side);
                 ThumbRender::Later(Box::new(move |cancel: &Cancel| render_template(&id, side, cancel)))
             }
+            ThumbKey::Template(_) => {
+                let side = request.side;
+                ThumbRender::Later(Box::new(move |_: &Cancel| Ok(LoadedPicture::Image(function_picture(side as usize)))))
+            }
             _ => ThumbRender::Blank,
         }
     }
+}
+
+/// The function-graph card: an S curve on two axes, as a function graph draws no material.
+fn function_picture(side: usize) -> ColorImage {
+    let (ground, axis, curve) = ([34, 36, 40, 255], [92, 96, 104, 255], [72, 190, 204, 255]);
+    let side = side.max(16);
+    let (low, high) = (side / 8, side - side / 8);
+    let mut pixels = vec![ground; side * side];
+    for i in low..high {
+        pixels[(high - 1) * side + i] = axis;
+        pixels[i * side + low] = axis;
+    }
+    let span = (high - low) as f32;
+    let thick = (side / 40).max(2);
+    // several samples per column, so the steep middle stays one line
+    for step in 0..side * 8 {
+        let x = step as f32 / (side * 8) as f32;
+        let y = x * x * (3.0 - 2.0 * x);
+        let (px, py) = (low + (x * span) as usize, high - 1 - (y * span) as usize);
+        for dy in 0..thick {
+            for dx in 0..thick {
+                pixels[(py + dy).saturating_sub(thick / 2).min(side - 1) * side + (px + dx).min(side - 1)] = curve;
+            }
+        }
+    }
+    ColorImage::from_rgba_unmultiplied([side; 2], &pixels.concat())
 }
 
 /// Cooks template `id` and renders it on the studio sphere at `side`.

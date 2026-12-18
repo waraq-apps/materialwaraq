@@ -615,6 +615,24 @@ impl MaterialWaraqApp {
     }
 }
 
+/// Which framework prompt a capture shows over the app: 0 none, 1 replace, 2 recovery.
+#[cfg(test)]
+pub(crate) static CAPTURE_PROMPT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+#[cfg(test)]
+fn show_captured_prompt(ui: &mut egui::Ui) {
+    match CAPTURE_PROMPT.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => {
+            let _ = waraq_ui::dialog::StandardPrompt::replace_file("مادة الطوب.sbs", None).show(ui);
+        }
+        2 => {
+            let document = waraq_ui::dialog::RecoveredDocument::new("sample", "مادة الطوب", std::time::Duration::from_secs(600));
+            let _ = waraq_ui::dialog::RecoveryDialog::new(document).show(ui);
+        }
+        _ => {}
+    }
+}
+
 impl eframe::App for MaterialWaraqApp {
     fn auto_save_interval(&self) -> std::time::Duration {
         std::time::Duration::from_secs(if cfg!(target_arch = "wasm32") { 5 } else { 30 })
@@ -665,6 +683,8 @@ impl eframe::App for MaterialWaraqApp {
         #[cfg(not(target_arch = "wasm32"))]
         waraq_ui::shell::embed::before_ui(ui.ctx(), frame);
         self.draw(ui);
+        #[cfg(test)]
+        show_captured_prompt(ui);
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(panels) = &mut self.file_panels {
             waraq_ui::shell::WindowDialogs::of(ui.ctx(), &waraq_ui::runtime::env::WindowKey::main()).with(|dialogs| panels.pump_with(dialogs, Some(&*frame)));
