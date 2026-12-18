@@ -2716,3 +2716,13 @@ aboutDialog.title	About {app}	حول {app}
 	The licence has ended: editing is off. Open Help > Account and licence	انتهى الترخيص: التعديل متوقف. افتح مساعدة ← الحساب والترخيص
 	The licence has ended: the last save of this package was used. Open Help > Account and licence	انتهى الترخيص: استُخدم آخر حفظ لهذه الحزمة. افتح مساعدة ← الحساب والترخيص
 	hemisphere	نصف كرة
+@id	prompt.replaceFileTitle	استبدال الملف
+@id	recovery.title	استعادة عمل غير محفوظ
+@id	age.justNow	الآن
+@id	age.nowShort	الآن
+@id	age.yesterday	أمس
+@plural	{n} minute ago|{n} minutes ago	قبل {n} دقيقة|قبل دقيقة|قبل دقيقتين|قبل {n} دقائق|قبل {n} دقيقة|قبل {n} دقيقة
+@plural	{n} hour ago|{n} hours ago	قبل {n} ساعة|قبل ساعة|قبل ساعتين|قبل {n} ساعات|قبل {n} ساعة|قبل {n} ساعة
+@plural	{n} day ago|{n} days ago	قبل {n} يوماً|قبل يوم|قبل يومين|قبل {n} أيام|قبل {n} يوماً|قبل {n} يوم
+@plural	{n} month ago|{n} months ago	قبل {n} شهراً|قبل شهر|قبل شهرين|قبل {n} أشهر|قبل {n} شهراً|قبل {n} شهر
+@plural	{n} year ago|{n} years ago	قبل {n} سنة|قبل سنة|قبل سنتين|قبل {n} سنوات|قبل {n} سنة|قبل {n} سنة
