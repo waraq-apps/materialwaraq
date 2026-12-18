@@ -178,10 +178,13 @@ impl ThumbSource<ThumbKey> for TemplateSource {
     }
 }
 
-/// True when every pixel is the same grey, within rounding.
+/// True when, laid on white as the light theme's tile shows it, every pixel is the same grey within rounding: a flat
+/// picture, or one that is wholly clear.
 fn flat_grey(rgba: &[u8]) -> bool {
-    let Some(&first) = rgba.first() else { return true };
-    rgba.chunks_exact(4).all(|p| p[..3].iter().all(|&c| c.abs_diff(first) <= 2))
+    let on_white = |c: u8, a: u8| ((u32::from(c) * u32::from(a) + 255 * (255 - u32::from(a))) / 255) as u8;
+    let mut pixels = rgba.chunks_exact(4).map(|p| [on_white(p[0], p[3]), on_white(p[1], p[3]), on_white(p[2], p[3])]);
+    let Some([first, ..]) = pixels.clone().next() else { return true };
+    pixels.all(|p| p.iter().all(|&c| c.abs_diff(first) <= 2))
 }
 
 /// The card of a node with no picture of its own: nine tiles on a dark ground.

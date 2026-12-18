@@ -31,7 +31,7 @@ fn activated(name: &str) -> Gate {
     cfg.public_key = STANDARD.encode(&key.verifying_key().to_encoded_point(false).as_bytes()[1..]);
     let licence = Licence::with_transport(cfg, Arc::new(NoNetwork));
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("a clock").as_secs() as i64;
-    let plan = json!({"plan": "subscription", "start": format_day(now / 86_400 - 10), "end": format_day(now / 86_400 + 355)});
+    let plan = json!({"plan": "1y", "start": format_day(now / 86_400 - 10), "end": format_day(now / 86_400 + 355)});
     let payload = json!({"v": 1, "sub": "user@example.com", "name": "User", "deviceId": licence.device_id(),
         "products": { "material": plan }, "iat": now, "checkBy": now + 30 * 86_400});
     let body = b64url(payload.to_string().as_bytes());
