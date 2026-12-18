@@ -106,14 +106,12 @@ impl ThumbSource<LibraryThumb> for LibrarySource {
             let rgba = library_pixels(&library, &key, side, cancel, persistence);
             #[cfg(target_arch = "wasm32")]
             let rgba = library_render(&library, &key, side, cancel);
-            Ok(rgba.map_or(LoadedPicture::Blank, |rgba| {
-                if flat_grey(&rgba) {
-                    // A node with nothing wired into it can draw one flat white or grey square
-                    LoadedPicture::Image(tiles_picture(side as usize))
-                } else {
-                    LoadedPicture::Image(ColorImage::from_rgba_unmultiplied([side as usize; 2], &rgba))
-                }
-            }))
+            Ok(match rgba {
+                Some(rgba) if !flat_grey(&rgba) => LoadedPicture::Image(ColorImage::from_rgba_unmultiplied([side as usize; 2], &rgba)),
+                _ if cancel.is_cancelled() => LoadedPicture::Blank,
+                // A node with nothing wired into it draws nothing, or one flat white or grey square
+                _ => LoadedPicture::Image(tiles_picture(side as usize)),
+            })
         }))
     }
 }
