@@ -39,19 +39,19 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 # Standard Base64 output; strict SBS decoding remains app-local
-waraq-mime = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", version = "0.1.0" }
+waraq-mime = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", version = "0.1.0" }
 # Read 3D meshes through waraq-mesh; keep mesh processing app-local
-waraq-mesh = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", default-features = false, features = ["obj", "gltf"] }
+waraq-mesh = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", default-features = false, features = ["obj", "gltf"] }
 # Shared XML escaping and bounded XML parsing; SBS model and serialization policy stay app-local
-waraq-xml = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-xml = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Shared SBS package/schema parsing, sniffing, embedded codec, and envelope writing (waraq-apps/waraq-libs#2496)
-waraq-sbs = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-sbs = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Shared bounded ZIP archive reader and deterministic writer (waraq-apps/waraq-libs#2411)
-waraq-zip = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-zip = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Bound SVG parsing and drawing through waraq-svg
-waraq-svg = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", features = ["tree-render"] }
+waraq-svg = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", features = ["tree-render"] }
 # Shared raster image codecs
-waraq-image-codecs = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-image-codecs = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # internal
 materialwaraq-core = { path = "crates/core" }
 materialwaraq-geom = { path = "crates/geom" }
@@ -93,45 +93,45 @@ getrandom = "0.3"
 # Shared Waraq egui components from waraq-apps/waraq-libs
 # MIT OR Apache-2.0
 egui_kittest = "0.37"
-waraq-materialx = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-materialx = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # MCMAT v3 uses its merged archive revision and the matching ZIP crate
-waraq-mcmat = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-ui = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-mcmat = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-ui = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Keyboard bindings (chords, dispatch and display text): waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-keymap = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", features = ["egui"] }
+waraq-keymap = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", features = ["egui"] }
 # Native dialogs that do not block the event loop: waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-dialogs = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-platform = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-dialogs = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-platform = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # The platform quit and the macOS Quit menu item: waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-quit = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", features = ["ui"] }
-waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-quit = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", features = ["ui"] }
+waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Who draws the window frame, and an app-drawn strip as the title bar: waraq-apps/waraq-libs, MIT OR Apache-2.0
 # The unsaved-changes card, settings gear, update icon and sun/moon toggle of the Waraq programs.
-waraq-save-prompt = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-save-prompt = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # The one About dialog of the Waraq programs.
 waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.2" }
-waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", features = ["ui"] }
+waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", features = ["ui"] }
 # Release checks and self-updates for the desktop app: waraq-apps/waraq-libs, MIT OR Apache-2.0
 waraq-site-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "site-update-v1.0.0" }
 # The framework crates the shell stubs name (contract sh.A*): waraq-apps/waraq-libs
-waraq-behavior = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-host = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-i18n = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-behavior = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-host = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-i18n = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Embeds the translation catalogs at build time (crates/ui-egui/build.rs)
-waraq-i18n-build = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-settings = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-theme = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-tracked = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-i18n-build = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-settings = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-theme = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-tracked = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Agents in the open window through the Waraq Hub's switch: the link host (control server, token,
 # connection file) and the Agents page of Preferences (`waraq-automation`), the switch, the agent settings and
 # the CLI's live client (`waraq-control`).
-waraq-automation = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-control = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-imaging = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-automation = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-control = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-imaging = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # PLAN: waraq-ui has no `color-ui` feature; `ColorPopover` and `PickedColor` are waraq-color-ui's, added as its own crate
-waraq-color-ui = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-color-ui = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Text node shaping (crates/nodes): the shared font catalog, shaping, font tables and bidi order
-waraq-font-catalog = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", default-features = false }
+waraq-font-catalog = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", default-features = false }
 harfrust = "0.13"
 read-fonts = { version = "0.43", default-features = false }
 unicode-bidi = "0.3.18"
@@ -139,30 +139,30 @@ vello_common = { version = "0.2", default-features = false, features = ["std"] }
 # eframe's old storage file is RON (settings::eframe_legacy); the version eframe's `persistence` already resolves. MIT OR Apache-2.0
 ron = "0.12"
 # Atomic persistence, at the suite's current revision
-waraq-atomic = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-atomic = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Nightly profile isolation, launch protocol, and security fence: waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-nightly = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-waraq-png = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-nightly = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+waraq-png = { version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Parse the optional shared font catalog at build time; the font repository is not a dependency
-waraq-fonts-build = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+waraq-fonts-build = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 # Float image planes and texture sampling for node cooking: waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-texture = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq", features = ["parallel"] }
+waraq-texture = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq", features = ["parallel"] }
 
 # egui 0.37 and winit: the suite's forks (storytold/egui, storytold/winit), as waraq-libs pins them.
 [patch.crates-io]
 # Vendored crates of waraq-libs, from the same tag.
-krilla = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-hayro = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-hayro-interpret = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-hayro-syntax = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-hayro-jbig2 = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-hayro-cmap = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-hayro-postscript = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-linesweeper = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-vello_common = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-vello_cpu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-skrifa = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
-kurbo = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.6-materialwaraq" }
+krilla = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+hayro = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+hayro-interpret = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+hayro-syntax = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+hayro-jbig2 = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+hayro-cmap = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+hayro-postscript = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+linesweeper = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+vello_common = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+vello_cpu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+skrifa = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
+kurbo = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.7-materialwaraq" }
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "079906a4e03f06680c1e971808416a25827c6685" }
 emath = { git = "https://github.com/storytold/egui.git", rev = "079906a4e03f06680c1e971808416a25827c6685" }
 epaint = { git = "https://github.com/storytold/egui.git", rev = "079906a4e03f06680c1e971808416a25827c6685" }
