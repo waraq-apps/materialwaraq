@@ -201,6 +201,17 @@ jobs:
           for f in dist/*/*.exe; do
             if tr -d '\000' <"$f" | grep -aqi runneradmin; then echo "build path in $f"; exit 1; fi
           done
+      - name: Three launches of one file end as one program
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem dist/*/MaterialWaraq.exe | Select-Object -First 1).FullName
+          $file = (Resolve-Path assets/sbs/3d_gradient.sbs).Path
+          $started = 1..3 | ForEach-Object { Start-Process $exe -ArgumentList "`"$file`"" -PassThru }
+          Start-Sleep -Seconds 40
+          $alive = @($started | Where-Object { -not $_.HasExited })
+          Write-Output "running after three launches: $($alive.Count)"
+          $alive | Stop-Process -Force
+          if ($alive.Count -ne 1) { throw "expected 1 running program, found $($alive.Count)" }
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}
