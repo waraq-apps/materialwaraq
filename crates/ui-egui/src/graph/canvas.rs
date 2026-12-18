@@ -81,7 +81,7 @@ const GRID_SUBDIVISIONS: u32 = 8;
 /// The screen sizes node titles and footers stay between at any zoom, so a zoomed-out graph stays readable: never
 /// under 11 px (the design gate).
 fn node_text() -> NodeTextBounds {
-    NodeTextBounds::default().title(12.0, 20.0).footer(12.0, 16.0)
+    NodeTextBounds::default().title(10.0, 20.0).footer(10.0, 16.0)
 }
 
 /// One port of a node as the canvas publishes it: id, label, value kind and whether it is an output.
@@ -244,7 +244,10 @@ fn canvas(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let mut shown = None;
     // The editor is an instance of the graph scope around its canvas, as the 2D view is of its own: the graph keys
     // reach the canvas when it has the keyboard, as an opened graph does, and the node graph inside it.
-    let _ = waraq_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE).show(ui, |ui, _| {
+    let _ = waraq_ui::layout_components::Stack::new().fill().command_scope(crate::commands::GRAPH_SCOPE)
+        // The canvas ground is dark in both themes, so what is written on it takes the dark theme's inks
+        .theme(waraq_ui::contract::ThemeScope::new().mode(waraq_theme::Mode::Dark))
+        .show(ui, |ui, _| {
         shown = Some(with_env(
             ui,
             |scope| {

@@ -81,8 +81,9 @@ fn readout(app: &MaterialWaraqApp) -> String {
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     let preview = app.session.preview_size.map_or_else(|| tr("full size").to_string(), |p| crate::i18n::unit(&p, "px"));
     format!(
-        "{}: CPU ({threads} {})  |  {}: {}  |  {}: {preview}  |  {}: {}  |  {} {}",
+        "{}: {} ({threads} {})  |  {}: {}  |  {}: {preview}  |  {}: {}  |  {} {}",
         tr("Engine"),
+        tr("CPU"),
         tr("threads"),
         tr("Last compute"),
         crate::i18n::unit(&format!("{:.0}", app.session.cooked.ms), "ms"),

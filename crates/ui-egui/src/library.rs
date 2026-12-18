@@ -171,7 +171,7 @@ pub(crate) fn entries(app: &mut MaterialWaraqApp) -> Arc<Vec<LibraryEntry>> {
 /// The grid of library tiles, before its entries and events: large thumbnails (the app's own `size.thumb.lg`), so a
 /// column of tiles stands beside the tree in a docked panel.
 fn tile_grid<'a>() -> TileGrid<'a, String> {
-    TileGrid::<String>::new(tr("Library entries")).thumb_size(ThumbSize::Large).name_lines(2)
+    TileGrid::<String>::new(tr("Library entries")).thumb_size(ThumbSize::Large).name_lines(3)
 }
 
 /// The room the library's panes need: the tree one control wide, the tiles one tile column.
@@ -192,7 +192,7 @@ pub fn show(app: &mut MaterialWaraqApp, ui: &mut Ui) {
     let (tree_min, tiles_min) = pane_minimums(ui);
     let room = ui.available_width();
     // Unless dragged, the tree takes what the tiles leave: one column of tiles in a narrow panel
-    let width = if app.ui.library_tree_width > 0.0 { app.ui.library_tree_width } else { (room * 0.7).clamp(150.0, 260.0) };
+    let width = if app.ui.library_tree_width > 0.0 { app.ui.library_tree_width } else { (room - tiles_min - 8.0).clamp(150.0, 260.0) };
     let limits = move |pane: &LibraryPane| {
         SizeLimits::at_least(match pane {
             LibraryPane::Tree => vec2(tree_min, 0.0),

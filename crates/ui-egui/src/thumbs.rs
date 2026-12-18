@@ -106,7 +106,14 @@ impl ThumbSource<LibraryThumb> for LibrarySource {
             let rgba = library_pixels(&library, &key, side, cancel, persistence);
             #[cfg(target_arch = "wasm32")]
             let rgba = library_render(&library, &key, side, cancel);
-            Ok(rgba.map_or(LoadedPicture::Blank, |rgba| LoadedPicture::Image(ColorImage::from_rgba_unmultiplied([side as usize; 2], &rgba))))
+            Ok(rgba.map_or(LoadedPicture::Blank, |rgba| {
+                if flat_grey(&rgba) {
+                    // A node with nothing wired into it can draw one flat white or grey square
+                    LoadedPicture::Image(tiles_picture(side as usize))
+                } else {
+                    LoadedPicture::Image(ColorImage::from_rgba_unmultiplied([side as usize; 2], &rgba))
+                }
+            }))
         }))
     }
 }
@@ -169,6 +176,30 @@ impl ThumbSource<ThumbKey> for TemplateSource {
             _ => ThumbRender::Blank,
         }
     }
+}
+
+/// True when every pixel is the same grey, within rounding.
+fn flat_grey(rgba: &[u8]) -> bool {
+    let Some(&first) = rgba.first() else { return true };
+    rgba.chunks_exact(4).all(|p| p[..3].iter().all(|&c| c.abs_diff(first) <= 2))
+}
+
+/// The card of a node with no picture of its own: nine tiles on a dark ground.
+fn tiles_picture(side: usize) -> ColorImage {
+    let side = side.max(16);
+    let cell = side / 4;
+    let margin = (side - cell * 3) / 2;
+    let gap = (cell / 8).max(1);
+    let mut pixels = vec![[34u8, 36, 40, 255]; side * side];
+    for y in 0..cell * 3 {
+        for x in 0..cell * 3 {
+            if x % cell >= gap && y % cell >= gap && x % cell < cell - gap && y % cell < cell - gap {
+                let shade = (x / cell + y / cell) as u8 * 22;
+                pixels[(margin + y) * side + margin + x] = [40 + shade / 2, 110 + shade, 120 + shade, 255];
+            }
+        }
+    }
+    ColorImage::from_rgba_unmultiplied([side; 2], &pixels.concat())
 }
 
 /// The function-graph card: an S curve on two axes, as a function graph draws no material.

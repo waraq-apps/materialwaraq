@@ -104,7 +104,7 @@ pub fn default_workspace() -> Workspace {
     let left = split(SplitAxis::Y, 0.36, tabs(&[Explorer]), tabs(&[Library]));
     let views = split(SplitAxis::X, 0.5, tabs(&[View3d]), tabs(&[View2d]));
     let center = split(SplitAxis::Y, 0.52, tabs(&[Graph]), views);
-    let root = split(SplitAxis::X, 0.15, left, split(SplitAxis::X, 0.8, center, tabs(&[Properties])));
+    let root = split(SplitAxis::X, 0.2, left, split(SplitAxis::X, 0.8, center, tabs(&[Properties])));
     let mut hidden = Vec::new();
     for panel in Panel::ALL {
         if let Some([x, y, w, h]) = panel.float_rect() {

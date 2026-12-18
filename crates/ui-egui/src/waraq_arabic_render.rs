@@ -47,7 +47,21 @@ fn shot_app(language: &str, mode: ModeChoice, scale: f32, setup: impl FnOnce(&mu
     // "Fit to view" once the scale and the canvas size are settled, as a user would press it.
     harness.state_mut().ui.frame_all = true;
     harness.run_steps(12);
+    wait_for_3d(&mut harness);
     harness
+}
+
+/// Draws until the 3D view has shown a frame and nothing of it is still rendering (at most ten seconds).
+fn wait_for_3d(harness: &mut Harness<'_, MaterialWaraqApp>) {
+    for _ in 0..40 {
+        let view = &harness.state().view3d;
+        if view.renders > 0 && !view.busy() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        harness.run_steps(3);
+    }
+    harness.run_steps(3);
 }
 
 #[test]

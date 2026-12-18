@@ -176,8 +176,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path $Dir | Out-Null
           Copy-Item (Join-Path $Bin 'materialwaraq.exe') (Join-Path $Dir 'MaterialWaraq.exe')
           Copy-Item (Join-Path $Bin 'materialwaraq-cli.exe') (Join-Path $Dir 'materialwaraq-cli.exe')
-          foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
-          Copy-Item assets/fonts/OFL-*.txt $Dir
+          foreach ($f in 'README.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
+          $Lic = Join-Path $Dir 'licenses'
+          New-Item -ItemType Directory -Force -Path $Lic | Out-Null
+          Copy-Item 'LICENSE-MIT', 'LICENSE-APACHE' $Lic
+          $parts = @('NOTICE', 'ATTRIBUTION.md') + @(Get-ChildItem assets/fonts/OFL-*.txt | ForEach-Object FullName)
+          $text = foreach ($f in $parts) { "===== $(Split-Path $f -Leaf) ====="; Get-Content -Raw -Encoding utf8 $f; '' }
+          Set-Content -Encoding utf8 -Path (Join-Path $Lic 'THIRD-PARTY-NOTICES.txt') -Value $text
           & (Join-Path $Dir 'materialwaraq-cli.exe') --version
           if ($LASTEXITCODE -ne 0) { throw 'materialwaraq-cli --version failed' }
           $Zip = "dist\$Name.zip"
