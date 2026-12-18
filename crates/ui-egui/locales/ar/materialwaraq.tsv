@@ -4,23 +4,23 @@
 	$pos	$pos
 	$size	$size
 	(checker)	(رقعة شطرنج)
-	1024 px	1024 بكسل
-	16 bits	16 بت
-	16 bits per channel	16 بت لكل قناة
-	16 bits per channel float (HDR)	16 بت لكل قناة فاصلة عائمة (HDR)
-	2048 px	2048 بكسل
-	256 px	256 بكسل
+	1024 px	بكسل 1024
+	16 bits	بت 16
+	16 bits per channel	بت لكل قناة 16
+	16 bits per channel float (HDR)	بت لكل قناة فاصلة عائمة (HDR) 16
+	2048 px	بكسل 2048
+	256 px	بكسل 256
 	2D View	عرض ثنائي الأبعاد
-	32 bits float	32 بت فاصلة عائمة
-	32 bits per channel float (HDR)	32 بت لكل قناة فاصلة عائمة (HDR)
+	32 bits float	بت فاصلة عائمة 32
+	32 bits per channel float (HDR)	بت لكل قناة فاصلة عائمة (HDR) 32
 	3D pan limit (mesh radii)	حد التحريك ثلاثي الأبعاد (أنصاف أقطار المجسم)
 	3D pan speed	سرعة التحريك ثلاثي الأبعاد
 	3D View	عرض ثلاثي الأبعاد
 	3D view state	حالة العرض ثلاثي الأبعاد
-	512 px	512 بكسل
-	8 bits	8 بت
-	8 bits per channel	8 بت لكل قناة
-	9 spp	9 عينات لكل بكسل
+	512 px	بكسل 512
+	8 bits	بت 8
+	8 bits per channel	بت لكل قناة 8
+	9 spp	عينات لكل بكسل 9
 	A folder: material.mtlx, material.json, resources/ and the optional preview.png	مجلد: material.mtlx وmaterial.json وresources/ وpreview.png الاختياري
 	A graph's name is unique in its package; a taken name gets a number	اسم المخطط فريد في حزمته؛ يُضاف رقم إلى الاسم المستخدم
 	A saved default is in use	إعداد افتراضي محفوظ قيد الاستخدام
@@ -30,7 +30,7 @@
 	About MaterialWaraq...	حول مواد ورق...
 	Absolute	مطلق
 	Accent color	لون التمييز
-	ACES sRGB (default)	ACES sRGB (افتراضي)
+	ACES sRGB (default)	(افتراضي) ACES sRGB
 	Actual pixels	البكسلات الفعلية
 	Add	إضافة
 	Add Comment	إضافة تعليق
@@ -797,7 +797,7 @@
 	Folder attributes	سمات المجلد
 	Frame Color	لون الإطار
 	Function Graph	مخطط الدالة
-	Function JSON	JSON الدالة
+	Function JSON	الدالة JSON
 	Function nodes	عقد الدوال
 	Graph attributes	سمات المخطط
 	Graph context menu	قائمة المخطط المختصرة
@@ -2246,14 +2246,14 @@ aboutDialog.title	About {app}	حول {app}
 @id	jobProgress.hide	المتابعة في الخلفية
 	2D_block_center_position	موضع مركز كتلة 2D
 	2D_block_corner_position	موضع زاوية كتلة 2D
-	2D_position_to_index	2D موضع إلى فهرس
-	2D_random_position_perblock	perblock موضع عشوائي 2D
+	2D_position_to_index	موضع إلى فهرس 2D
+	2D_random_position_perblock	موضع عشوائي 2D perblock
 	2d_sdf_circle	دائرة SDF 2D
 	2d_sdf_segment	قطعة SDF 2D
 	3D_block_center_position	موضع مركز كتلة 3D
 	3D_block_corner_position	موضع زاوية كتلة 3D
-	3D_position_to_index	3D موضع إلى فهرس
-	3D_random_position_perblock	perblock موضع عشوائي 3D
+	3D_position_to_index	موضع إلى فهرس 3D
+	3D_random_position_perblock	موضع عشوائي 3D perblock
 	3D_sample_random_position	موضع عشوائي عيّنة 3D
 	3d_rotation	دوران 3D
 	3d_texture_ibl_irradiance_iteration	تكرار إشعاع IBL نسيج 3D
@@ -2262,7 +2262,7 @@ aboutDialog.title	About {app}	حول {app}
 	3d_texture_light_irradiance_iteration	تكرار إشعاع ضوء نسيج 3D
 	3d_texture_light_shadow	ظل ضوء نسيج 3D
 	3d_texture_light_shadow_iteration	تكرار ظل ضوء نسيج 3D
-	3d_texture_offset_uvw	UVW إزاحة نسيج 3D
+	3d_texture_offset_uvw	إزاحة نسيج 3D UVW
 	Hash 11	تجزئة 11
 	Hash 14	تجزئة 14
 	Hash 21	تجزئة 21
@@ -2271,26 +2271,26 @@ aboutDialog.title	About {app}	حول {app}
 	Hash 31	تجزئة 31
 	Hash 32	تجزئة 32
 	IBLSpecularContribution_iteration	تكرار مساهمة IBLSpecular
-	Lab2RgbConversionFct1	Fct1 تحويل Lab إلى RGB
-	Lab2RgbConversionFct2	Fct2 تحويل Lab إلى RGB
+	Lab2RgbConversionFct1	تحويل Lab إلى RGB Fct1
+	Lab2RgbConversionFct2	تحويل Lab إلى RGB Fct2
 	R2_disc	قرص R2
-	Rgb2LabConversionFct1	Fct1 تحويل RGB إلى Lab
-	Rgb2LabConversionFct2	Fct2 تحويل RGB إلى Lab
+	Rgb2LabConversionFct1	تحويل RGB إلى Lab Fct1
+	Rgb2LabConversionFct2	تحويل RGB إلى Lab Fct2
 	SampleBezierCoef	عيّنة بيزييه معامل
 	WIP mobius_transform	تحويل موبيوس قيد العمل
 	acos	قوس جيب التمام
 	adjustments_color	لون تعديلات
 	adjustments_grayscale	تدرج رمادي تعديلات
-	alg_convertSSSCoefficients	SSSCoefficients تحويل خوارزمية
-	alg_samples_icdf	ICDF عيّنات خوارزمية
-	alg_samples_pdf	PDF عيّنات خوارزمية
+	alg_convertSSSCoefficients	تحويل خوارزمية SSSCoefficients
+	alg_samples_icdf	عيّنات خوارزمية ICDF
+	alg_samples_pdf	عيّنات خوارزمية PDF
 	alg_sssConvolve	التفاف SSS خوارزمية
-	alg_sss_pdf	PDF SSS خوارزمية
-	angle_distance_XYZ	XYZ مسافة زاوية
+	alg_sss_pdf	خوارزمية PDF SSS
+	angle_distance_XYZ	مسافة زاوية XYZ
 	argmax_float2	موضع الأقصى float2
 	argmax_float2_mask	قناع float2 موضع الأقصى
 	asin	قوس الجيب
-	atlas_splatter_step_setget	setget خطوة رش أطلس
+	atlas_splatter_step_setget	خطوة رش أطلس setget
 	average_4UV_components	متوسط 4UV مكونات
 	barycentric_coordinates	إحداثيات باريسنتري
 	base_algorithm_size_weight	وزن حجم خوارزمية أساس
@@ -2300,8 +2300,8 @@ aboutDialog.title	About {app}	حول {app}
 	block_size	حجم كتلة
 	boolean_to_float4	منطقي إلى float4
 	box_intersect	تقاطع صندوق
-	box_intersect3	intersect3 صندوق
-	box_uvs	UV صندوق
+	box_intersect3	صندوق intersect3
+	box_uvs	صندوق UV
 	camera_dir_from_2d_pos	كاميرا اتجاه من 2D موضع
 	camera_dir_from_xy	كاميرا اتجاه من XY
 	camera_ray_direction_ortho	متعامد اتجاه شعاع كاميرا
@@ -2315,9 +2315,9 @@ aboutDialog.title	About {app}	حول {app}
 	circle_spline_function	دالة منحنى دائرة
 	clamp_float2	تقييد float2
 	clamp_u	تقييد U
-	color_distance_Lab	Lab مسافة لون
-	color_distance_Lab_DeltaE2000	E2000 دلتا Lab مسافة لون
-	color_distance_RGB	RGB مسافة لون
+	color_distance_Lab	مسافة لون Lab
+	color_distance_Lab_DeltaE2000	دلتا Lab مسافة لون E2000
+	color_distance_RGB	مسافة لون RGB
 	color_distance_luminance	سطوع مسافة لون
 	color_from_index	لون من فهرس
 	color_space_conversion	تحويل فضاء لون
@@ -2357,9 +2357,9 @@ aboutDialog.title	About {app}	حول {app}
 	corner_to_pos	زاوية إلى موضع
 	cosine_weighted_random_direction	اتجاه عشوائي موزون جيب التمام
 	cosine_weighted_samples	عيّنات موزون جيب التمام
-	cubic_bezier_3d	3D بيزييه تكعيبي
+	cubic_bezier_3d	بيزييه تكعيبي 3D
 	cubic_bezier_3d_derivative	مشتقة 3D بيزييه تكعيبي
-	cubic_bezier_4d	4D بيزييه تكعيبي
+	cubic_bezier_4d	بيزييه تكعيبي 4D
 	cubic_bezier_derivative_function	دالة مشتقة بيزييه تكعيبي
 	cubic_bezier_interpolation_function	دالة استيفاء بيزييه تكعيبي
 	current_pixel_is_document_header	الحالي بكسل هل مستند ترويسة
@@ -2377,22 +2377,22 @@ aboutDialog.title	About {app}	حول {app}
 	dichotomic_search_by_column_impl	ثنائي التقسيم بحث حسب عمود تنفيذ
 	disorder	اضطراب
 	disorder_anim	متحرك اضطراب
-	disorder_v2	v2 اضطراب
+	disorder_v2	اضطراب v2
 	disperse_sort	فرز تشتيت
 	disperse_sort_dual	مزدوج فرز تشتيت
-	dist_compute_C	C حساب مسافة
-	dist_compute_DH	DH حساب مسافة
-	dist_compute_G	G حساب مسافة
-	dist_compute_H	H حساب مسافة
-	dist_compute_RT	RT حساب مسافة
-	dist_compute_SL_SC_SH	SH SC SL حساب مسافة
-	dist_compute_T	T حساب مسافة
-	dist_compute_h_	H حساب مسافة
+	dist_compute_C	حساب مسافة C
+	dist_compute_DH	حساب مسافة DH
+	dist_compute_G	حساب مسافة G
+	dist_compute_H	حساب مسافة H
+	dist_compute_RT	حساب مسافة RT
+	dist_compute_SL_SC_SH	حساب مسافة SH SC SL
+	dist_compute_T	حساب مسافة T
+	dist_compute_h_	حساب مسافة H
 	distance_falloff	انحسار مسافة
 	distance_line	خط مسافة
 	distance_neighboor	جار مسافة
-	distance_vec2_A_B	B A vec2 مسافة
-	distance_vec3_A_B	B A vec3 مسافة
+	distance_vec2_A_B	مسافة B A vec2
+	distance_vec3_A_B	مسافة B A vec3
 	distortion	تشويه
 	division_float4	قسمة float4
 	document_header	ترويسة مستند
@@ -2401,7 +2401,7 @@ aboutDialog.title	About {app}	حول {app}
 	dof_convolution_iteration	تكرار التفاف DOF
 	draw_point	رسم نقطة
 	ellipse	قطع ناقص
-	emissive_lod_uv	UV LOD انبعاث
+	emissive_lod_uv	انبعاث UV LOD
 	end_vertex	رأس نهاية
 	euclidian_division	قسمة إقليدي
 	eval_aniso_ggx	تقييم لا متناحي GGX
@@ -2420,14 +2420,14 @@ aboutDialog.title	About {app}	حول {app}
 	flip_sort	قلب فرز
 	flip_vec2	قلب vec2
 	fresnel	فرينل
-	fresnel_ASM	ASM فرينل
+	fresnel_ASM	فرينل ASM
 	fresnel_float	فرينل float
 	fresnel_schlick	شليك فرينل
 	fxaa_iteration	تكرار FXAA
 	gate_arc	قوس بوابة
 	gaussian	غاوسي
-	generateAnisotropicRoughnessASM	generate لا متناحي خشونة ASM
-	generate_point_position	generate نقطة موضع
+	generateAnisotropicRoughnessASM	لا متناحي خشونة ASM generate
+	generate_point_position	نقطة موضع generate
 	geometric_median_25	وسيط هندسي 25
 	geometric_median_9	وسيط هندسي 9
 	get_material	جلب مادة
@@ -2447,15 +2447,15 @@ aboutDialog.title	About {app}	حول {app}
 	ibl_sample_panoramic	بانورامي عيّنة IBL
 	ibl_shadow_mix	مزج ظل IBL
 	ibl_shadow_pass_bypass	تجاوز تمريرة ظل IBL
-	ibl_shadow_pass_pixelsize	pixelsize تمريرة ظل IBL
+	ibl_shadow_pass_pixelsize	تمريرة ظل IBL pixelsize
 	ibl_shadow_sample_panoramic	بانورامي عيّنة ظل IBL
 	image_size_factor	معامل حجم صورة
-	image_size_factor2	factor2 حجم صورة
+	image_size_factor2	حجم صورة factor2
 	implicit_compute_normal	عمودي حساب ضمني
-	importanceSampleGGX	GGX عيّنة أهمية
+	importanceSampleGGX	عيّنة أهمية GGX
 	importance_point_warping	تشويه نقطة أهمية
 	importance_point_warping_iteration	تكرار تشويه نقطة أهمية
-	importance_sample_GGX	GGX عيّنة أهمية
+	importance_sample_GGX	عيّنة أهمية GGX
 	increment	زيادة
 	index_to_uvcoord	فهرس إلى uvcoord
 	infinite_box_intersect	تقاطع صندوق لانهائي
@@ -2488,7 +2488,7 @@ aboutDialog.title	About {app}	حول {app}
 	lexicographic_greater_than_vec2	من أكبر معجمي vec2
 	light_visibility	رؤية ضوء
 	light_visibility_iteration	تكرار رؤية ضوء
-	line_aa	AA خط
+	line_aa	خط AA
 	line_line_intersection	تقاطع خط خط
 	linear_func	دالة خطي
 	linear_func_modulo	باقي دالة خطي
@@ -2499,10 +2499,10 @@ aboutDialog.title	About {app}	حول {app}
 	mat3_multiply_vector	متجه ضرب mat3
 	matrix_3x3_multiply	ضرب 3x3 مصفوفة
 	max_function	دالة أقصى
-	max_xy	XY أقصى
+	max_xy	أقصى XY
 	median_25	وسيط 25
 	median_9	وسيط 9
-	microfacet_brdf	BRDF سطيح دقيق
+	microfacet_brdf	سطيح دقيق BRDF
 	microfacets_contrib	مساهمة سطيحات دقيقة
 	mid_vertex	رأس منتصف
 	min_float_float_float	أدنى float float float
@@ -2510,11 +2510,11 @@ aboutDialog.title	About {app}	حول {app}
 	mod289	باقي 289
 	modulo_vec2	باقي vec2
 	modulo_vec3	باقي vec3
-	mul_mat22_mat22	mat22 mat22 ضرب
-	mul_mat22_vec2	mat22 ضرب vec2
-	mult_hcl	HCL ضرب
+	mul_mat22_mat22	ضرب mat22 mat22
+	mul_mat22_vec2	ضرب vec2 mat22
+	mult_hcl	ضرب HCL
 	next_pixel_pos	موضع بكسل التالي
-	next_pixel_pos_n	N موضع بكسل التالي
+	next_pixel_pos_n	موضع بكسل التالي N
 	noise	ضجيج
 	non_square_coords	غير مربع إحداثيات
 	non_square_data	غير مربع بيانات
@@ -2523,7 +2523,7 @@ aboutDialog.title	About {app}	حول {app}
 	normal_combine_detail_oriented	موجّه تفصيل جمع عمودي
 	normal_distrib	توزيع عمودي
 	normal_normalize	تطبيع عمودي
-	normal_reconstruct_z	Z إعادة بناء عمودي
+	normal_reconstruct_z	إعادة بناء عمودي Z
 	normal_sample	عيّنة عمودي
 	normal_tangent_to_world	عمودي مماس إلى عالم
 	normal_unpack	فك تعبئة عمودي
@@ -2534,7 +2534,7 @@ aboutDialog.title	About {app}	حول {app}
 	output_size_constants	ثوابت حجم مخرج
 	pack_float_X_Y	تعبئة Float X Y
 	palette	لوحة ألوان
-	panoramic_lod_uv	UV LOD بانورامي
+	panoramic_lod_uv	بانورامي UV LOD
 	path_header	ترويسة مسار
 	path_is_closed	مسار هل مغلق
 	pattern_disc	قرص نمط
@@ -2553,8 +2553,8 @@ aboutDialog.title	About {app}	حول {app}
 	plane_raytraced_irradiance	إشعاع تتبّع أشعة مستوى
 	plane_raytraced_specular	انعكاس تتبّع أشعة مستوى
 	plane_uvs_from_pos	مستوى UV من موضع
-	point_list_point_uv	UV نقطة قائمة نقطة
-	point_list_size_log2	log2 حجم قائمة نقطة
+	point_list_point_uv	نقطة قائمة نقطة UV
+	point_list_size_log2	حجم قائمة نقطة log2
 	point_properties_decode_thickness	سُمك فك ترميز خصائص نقطة
 	point_properties_encode	ترميز خصائص نقطة
 	point_smoothness_function	دالة نعومة نقطة
@@ -2564,7 +2564,7 @@ aboutDialog.title	About {app}	حول {app}
 	posFromLvl	موضع من Lvl
 	posFromLvlInfos	موضع من Lvl معلومات
 	posInQuad	موضع داخل رباعي
-	pos_3d	3D موضع
+	pos_3d	موضع 3D
 	pos_is_out_of_tile	موضع هل خارج من بلاطة
 	position3_clamp	تقييد position3
 	position_clamp	تقييد موضع
@@ -2573,11 +2573,11 @@ aboutDialog.title	About {app}	حول {app}
 	position_out_of_bound_mult	موضع خارج من حد ضرب
 	position_to_pixel_index	موضع إلى بكسل فهرس
 	pow2_safe	آمن pow2
-	probabilityGGX	GGX احتمال
+	probabilityGGX	احتمال GGX
 	project_pos	إسقاط موضع
-	quad_vertex_sample_uv	UV عيّنة رأس رباعي
+	quad_vertex_sample_uv	عيّنة رأس رباعي UV
 	quadratic_b-spline_3d_derivative	مشتقة 3D منحنى B تربيعي
-	quadratic_b-spline_4d	4D منحنى B تربيعي
+	quadratic_b-spline_4d	منحنى B تربيعي 4D
 	quaternion_multiply	ضرب رباعية
 	quaternion_to_mat3	رباعية إلى mat3
 	random_offset	إزاحة عشوائي
@@ -2625,8 +2625,8 @@ aboutDialog.title	About {app}	حول {app}
 	scatter_splines_on_splines_fn	نثر منحنيات على منحنيات دالة
 	scatter_splines_on_splines_v2_fn	نثر منحنيات على منحنيات v2 دالة
 	sdf_compute_normal	عمودي حساب SDF
-	sdf_infinite_grid_coord_p	P إحداثي شبكة لانهائي SDF
-	sdf_infinite_grid_coord_q	q إحداثي شبكة لانهائي SDF
+	sdf_infinite_grid_coord_p	إحداثي شبكة لانهائي SDF P
+	sdf_infinite_grid_coord_q	إحداثي شبكة لانهائي SDF q
 	sdf_intersect	تقاطع SDF
 	sdf_repeat_mirror_range	نطاق معكوس تكرار SDF
 	segment_distance	مسافة قطعة
@@ -2661,11 +2661,11 @@ aboutDialog.title	About {app}	حول {app}
 	sphere_uvs_from_position	كرة UV من موضع
 	spline_bridge_list_fn	دالة قائمة جسر منحنى
 	sqrt	جذر تربيعي
-	srgb_to_linear_float4	sRGB إلى خطي float4
+	srgb_to_linear_float4	إلى خطي float4 sRGB
 	sssConvolve_sample	عيّنة التفاف SSS
-	sssConvolve_sample_B	B عيّنة التفاف SSS
-	sssConvolve_sample_G	G عيّنة التفاف SSS
-	sssConvolve_sample_R	R عيّنة التفاف SSS
+	sssConvolve_sample_B	عيّنة التفاف SSS B
+	sssConvolve_sample_G	عيّنة التفاف SSS G
+	sssConvolve_sample_R	عيّنة التفاف SSS R
 	start_end_attenuation	توهين نهاية بداية
 	start_vertex	رأس بداية
 	subblock_direction	اتجاه كتلة فرعية
@@ -2680,32 +2680,32 @@ aboutDialog.title	About {app}	حول {app}
 	tiling_clamp	تقييد تبليط
 	tiling_clamp_to_edge	تبليط تقييد إلى حافة
 	tiling_fn	دالة تبليط
-	tonemap_ACES	ACES مواءمة نغمية
+	tonemap_ACES	مواءمة نغمية ACES
 	tonemap_AgX_approx	تقريبي X AG مواءمة نغمية
 	tonemap_AgX_look	نظرة X AG مواءمة نغمية
-	tonemap_Hejl	Hejl مواءمة نغمية
+	tonemap_Hejl	مواءمة نغمية Hejl
 	transformPosition	تحويل موضع
 	transform_position	تحويل موضع
 	triangulate	تثليث
 	trilinear_interp	استيفاء ثلاثي الخطية
 	uniform_disc_sampling	أخذ عيّنات قرص منتظم
 	unpack_floatXY	فك تعبئة Float XY
-	uv_out_of_bounds	UV خارج من حدود
+	uv_out_of_bounds	خارج من حدود UV
 	uvcoord_debug	تصحيح uvcoord
-	value_noise_2D	2D ضجيج قيمة
+	value_noise_2D	ضجيج قيمة 2D
 	vec2_axis_select	تحديد محور vec2
 	vec2_axis_select_bool	تحديد محور vec2 منطقي
 	vec3_multiply_mat3	ضرب vec3 mat3
-	vec3_rotate_by_quaternion	vec3 تدوير حسب رباعية
+	vec3_rotate_by_quaternion	تدوير حسب رباعية vec3
 	vec3_rotation	دوران vec3
-	vec3_to_angle	vec3 إلى زاوية
+	vec3_to_angle	إلى زاوية vec3
 	visibility	رؤية
 	voronoi_3d_function	دالة 3D فورونوي
 	voronoi_3d_function_iteration	تكرار دالة 3D فورونوي
 	warping_function	دالة تشويه
 	weight	وزن
 	weight_2	وزن 2
-	weight_hcl	HCL وزن
+	weight_hcl	وزن HCL
 	weyl	فايل
 	worldposition_to_local_[-1,1]	موضع العالم إلى محلي [-1,1]
 	wrap_PI	التفاف باي
