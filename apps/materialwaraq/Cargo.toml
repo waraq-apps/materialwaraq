@@ -12,7 +12,7 @@ workspace = true
 
 [dependencies]
 # One running program: a file opened again goes to the running window.
-waraq-single-instance = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.0-singleinstancewaraq" }
+waraq-single-instance = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.2-singleinstancewaraq" }
 materialwaraq-engine = { workspace = true }
 materialwaraq-automation = { workspace = true }
 materialwaraq-ui-egui = { workspace = true }
@@ -41,7 +41,7 @@ waraq-automation = { workspace = true }
 # lack (Arabic), so the language list can offer them.
 waraq-ui = { workspace = true, features = ["system_fonts"] }
 # The Waraq licence lock: private repository, fetched over SSH on CI. The owner is never locked out.
-waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.2.2", features = ["ui"] }
+waraq-licence = { git = "https://github.com/waraq-apps/waraq-licence", tag = "v1.2.3", features = ["ui"] }
 
 # The Windows update helper is a copy of this program started with `--finish-update`.
 [target.'cfg(windows)'.dependencies]
