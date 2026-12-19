@@ -201,6 +201,13 @@ jobs:
         run: |
           bash tools/no-craft.sh
           bash tools/no-craft.sh --bin dist/*/*.exe
+          # No personal name may reach a shipped file (spelled in parts, so this file does not carry it either)
+          latin="abur""owais"; arabic=$(printf '\xd8\xa3\xd8\xa8\xd9\x88\xd8\xb1\xd9\x88\xd9\x8a\xd8\xb3'); handle="aaref""12"
+          for f in $(find dist -type f ! -name '*.zip'); do
+            for word in "$latin" "$arabic" "$handle"; do
+              if tr -d '\000' <"$f" | LC_ALL=C grep -aqiF -- "$word"; then echo "personal name in $f"; exit 1; fi
+            done
+          done
           # No build-machine path may reach a shipped program
           for f in dist/*/*.exe; do
             if tr -d '\000' <"$f" | grep -aqi runneradmin; then echo "build path in $f"; exit 1; fi

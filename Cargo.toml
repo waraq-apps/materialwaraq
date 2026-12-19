@@ -109,10 +109,10 @@ waraq-menu = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.9-m
 # The unsaved-changes card, settings gear, update icon and sun/moon toggle of the Waraq programs.
 waraq-save-prompt = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.9-materialwaraq" }
 # The one About dialog of the Waraq programs.
-waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.2" }
+waraq-about = { git = "https://github.com/waraq-apps/waraq-libs", tag = "about-v1.0.3" }
 waraq-window = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.9-materialwaraq", features = ["ui"] }
 # Release checks and self-updates for the desktop app: waraq-apps/waraq-libs, MIT OR Apache-2.0
-waraq-site-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "site-update-v1.0.0" }
+waraq-site-update = { git = "https://github.com/waraq-apps/waraq-libs", tag = "site-update-v1.0.1" }
 # The framework crates the shell stubs name (contract sh.A*): waraq-apps/waraq-libs
 waraq-behavior = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.9-materialwaraq" }
 waraq-host = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.9-materialwaraq" }
