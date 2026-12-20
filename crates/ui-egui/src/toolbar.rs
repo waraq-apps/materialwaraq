@@ -31,7 +31,10 @@ pub fn main_toolbar(app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_
             if let Some(to_dark) = theme_toggle(ui, lang, dark_now) {
                 now.1 = Some(to_dark);
             }
-            now.2 |= update_icon(ui, lang, state).clicked();
+            now.2 |= match state {
+                waraq_save_prompt::controls::UpdateState::Available(_) => update_waiting(ui).clicked(),
+                _ => update_icon(ui, lang, state).clicked(),
+            };
         });
         sink.set(now);
     }).show(ui, |ui, _| {
@@ -49,6 +52,34 @@ pub fn main_toolbar(app: &mut MaterialWaraqApp, ui: &mut Ui, _cx: &mut BodyCx<'_
     if update {
         crate::updates_ui::check(app);
     }
+}
+
+/// The update icon while a newer version waits, with its "1" on the corner clear of the disc (the shared icon's
+/// badge lies over its arrow). Same slot and colours as the shared identity controls.
+fn update_waiting(ui: &mut Ui) -> egui::Response {
+    use egui::{Align2, Color32, FontId, Stroke, vec2};
+    let rtl = crate::i18n::current().code == "ar";
+    let name = tr("Update available");
+    let (rect, response) = ui.allocate_exact_size(vec2(32.0, 32.0), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(name);
+    let painter = ui.painter();
+    if response.hovered() || response.has_focus() {
+        painter.rect_filled(rect, 6.0, ui.visuals().widgets.hovered.weak_bg_fill);
+    }
+    let blue = Color32::from_rgb(0x1a, 0x73, 0xe8);
+    let side = if rtl { -1.0 } else { 1.0 };
+    let disc = rect.center() + vec2(-2.0 * side, 2.0);
+    painter.circle_filled(disc, 8.0, blue);
+    let arrow = Stroke::new(1.8, Color32::WHITE);
+    painter.line_segment([disc + vec2(0.0, -3.5), disc + vec2(0.0, 3.0)], arrow);
+    painter.line_segment([disc + vec2(-3.0, 0.0), disc + vec2(0.0, 3.3)], arrow);
+    painter.line_segment([disc + vec2(3.0, 0.0), disc + vec2(0.0, 3.3)], arrow);
+    let badge = rect.center() + vec2(9.0 * side, -9.0);
+    painter.circle_filled(badge, 5.5, Color32::WHITE);
+    painter.circle_stroke(badge, 5.5, Stroke::new(1.2, blue));
+    painter.text(badge, Align2::CENTER_CENTER, "1", FontId::proportional(9.0), blue);
+    response
 }
 
 /// The body of the shell's status slot: the engine state or the last status message, and the engine readout at the

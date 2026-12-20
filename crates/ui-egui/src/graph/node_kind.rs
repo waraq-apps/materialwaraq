@@ -15,7 +15,8 @@ use crate::{
 };
 
 /// The side of a node card: every card of every graph type is this square.
-pub(crate) const NODE_W: f32 = 120.0;
+/// Wide enough for the titles and resolution captions at the fit zoom, inside the 200-unit spacing of the samples.
+pub(crate) const NODE_W: f32 = 170.0;
 pub(crate) const HEADER_HEIGHT: f32 = 22.0;
 /// The height of the resolution caption under a card.
 pub(crate) const FOOTER_HEIGHT: f32 = 16.0;
@@ -140,7 +141,8 @@ impl MaterialKind {
                 if app.session.preview_size.is_some() {
                     format!("{}x{} {}", image.width(), image.height(), crate::i18n::tr("Preview"))
                 } else {
-                    format!("{}x{} - {}{bits}", image.width(), image.height(), if image.is_gray() { "L" } else { "C" })
+                    // LEFT-TO-RIGHT MARK: a caption cut short in an Arabic window keeps its ellipsis after the numbers.
+                    format!("\u{200E}{}x{} {}{bits}", image.width(), image.height(), if image.is_gray() { "L" } else { "C" })
                 }
             })
         });

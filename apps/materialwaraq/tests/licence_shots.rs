@@ -52,7 +52,9 @@ fn licence_screens() {
             if account {
                 gate.open_account();
             } else {
-                titles.push_str(&gate.window_title(materialwaraq_ui_egui::os_window::ARABIC_NAME, lang));
+                // The app passes the name in the interface language (`os_window::display_name`)
+                let name = if lang == Lang::Ar { materialwaraq_ui_egui::os_window::ARABIC_NAME } else { "MaterialWaraq" };
+                titles.push_str(&gate.window_title(name, lang));
                 titles.push('\n');
             }
             let mut installed = false;
