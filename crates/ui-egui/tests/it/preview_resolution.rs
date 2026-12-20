@@ -51,7 +51,7 @@ fn node_resolution_explains_the_preview_cap() {
     let footer = footer(&h);
     assert!(footer.contains(&img.width().to_string()) && footer.contains(&img.height().to_string()));
     // The footer marks the preview; the tooltip carries the format
-    assert!(footer.contains("Preview"), "{footer}");
+    assert!(footer.contains('≈'), "{footer}");
     h.event(Event::PointerMoved(rect.center()));
     h.run_steps(90);
     let tree = format!("{:?}", h.kittest_state().root());
@@ -69,7 +69,7 @@ fn full_size_mode_retains_the_resolution_and_format() {
     let (mut h, id) = harness(0);
     let img = h.state().session.cooked.image(id, 0).unwrap();
     assert_eq!((img.width(), img.height()), (1024, 1024));
-    let capped = format!("{}x{} Preview", img.width(), img.height());
+    let capped = format!("≈ {}x{}", img.width(), img.height());
     let footer = footer(&h);
     assert!(footer.contains(&img.width().to_string()) && footer.contains(&img.height().to_string()), "{footer}");
     assert!(footer.contains(h.state().session.graph().unwrap().format.bits()), "{footer}");
@@ -77,5 +77,5 @@ fn full_size_mode_retains_the_resolution_and_format() {
     h.event(Event::PointerMoved(rect.center()));
     h.run_steps(90);
     // Neither the card nor its tooltip calls the full-size image a preview (the status bar names the setting)
-    assert!(!footer.contains("Preview") && !format!("{:?}", h.kittest_state().root()).contains(&capped));
+    assert!(!footer.contains('≈') && !format!("{:?}", h.kittest_state().root()).contains(&capped));
 }

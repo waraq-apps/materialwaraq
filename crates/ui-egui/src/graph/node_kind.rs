@@ -139,9 +139,9 @@ impl MaterialKind {
         let footer = result.and_then(|_| {
             image.map(|image| {
                 // LEFT-TO-RIGHT MARK: a caption cut short in an Arabic window keeps its ellipsis after the numbers.
-                // The status bar names a preview size, so the caption is only what fits under the card.
+                // A preview is marked with ≈ (the tooltip and the status bar say so in words): a word does not fit under the card.
                 if app.session.preview_size.is_some() {
-                    format!("\u{200E}{}x{}", image.width(), image.height())
+                    format!("\u{200E}≈ {}x{}", image.width(), image.height())
                 } else {
                     format!("\u{200E}{}x{} {}{bits}", image.width(), image.height(), if image.is_gray() { "L" } else { "C" })
                 }
