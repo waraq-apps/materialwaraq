@@ -332,7 +332,7 @@ fn from_selection(s: &mut Session, p: &J) -> Result<J> {
         let mut inputs = Vec::new();
         for (k, c) in incoming.iter().enumerate() {
             let ident = format!("input_{}", k + 1);
-            let id = sub.add_node("input_color", [rect[0] - 160.0, rect[1] + k as f32 * 120.0]);
+            let id = sub.add_node("input_color", [rect[0] - 160.0, rect[1] + k as f32 * 180.0]);
             sub.node_mut(id)?.params.insert("identifier".into(), Value::Text(ident.clone()));
             sub.connect(id, "output", c.to, &c.to_port)?;
             inputs.push((c.from, c.from_port.clone(), ident));
@@ -343,7 +343,7 @@ fn from_selection(s: &mut Session, p: &J) -> Result<J> {
                 continue;
             }
             let ident = format!("output_{}", outputs.len() + 1);
-            let id = sub.add_node("output", [rect[0] + rect[2] + 80.0, rect[1] + outputs.len() as f32 * 120.0]);
+            let id = sub.add_node("output", [rect[0] + rect[2] + 80.0, rect[1] + outputs.len() as f32 * 180.0]);
             let usage = materialwaraq_core::ComponentUsage::ANY_INDEX;
             sub.node_mut(id)?.params.extend([("identifier".to_string(), Value::Text(ident.clone())), ("usage".to_string(), Value::Enum(usage))]);
             sub.connect(c.from, &c.from_port, id, "input")?;

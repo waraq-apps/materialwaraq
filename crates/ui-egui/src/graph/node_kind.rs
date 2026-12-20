@@ -16,7 +16,7 @@ use crate::{
 
 /// The side of a node card: every card of every graph type is this square.
 /// Wide enough for the titles and resolution captions at the fit zoom, inside the 200-unit spacing of the samples.
-pub(crate) const NODE_W: f32 = 170.0;
+pub(crate) const NODE_W: f32 = 150.0;
 pub(crate) const HEADER_HEIGHT: f32 = 22.0;
 /// The height of the resolution caption under a card.
 pub(crate) const FOOTER_HEIGHT: f32 = 16.0;
@@ -138,10 +138,11 @@ impl MaterialKind {
         let bits = result.map_or_else(|| graph.as_ref().map_or("16", |g| g.format.bits()), |r| r.base.format.bits());
         let footer = result.and_then(|_| {
             image.map(|image| {
+                // LEFT-TO-RIGHT MARK: a caption cut short in an Arabic window keeps its ellipsis after the numbers.
+                // The status bar names a preview size, so the caption is only what fits under the card.
                 if app.session.preview_size.is_some() {
-                    format!("{}x{} {}", image.width(), image.height(), crate::i18n::tr("Preview"))
+                    format!("\u{200E}{}x{}", image.width(), image.height())
                 } else {
-                    // LEFT-TO-RIGHT MARK: a caption cut short in an Arabic window keeps its ellipsis after the numbers.
                     format!("\u{200E}{}x{} {}{bits}", image.width(), image.height(), if image.is_gray() { "L" } else { "C" })
                 }
             })
