@@ -85,11 +85,57 @@ jobs:
         shell: pwsh
         run: |
           $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
-          # The ui-egui crate's kittest/wgpu tests need a real GPU: on the runner's software GPU each
-          # takes minutes and the step hit the 150-minute timeout. Its Arabic/English render test
-          # (above) runs on the same software GPU and is the screen check; every other crate is tested.
+          # The ui-egui crate's tests are slow on the runner's software GPU: the ui-tests job runs them in parts.
           cargo test --workspace --exclude materialwaraq-web --exclude materialwaraq-ui-egui --no-fail-fast
           if ($LASTEXITCODE -ne 0) { throw "tests failed" }
+
+  # The interface crate's tests, split so no part outlives a job's time limit.
+  ui-tests:
+    name: Interface tests (${{ matrix.part }})
+    runs-on: windows-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: library
+            targets: --lib
+          - part: integration
+            targets: --test it
+          - part: standalone
+            targets: --test resize --test normal_maps --test flatpak_updates --test snapshot
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: waraq-apps/waraq-i18n
+          ref: ${{ env.WARAQ_I18N_REF }}
+          path: waraq-i18n
+          persist-credentials: false
+      - name: Let git fetch the private licence library over SSH
+        shell: bash
+        env:
+          WARAQ_LICENCE_KEY: ${{ secrets.WARAQ_LICENCE_KEY }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$WARAQ_LICENCE_KEY" | tr -d '\r' > "$HOME/.ssh/waraq_licence"
+          chmod 600 "$HOME/.ssh/waraq_licence"
+          git config --global core.sshCommand "ssh -i $HOME/.ssh/waraq_licence -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git config --global url."ssh://git@github.com/waraq-apps/waraq-licence".insteadOf "https://github.com/waraq-apps/waraq-licence"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests
+      - name: Interface tests
+        shell: pwsh
+        run: |
+          $env:WARAQ_I18N_DIR = "$PWD\waraq-i18n"
+          cargo test -p materialwaraq-ui-egui ${{ matrix.targets }} --no-fail-fast
+          if ($LASTEXITCODE -ne 0) { throw "interface tests failed" }
 
   build:
     name: Windows x64 portable
@@ -235,7 +281,7 @@ jobs:
   release:
     name: GitHub release
     if: github.event_name == 'workflow_dispatch' && inputs.publish
-    needs: [build, tests]
+    needs: [build, tests, ui-tests]
     runs-on: ubuntu-latest
     permissions:
       contents: write

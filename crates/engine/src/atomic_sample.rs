@@ -29,7 +29,7 @@ pub fn atomic_sample() -> Result<Package> {
     graph.node_mut(pixel)?.input_values.insert("brightness".into(), ValueType::Float);
     graph.connect(value, "output", pixel, "brightness")?;
 
-    let pattern = graph.add_node("fx_map", [400.0, 220.0]);
+    let pattern = graph.add_node("fx_map", [400.0, 190.0]);
     let mut patterns = PatternGraph::default();
     let iterate = patterns.add(PatternNodeKind::Iterate).map_err(EngineError::Other)?;
     let switch = patterns.add(PatternNodeKind::Switch).map_err(EngineError::Other)?;
@@ -74,7 +74,7 @@ pub fn atomic_sample() -> Result<Package> {
     graph.node_mut(output)?.params.insert("usage".into(), Value::Enum(4));
     graph.node_mut(output)?.params.insert("identifier".into(), Value::Text("height".into()));
     graph.connect(blur, "output", output, "input")?;
-    let output = graph.add_node("output", [400.0, -200.0]);
+    let output = graph.add_node("output", [200.0, 190.0]);
     graph.node_mut(output)?.params.insert("identifier".into(), Value::Text("brightness_value".into()));
     graph.node_mut(output)?.params.insert("usage".into(), Value::Enum(9));
     graph.connect(value, "output", output, "input")?;
